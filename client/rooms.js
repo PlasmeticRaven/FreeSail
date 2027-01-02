@@ -23,9 +23,9 @@
  * (judgement). The sun's own light is the view's map of her shadows, in which the windows' bars stand.
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"));
-  else root.Rooms = factory(root.Projection);
-})(typeof self !== "undefined" ? self : this, function (Projection) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"), require("./galleries.js"));
+  else root.Rooms = factory(root.Projection, root.Galleries);
+})(typeof self !== "undefined" ? self : this, function (Projection, Galleries) {
   "use strict";
   // her timbers as `inside.js` has them, and the thickness of her side and her stern to the lining
   // (judgement)
@@ -38,8 +38,6 @@
   // in over the deck; the rail round the walls and its height (judgement, all)
   var DOOR_M = 1.84, LOCKER_M = 0.46, RAIL_AT_M = 0.84, RAIL_M = 0.06;
   // how far one surface is carried behind another that it meets, so that no light shows between
-  // a gallery's finishing let this far into her side, in so many strakes by its height
-  var FAY_M = 0.05, FAYED = 6;
   var LAP_M = 0.03;
   // a person's glass at a window: how far within the pane it is put, and by how much of the window's
   // breadth and height he may look past its frame and still be taken to look out of it (judgement)
@@ -60,7 +58,7 @@
     panel: "the cabin's side", dado: "the cabin's side", rail: "the cabin's side", head: "the deck over, from beneath", beam: "a deck beam",
     boards: "the deck", light_square: "a painted floor cloth", dark_square: "a painted floor cloth", door: "a door", locker: "a locker under the stern windows",
     seat: "a locker under the stern windows", wood: "furniture", leather: "furniture", chart: "a chart", lamp: "a lamp", cover: "the cover of the rudder's head",
-    linen: "the captain's cot", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern",
+    linen: "the captain's cot", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern", rails: "a rail of hers",
   };
 
   function at(points, x) {
@@ -119,13 +117,10 @@
     var hull = graph.hull, C = hull.cabin_m, P = hull.profile, side = Projection.drawnSideAt(hull), stern = P.form.stern;
     var band = (stern.lights_m || [])[0], tier = (stern.galleries_m || [])[0];
     if (!band || !tier) return null;
-    // the gallery's box as the plain view draws it: its outer face's own corners
-    var box = skeleton.figures.filter(function (f) { return f.part === "gallery" && f.side === "starboard"; })[0];
-    if (!box) return null;
-    var xs = box.pts.map(function (p) { return p[0]; }), walls = P.decks_m.upper && hull.bulkheads_m ? hull.bulkheads_m.upper || [] : [];
+    var walls = P.decks_m.upper && hull.bulkheads_m ? hull.bulkheads_m.upper || [] : [];
     var upper = P.decks_m.upper, over = P.decks_m.quarterdeck;
     if (!upper || !over || !walls.length) return null;
-    var L = C.gallery_lights, bay = (L[1] - L[0]) / L[5], sbay = (2 * band[3]) / band[2];
+    var sbay = (2 * band[3]) / band[2], Q = Galleries.shape(hull, tier, C.gallery_lights, C.gallery_foot[0]);
     var S = {
       wall: C.wall[0], fore: Math.min.apply(null, walls), partition: C.partition[0], doors: C.doors, cover: C.rudder_head,
       end: upper[0][0], // the deck's after end, where the lockers begin
@@ -136,7 +131,8 @@
       stern: function (z) { return at(P.stern_m.map(function (p) { return [p[1], p[0]]; }).filter(function (p, i, all) { return !i || p[0] > all[i - 1][0]; }), z); },
       // where the lining of her side stands: within the side, and aft where the stern closes it
       lined: function (x, z) { return Math.max(side(x, z) - LINING_M, 0); },
-      gallery: { x: [Math.min.apply(null, xs), Math.max.apply(null, xs)], out: box.pts[0][1], z: [tier[2], tier[3]], foot: C.gallery_foot[0], top: L[4] },
+      // her quarter galleries' shape (`Galleries`), their ends along her and their widest half breadth
+      gallery: { form: Q, x: Q.ends, out: Q.most },
     };
     // the mast that comes down through them, which the view draws from the quarterdeck up
     S.mast = mastIn(skeleton, S.wall, S.fore, S.head);
@@ -145,13 +141,10 @@
       var y = -band[3] + sbay * (i + 0.5);
       S.sternLights.push([y - (LIGHT_SHARE * sbay) / 2, y + (LIGHT_SHARE * sbay) / 2, band[0], band[1]]);
     }
-    S.galleryLights = [];
-    for (var k = 0; k < L[5]; k++) {
-      var x = L[0] + bay * (k + 0.5), foot = L[2] + ((L[3] - L[2]) * (k + 0.5)) / L[5];
-      S.galleryLights.push([x - (LIGHT_SHARE * bay) / 2, x + (LIGHT_SHARE * bay) / 2, foot, L[4]]);
-    }
-    // the door into each gallery, in her side
-    S.way = [-21.75, -21.05, S.deck(-21.4) + 0.02, S.deck(-21.4) + DOOR_M + 0.04];
+    S.galleryLights = Q.lights;
+    // the door into each gallery, in her side, where there is a floor beyond it
+    var fore = Math.min(Q.ring(0, 1).x[1], Q.x(Q.edge(Q.top - 0.15), Q.top - 0.15)) - 0.12;
+    S.way = [fore - 0.7, fore, S.deck(fore - 0.35) + 0.02, S.deck(fore - 0.35) + DOOR_M + 0.04];
     return S;
   }
 
@@ -201,7 +194,7 @@
     if (kept[key]) return kept[key];
     var S = shapeOf(graph, skeleton);
     if (!S) return null;
-    var shell = [], holes = [], panes = [], G = S.gallery;
+    var shell = [], holes = [], panes = [], Q = S.gallery.form;
     // the stern lights: cut from her stern, their glass a little within it, their bars
     var foot = S.sternLights[0][2], top = S.sternLights[0][3];
     var inward = unit([top - foot, 0, S.stern(foot) - S.stern(top)]); // forward, and up, for the stern leans out
@@ -214,38 +207,17 @@
       reveal(shell, [[w[0], w[2]], [w[1], w[2]], [w[1], w[3]], [w[0], w[3]]], function (y, z) { return [S.stern(z), y, z]; }, function (y, z) { return [S.stern(z) + LINING_M, y, z]; }, [[0, 0, 1], [0, -1, 0], [0, 0, -1], [0, 1, 0]]);
     });
     [1, -1].forEach(function (sign) {
-      var y = sign * G.out, face = function (x, z) { return [x, y, z]; }, n = [0, sign, 0];
-      var inner = function (x, z) { var hb = S.side(x, z); return sign * (hb > 0 ? hb - 0.02 : S.side(Math.max(x, S.stern(z) + 0.02), z) || 3.6); };
-      sheet(shell, G.x, G.z, S.galleryLights, face, n, "gallery");
-      S.galleryLights.forEach(function (w) {
-        var place = function (x, z) { return [x, y - sign * GLASS_IN_M * 0.6, z]; };
-        bars(shell, w, place, n, [2, PANES[1]]);
-        panes.push({ pts: [place(w[0], w[2]), place(w[1], w[2]), place(w[1], w[3]), place(w[0], w[3])], n: n });
+      Galleries.outside(shell, Q, sign, WHAT.gallery);
+      Q.lights.forEach(function (w) {
+        var glass = lightOf(Q, sign, w, GLASS_IN_M * 0.6), quad = [[w[0], w[2]], [w[1], w[2]], [w[1], w[3]], [w[0], w[3]]];
+        bars(shell, w, glass.place, glass.n, [2, PANES[1]]);
+        panes.push({ pts: quad.map(function (p) { return glass.place(p[0], p[1]); }), n: glass.n });
+        reveal(shell, quad, function (u, v) { return Q.point(sign, u, v); }, function (u, v) { return Q.point(sign, u, v, Galleries.THICK_M); }, [[0, 0, 1], [-1, 0, 0], [0, 0, -1], [1, 0, 0]]);
       });
-      // its after and its fore side, its roof, drawn as it was, and the rails at its top and its foot
-      [[G.x[0], -1], [G.x[1], 1]].forEach(function (e) {
-        var x = e[0];
-        shell.push({ pts: [[x, inner(x, G.z[0]), G.z[0]], [x, y, G.z[0]], [x, y, G.z[1]], [x, inner(x, G.z[1]), G.z[1]]], n: [e[1], 0, 0], cls: "gallery", what: WHAT.gallery });
-      });
-      shell.push({ pts: [[G.x[0], inner(G.x[0], G.z[1]), G.z[1]], [G.x[1], inner(G.x[1], G.z[1]), G.z[1]], [G.x[1], y, G.z[1]], [G.x[0], y, G.z[1]]], n: [0, 0, 1], cls: "gallery", what: WHAT.gallery });
-      [G.z[0], G.z[1] - 0.09].forEach(function (z) {
-        box(shell, [G.x[0] - 0.04, G.x[1] + 0.04], sign > 0 ? [y - 0.02, y + 0.05] : [y - 0.05, y + 0.02], [z, z + 0.09], "moulding", WHAT.gallery);
-      });
-      // the lower finishing: drawn in from the gallery's foot to its own (judgement on how far)
-      var f = finishing(S, sign);
-      // but for the side against her, where the way in is; its ends are fayed to her side's curve
-      var out = function (end, z) { return [f.x(z)[end], f.y(z), z]; };
-      var fay = function (end, z) { var x = f.x(z)[end]; return [x, sign * (S.side(Math.max(x, S.stern(z) + 0.03), z) - FAY_M), z]; };
-      for (var i = 0; i < FAYED; i++) {
-        var za = G.z[0] + ((G.foot - G.z[0]) * i) / FAYED, zb = G.z[0] + ((G.foot - G.z[0]) * (i + 1)) / FAYED;
-        [[out(0, za), out(1, za), out(1, zb), out(0, zb)], [out(1, za), fay(1, za), fay(1, zb), out(1, zb)], [out(0, za), fay(0, za), fay(0, zb), out(0, zb)]].forEach(function (pts, k) {
-          shell.push({ pts: pts, n: f.n[k], cls: "finishing", what: WHAT.finishing });
-        });
-      }
-      shell.push({ pts: f.foot, n: [0, 0, -1], cls: "finishing", what: WHAT.finishing });
       // and the way in from the cabin, through her side
       holes.push({ sign: sign, quad: [[S.way[0], S.way[2]], [S.way[1], S.way[2]], [S.way[1], S.way[3]], [S.way[0], S.way[3]]] });
     });
+    Galleries.rails(shell, Q, hull, WHAT.rails);
     // the doors of the fore bulkhead as they are seen from the gun deck, shut
     if (!cleared) [-1, 1].forEach(function (sign) {
       var g = [sign * S.doors[0] - S.doors[1] / 2, sign * S.doors[0] + S.doors[1] / 2], z0 = S.deck(S.fore) + 0.01;
@@ -278,26 +250,18 @@
     });
   }
 
-  /** The finishing under a gallery: at a height, where its after and its fore end are (`x`; the after
-   *  one never abaft her stern) and its outer side (`y`); its foot's corners; and how its outer, its
-   *  fore and its after side are turned. */
-  function finishing(S, sign) {
-    var G = S.gallery, z0 = G.foot, in0 = function (x, z) { return sign * (S.side(Math.max(x, S.stern(z) + 0.03), z) - 0.02); };
-    var xa = Math.max(G.x[0] + 1.25, S.stern(z0) + 0.25), xb = G.x[1] - 0.25, yo = sign * (Math.abs(in0(xa, z0)) + 0.22);
-    var at = function (a, b) { return function (z) { return a + ((b - a) * (G.z[0] - z)) / (G.z[0] - z0); }; };
-    var aft = at(G.x[0], xa), fore = at(G.x[1], xb);
-    return {
-      x: function (z) { return [Math.max(aft(z), S.stern(z) + Math.min(FAY_M, (G.z[0] - z) / 2)), fore(z)]; },
-      y: at(sign * G.out, yo),
-      foot: [[xa, yo, z0], [xb, yo, z0], [xb, in0(xb, z0), z0], [xa, in0(xa, z0), z0]],
-      n: [unit([0, sign * 0.88, -0.5]), unit([0.9, 0, -0.35]), unit([-0.6, 0, -0.8])],
-    };
+  /** A light `w` of a gallery: a place on its glass, `inset` within the gallery's face, and the way it
+   *  looks out. */
+  function lightOf(Q, sign, w, inset) {
+    var place = function (u, v) { return Q.point(sign, u, v, inset); };
+    var a = sub(place(w[1], w[3]), place(w[0], w[2])), b = sub(place(w[0], w[3]), place(w[1], w[2]));
+    return { place: place, n: unit([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]].map(function (v) { return -sign * v; })) };
   }
 
   /** What gives the rooms their day: each window's middle, its size, the way it looks in, and which
    *  room it is in. */
   function windowsOf(S) {
-    var out = [], G = S.gallery;
+    var out = [], Q = S.gallery.form;
     S.sternLights.forEach(function (w) {
       // in four, so that the light near them is even
       [0.25, 0.75].forEach(function (a) {
@@ -308,8 +272,9 @@
       });
     });
     [1, -1].forEach(function (sign) {
-      S.galleryLights.forEach(function (w) {
-        out.push({ at: [(w[0] + w[1]) / 2, sign * (G.out - 0.08), (w[2] + w[3]) / 2], n: [0, -sign, 0], area: (w[1] - w[0]) * (w[3] - w[2]), gallery: sign });
+      Q.lights.forEach(function (w) {
+        var n = lightOf(Q, sign, w, 0).n;
+        out.push({ at: Q.point(sign, (w[0] + w[1]) / 2, (w[2] + w[3]) / 2, 0.08), n: [-n[0], -n[1], -n[2]], area: (w[1] - w[0]) * (w[3] - w[2]), gallery: sign });
       });
     });
     return out;
@@ -333,7 +298,7 @@
     open = (open || []).filter(function (h) { return opensIn(rooms, h); });
     var key = open.map(function (h) { return h.sign * Math.round(h.quad[0][0] * 100); }).join();
     if (rooms.made && rooms.made.key === key) return rooms.made;
-    var S = rooms.shape, faces = [], G = S.gallery, ports = portsIn(rooms, open), tables = [], stands = [], deckAt = function (x) { return S.deck(Math.max(x, S.end)); };
+    var S = rooms.shape, faces = [], Q = S.gallery.form, ports = portsIn(rooms, open), tables = [], stands = [], deckAt = function (x) { return S.deck(Math.max(x, S.end)); };
     var ends = [S.wall, S.fore], put = joiner(faces, tables, stands, deckAt, S.head);
 
     /** The lining of her side from `x0` to `x1`, each side, its rail and what is under it. */
@@ -343,7 +308,7 @@
         // in the height's own share, from the deck to the deck over, so that its edges follow both
         var place = function (x, t) { var z = deckAt(x) + (S.head(x) - deckAt(x)) * t; return [x, sign * S.lined(x, z), z]; };
         var share = function (x, z) { return (z - deckAt(x)) / (S.head(x) - deckAt(x)); };
-        var holes = zone === "cabin" ? [[S.way[0], S.way[1], -0.01, share(-21.4, S.way[3])]] : ports.filter(function (p) { return p.sign === sign; }).map(function (p) {
+        var holes = zone === "cabin" ? [[S.way[0], S.way[1], -0.01, share((S.way[0] + S.way[1]) / 2, S.way[3])]] : ports.filter(function (p) { return p.sign === sign; }).map(function (p) {
           var m = (p.rect[0] + p.rect[1]) / 2;
           return [p.rect[0], p.rect[1], share(m, p.rect[2]), share(m, p.rect[3])];
         });
@@ -422,32 +387,40 @@
 
     // the galleries, each with its lights, the finishing's floor and sides, and a seat right aft
     [1, -1].forEach(function (sign) {
-      var y = sign * (G.out - 0.07), floor = deckAt(-21.4) + 0.05, f = finishing(S, sign), n = [0, -sign, 0], X = [G.x[0] + 0.06, G.x[1] - 0.06], hi = G.z[1] - 0.06;
-      var inner = function (x, z) { var xx = Math.max(x, S.stern(z) + 0.02); return sign * (S.side(xx, z) + 0.03); };
-      var yf = f.y(floor) - sign * 0.06, xf = [f.x(floor)[0] + 0.06, f.x(floor)[1] - 0.06];
-      // the finishing within, from the floor up to the gallery's foot: where its ends are at a height
-      var end = function (k, z) { return z >= G.z[0] ? X[k] : f.x(z)[k] + (k ? -0.06 : 0.06); };
-      sheet(faces, X, [G.z[0], hi], S.galleryLights, function (x, z) { return [x, y, z]; }, n, "panel", WHAT.gallery);
-      sheet(faces, [0, 1], [0, 1], [], function (u, v) { var z = lerp(floor, G.z[0], v); return [lerp(end(0, z), end(1, z), u), lerp(yf, y, v), z]; }, unit([0, -sign, 0.5]), "dado", WHAT.gallery);
-      sheet(faces, [0, 1], [0, 1], [], function (u, v) { var x = lerp(xf[0], xf[1], u); return [x, lerp(inner(x, floor), yf, v), floor]; }, [0, 0, 1], "boards", WHAT.gallery);
-      sheet(faces, X, [0, 1], [], function (x, v) { return [x, lerp(inner(x, hi), y, v), hi]; }, [0, 0, -1], "head", WHAT.gallery);
-      [[X[0], 0, 1], [X[1], 1, -1]].forEach(function (e) {
-        sheet(faces, [0, 1], [G.z[0], hi], [], function (u, z) { return [e[0], lerp(inner(e[0], z), y, u), z]; }, [e[2], 0, 0], "panel", WHAT.gallery);
-        sheet(faces, [0, 1], [0, 1], [], function (u, v) { var z = lerp(floor, G.z[0], v), x = end(e[1], z); return [x, lerp(inner(x, z), lerp(yf, y, v), u), z]; }, unit([e[2], 0, 0.3]), "dado", WHAT.gallery);
+      var T = Galleries.THICK_M, hi = Q.top - 0.06, lo = Q.base, low = Q.ring(0, 0.96), ua = Q.aft + 0.3, uf = Q.round;
+      var inner = function (x, z) { return sign * (Q.side(x, z) + 0.03); };
+      var face = function (u, v) { return Q.point(sign, u, v, T); }, by = function (t) { return [lerp(ua, uf, t), lo]; };
+      // what is under the lights, in to the finishing's own floor
+      var foot = function (t) { var x = lerp(Math.max(low.x[0], Q.ends[0] + 0.9), low.x[1] - 0.08, t), s = (x - low.x[0]) / (low.x[1] - low.x[0]); return Q.on(sign, low, s, T); };
+      var floor = foot(0.5)[2], edge = function (t, v) { var a = foot(t), b = face.apply(null, by(t)); return [0, 1, 2].map(function (i) { return lerp(a[i], b[i], v); }); };
+      sheet(faces, [ua, uf], [lo, hi], Q.lights, face, [0, -sign, 0], "panel", WHAT.gallery);
+      sheet(faces, [0, 1], [0, 1], [], edge, unit([0, -sign, 0.5]), "dado", WHAT.gallery);
+      sheet(faces, [0, 1], [0, 1], [], function (t, w) { var p = foot(t); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [0, 0, 1], "boards", WHAT.gallery);
+      sheet(faces, [ua, uf], [0, 1], [], function (u, w) { var p = face(u, hi); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [0, 0, -1], "head", WHAT.gallery);
+      [[ua, 0, 1], [uf, 1, -1]].forEach(function (e) {
+        sheet(faces, [0, 1], [lo, hi], [], function (w, v) { var p = face(e[0], v); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [e[2], 0, 0], "panel", WHAT.gallery);
+        sheet(faces, [0, 1], [0, 1], [], function (w, v) { var p = edge(e[1], v); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, unit([e[2], 0, 0.3]), "dado", WHAT.gallery);
       });
       // her own side, seen from in the gallery, and the jambs of the way in
-      sheet(faces, X, [floor, hi], [[S.way[0], S.way[1], floor - 1, S.way[3]]], function (x, z) {
-        x = Math.min(Math.max(x, end(0, z)), end(1, z)); // within the finishing's slope at its ends
+      var ends = function (k, z) {
+        var p = edge(k, 1);
+        if (z >= p[2]) return Q.x(k ? uf : ua, lo) - Q.rake * (z - p[2]);
+        return lerp(foot(k)[0], p[0], Math.max(0, z - foot(k)[2]) / (p[2] - foot(k)[2]));
+      };
+      sheet(faces, [Q.x(ua, hi), Q.x(uf, lo)], [floor - 0.06, hi], [[S.way[0], S.way[1], floor - 1, S.way[3]]], function (x, z) {
+        x = Math.min(Math.max(x, ends(0, z)), ends(1, z)); // within its ends, as they lean and draw in
+        z = Math.max(z, foot((x - foot(0)[0]) / (foot(1)[0] - foot(0)[0]))[2]);
         return [x, inner(x, z), z];
       }, [0, sign, 0], "panel", WHAT.gallery);
       var jamb = function (x) { return function (u, z) { return [x, sign * lerp(S.lined(x, z) - 0.02, S.side(x, z) + 0.04, u), z]; }; };
       sheet(faces, [0, 1], [S.way[2] - 0.02, S.way[3]], [], jamb(S.way[0]), [1, 0, 0], "rail", WHAT.door);
       sheet(faces, [0, 1], [S.way[2] - 0.02, S.way[3]], [], jamb(S.way[1]), [-1, 0, 0], "rail", WHAT.door);
       sheet(faces, [S.way[0], S.way[1]], [0, 1], [], function (x, u) { return [x, sign * lerp(S.lined(x, S.way[3]) - 0.02, S.side(x, S.way[3]) + 0.04, u), S.way[3]]; }, [0, 0, -1], "rail", WHAT.door);
-      box(faces, [S.way[0], S.way[1]], [Math.min(sign * (S.lined(-21.4, floor) - 0.03), inner(-21.4, floor) + sign * 0.03), Math.max(sign * (S.lined(-21.4, floor) - 0.03), inner(-21.4, floor) + sign * 0.03)], [floor - 0.06, floor + 0.01], "rail", WHAT.door, "-x+x-z");
-      // the seat of it, across its after end
-      var sx = xf[0] + 0.62;
-      box(faces, [xf[0] + 0.02, sx], sign > 0 ? [inner(sx, 2.5), yf] : [yf, inner(sx, 2.5)], [floor, floor + 0.44], "wood", WHAT.gallery, "-x-z");
+      // the step up into it, and the seat of it, across its after end
+      var wm = (S.way[0] + S.way[1]) / 2, step = [sign * (S.lined(wm, floor) - 0.03), inner(wm, floor) + sign * 0.03];
+      box(faces, [S.way[0], S.way[1]], [Math.min(step[0], step[1]), Math.max(step[0], step[1])], [S.way[2] - 0.02, floor + 0.01], "rail", WHAT.door, "-x+x-z");
+      var sx = foot(0)[0] + 0.5, sy = [inner(sx, floor), foot(0.05)[1]];
+      box(faces, [foot(0)[0] + 0.05, sx], [Math.min(sy[0], sy[1]), Math.max(sy[0], sy[1])], [foot(0)[2], floor + 0.4], "wood", WHAT.gallery, "-x-z");
       // the door itself, folded back against the cabin's side
       if (!rooms.cleared) leafAt([S.way[1] + 0.02, S.way[1] + 0.68], function (x) { return sign * (S.lined(x, S.way[3]) - 0.03); }, S.way[2], DOOR_M - 0.02, [0, -sign, 0]);
     });
@@ -623,11 +596,13 @@
 
   /** The day and the lamp at every corner of `faces` (`light`, above). */
   function lit(faces, rooms, ports, tables, lamp) {
-    var S = rooms.shape, D = S.doors, sources = rooms.windows.slice(), half = S.side(-21.4, 3), lintel = S.deck(S.wall) + DOOR_M;
+    var S = rooms.shape, D = S.doors, sources = rooms.windows.slice(), lintel = S.deck(S.wall) + DOOR_M;
     ports.forEach(function (p) {
       var r = p.rect, x = (r[0] + r[1]) / 2, z = (r[2] + r[3]) / 2;
       sources.push({ at: [x, p.sign * S.lined(x, z), z], n: [0, -p.sign, 0], area: (r[1] - r[0]) * (r[3] - r[2]) * 0.6 });
     });
+    /** How far outside her side `p` is, abreast of a gallery; less than nothing within her. */
+    function without(p) { return p[0] > S.gallery.x[1] + 0.2 ? -1 : Math.abs(p[1]) - S.gallery.form.side(p[0], p[2]); }
     /** Whether the way from `a` to `b` is clear of the walls, past the doors, and of the tables. */
     function clear(a, b, soft) {
       var d = sub(b, a), t, y, z, x;
@@ -645,15 +620,14 @@
           }
         }
       }
-      // her side, between a gallery and the cabin
-      var ao = Math.abs(a[1]) > half && a[0] < -20, bo = Math.abs(b[1]) > half && b[0] < -20;
-      if (ao !== bo) {
-        var s = (ao ? a[1] : b[1]) > 0 ? 1 : -1;
-        t = (s * half - a[1]) / (d[1] || 1e-9);
+      // her side, between a gallery and the cabin: where the way crosses it
+      var ao = without(a), bo = without(b);
+      if (ao > 0 !== bo > 0) {
+        t = ao / (ao - bo);
         x = a[0] + d[0] * t;
         z = a[2] + d[2] * t;
         if (x < S.way[0] || x > S.way[1] || z > S.way[3]) return 0;
-      } else if (ao && a[1] * b[1] < 0) return 0;
+      } else if (ao > 0 && a[1] * b[1] < 0) return 0;
       if (soft) {
         for (var i = 0; i < tables.length; i++) {
           var T = tables[i];
@@ -669,7 +643,7 @@
     reckon(faces, {
       sources: sources, lamps: [lamp], tables: tables, clear: clear,
       room: function (m) {
-        var out = Math.abs(m[1]) > half && m[0] < -20.5;
+        var out = without(m) > 0;
         // her walls down, the cabin's own light is lost by degrees in the gun deck
         var far = rooms.cleared ? Math.min(1, Math.max(0, (m[0] - S.wall) / (S.fore - S.wall))) : 0;
         return { back: out ? BACK.gallery : m[0] < S.wall || rooms.cleared ? lerp(BACK.cabin, BACK.gun_deck, far) : BACK.fore, lamp: m[0] < S.wall && !out ? 0.1 : 0.02 };
@@ -721,7 +695,7 @@
     if (eye[2] < S.deck(eye[0]) - 0.1 || eye[2] > S.head(Math.max(eye[0], S.stern(4) + 0.1)) + 0.05) return false;
     if (eye[0] > S.fore - 0.02 || eye[0] < S.stern(eye[2])) return false;
     if (Math.abs(eye[1]) < S.side(eye[0], eye[2])) return true;
-    return Math.abs(eye[1]) < G.out && eye[0] > G.x[0] && eye[0] < G.x[1];
+    return Math.abs(eye[1]) < G.form.face(eye[0], eye[2]) && eye[0] < G.x[1];
   }
 
   /** Which quarter gallery `at` is in: 1 the starboard, -1 the larboard, 0 neither. */
@@ -800,7 +774,7 @@
     // in a gallery, or in its door
     if (a > side) {
       var door = x > S.way[0] + 0.12 && x < S.way[1] - 0.12;
-      return a < G.out - 0.2 && (door || (a > S.side(Math.max(x, S.stern(3.7) + 0.1), 3.7) + 0.12 && x > G.x[0] + 0.5 && x < G.x[1] - 0.3));
+      return a < G.form.face(x, 3.7) - 0.2 && (door || (a > S.side(Math.max(x, S.stern(3.7) + 0.1), 3.7) + 0.12 && x > G.x[0] + 0.5 && x < G.x[1] - 0.3));
     }
     if (x < S.stern(3.7) + LINING_M + 0.22 || x > S.fore - B) return false;
     if (rooms.cleared) return true;
