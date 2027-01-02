@@ -6,9 +6,9 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 120 | 91 | 51 | 36 | 137 |  | 435 |
+| OPEN | 119 | 91 | 51 | 36 | 137 |  | 434 |
 | IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
-| MENDED | 70 | 2 |  | 2 | 4 | 100 | 178 |
+| MENDED | 71 | 2 |  | 2 | 4 | 100 | 179 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -700,7 +700,7 @@
 | 661 | `keep the fog signals` fires no gun and never did: the half hour's gun is a sound others hear, and nobody is told of guns for it | OPEN | package 153 (after its second bundle) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 662 | an officer told to engage is refused the answer `engage the nearer to starboard`, and one told only `lay her aboard` may not name a sail of its own choosing | OPEN | package 153 | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 663 | as she gets under way, the water before her on each tack is asked from the ship's true place and the true tide, never from her own account: a ship anchored in thick weather off a shore she has not made out is told how it lies | OPEN | the ships session (its next sailing hash) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
-| 664 | a captain in his launch lying at the quay cannot go ashore: `go ashore` answers that she is under way | OPEN | the ships session (its own hash, above package 151's) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 664 | a captain in his launch lying at the quay cannot go ashore: `go ashore` answers that she is under way | MENDED: 65baaf21, merged (the seventeenth merge, f4270229) | the ships session (its own hash, above package 151's) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 665 | a far ship hove to drifts a mile an hour to leeward in a flat calm (`LYING_TO_KN` whatever the wind) | OPEN | the ships' line (with 578's ground, the far ships' rows) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 666 | our officer put aboard a prize as prize master is stood down by a director's seat held at the taken ship's station, and nobody has the prize | IN HAND | package 152 (mended in ac723cd92, named 1 January 2027; with two readers) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 667 | our officer under a director's seat of his own goes into a prize as prize master: his seat ends and he is sampled on under no budget, on the owner's key | OPEN | package 152 (its own small hash, next) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
