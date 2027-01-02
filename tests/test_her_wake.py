@@ -624,7 +624,7 @@ def test_every_ships_waterline_can_be_had_and_only_the_frigate_is_given_the_wate
     rail = hull["profile"]["rail_m"]
     assert 0.85 < (line["fore"] - line["aft"]) / (rail[-1][0] - rail[0][0]) < 1.0
     assert 0.78 < 2 * line["half"] / hull["beam_m"] < 1.05
-    assert got["opened"] == (path == FRIGATE)
+    assert got["opened"] == bool(hull.get("bulkheads_m"))
 
 
 def test_her_speed_as_the_game_serves_it_is_the_length_of_her_served_way():

@@ -3,7 +3,7 @@ docs/design/Plan-Package135-Frigate.md, step 2; `client/inside.js`, `ShipGL`'s `
 
 - **Her walls** are her own file's (`bulkheads_m`): the frigate's one, between her second and third
   ports from aft by her plan; refused in words where they could not stand; given to a ship saved
-  before them; and no other ship's.
+  before them; another ship's that gives them has a test of her own.
 - **The made-up walls** at her decks' ends are left out of the WebGL view, and of that alone.
 - **An open port** is a hole in her side where there is something true behind it (the owner, V-g79):
   on her quarterdeck, her forecastle and her waist the open air, on her gun deck the deck within;
@@ -32,7 +32,6 @@ from freesail.ship.schema import ShipFileError
 
 def test_the_frigates_one_wall_stands_between_her_second_and_third_ports():
     given = {p.name: load_spec(p).hull.bulkheads_m for p in _files()}
-    assert {k for k, v in given.items() if v is not None} == {FRIGATE}
     ((deck, (x,)),) = given[FRIGATE]
     ports = dict(load_spec(SHIPS / FRIGATE).hull.profile.ports_m)[deck]
     second, third = sorted(p[0] for p in ports)[1:3]
@@ -114,7 +113,9 @@ def test_a_port_shut_is_no_hole(tmp_path):
 
 
 @needs_node
-@pytest.mark.parametrize("path", [p.name for p in _files() if p.name != FRIGATE])
+@pytest.mark.parametrize(
+    "path", [p.name for p in _files() if load_spec(p).hull.bulkheads_m is None]
+)
 def test_any_other_ship_is_drawn_from_the_skeleton_she_was(tmp_path, path):
     """Her figures are the very same; and she is lit by the sky and stirs the water, from her lines
     alone; an open boat is neither (the groundwork for every ship; old: the frigate's alone)."""
