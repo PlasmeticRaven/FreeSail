@@ -2519,6 +2519,8 @@ The leaving inside the second says whose second it was; the door's, between two 
 
 **Tests.** `tests/test_seat_at_one_name_on_two_hulls.py`, six: the coxswain's seat does not stand for one at the ship's captain; the second key (the rule of reach stood aside, as said); a door in the launch sits at her coxswain's; THE DOOR THAT COMES AFTER, refused and seated nowhere, the seat untouched, no admission in the inputs, by both roads of the save (twice: the hull kept, and a game of before with none); the older game's seat said as the ship's.
 
-**Plants, each in a scratch copy, each CAUGHT (seven):** no second key; `key_at` always the first key; `match` returning the gone seat; the desk not refusing (the door then takes the captain's station: the refusal is what stops it); a seat with no hull not told by its words; the words not made anew; the second key read from the hull followed.
+**Plants, each in a scratch copy, each CAUGHT (seven):** no second key; `key_at` always the first key; `match` returning the gone seat; the desk not refusing; a seat with no hull not told by its words; the words not made anew; the second key read from the hull followed.
 
-**What ran.** RUN660B
+**What ran (Python 3.11, stand-ins only), on the code as committed (package 152's 01ef92183 and the trunk's b31d689dd in it):** the guards and the 28 test files that touch the director's seats or the player's station at the desk: 866 tests, 866 passed. `ruff check` on `freesail` and the new file, `ruff format --check` on the files changed: clean.
+
+**NOT RUN:** the whole suite; the known-truths file; Windows; a door for a seat gone with its boat where the station is NOT the player's own; two command-line doors' seats at one name; an older copy of the game with a save that holds the second key (no play of mine makes one; the first road's save, which did, was read by the trunk's code before the merge, above). Of the fourth plant I saw only that the test fails, not what the door then takes. NOT YET JOINED with the trunk as it will be with package 152's line on it: the hash is named after that join and a run on it.
