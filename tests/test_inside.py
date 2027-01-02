@@ -66,7 +66,7 @@ def test_a_ship_saved_before_her_walls_has_them_from_her_file():
 
 OPENED = """
   const I = require(d.inside), s = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, s);
-  if (o === s) return {same: true};
+  if (!o.inside) return {same: o.figures === s.figures && !o.holes, lit: o.lit, stirs: o.stirs};
   const dark = o.figures.filter(f => f.part === 'port' && f.cls === 'open' && !f.undrawn);
   const booms = o.figures.filter(f => f.cls === 'studdingsail_boom' && /lower/.test(f.id));
   const cls = {}, fore = (o.spaces || []).filter(s => s.id === 'forecastle');
@@ -116,8 +116,11 @@ def test_a_port_shut_is_no_hole(tmp_path):
 @needs_node
 @pytest.mark.parametrize("path", [p.name for p in _files() if p.name != FRIGATE])
 def test_any_other_ship_is_drawn_from_the_skeleton_she_was(tmp_path, path):
+    """Her figures are the very same; and she is lit by the sky and stirs the water, from her lines
+    alone; an open boat is neither (the groundwork for every ship; old: the frigate's alone)."""
     data = _guns(_state(load_ship(SHIPS / path), 60.0), "run_out")
-    assert _node(tmp_path, data, OPENED) == {"same": True}
+    words = {} if path.startswith("boat-") else {"lit": True, "stirs": True}
+    assert _node(tmp_path, data, OPENED) == {"same": True, **words}
 
 
 CUT = r"""(a) => {
@@ -223,6 +226,12 @@ def test_it_is_darker_under_her_decks_and_the_open_deck_is_as_light_as_it_was(in
     assert maps[0] == maps[1] and maps[2] == maps[1] + 1, "anew when a gun is run in, not by heel"
 
 
-def test_any_other_ships_light_is_what_it_was(inside_page):
+def test_any_other_ship_has_the_skys_light_in_her_shadows(inside_page):
+    """Along the brig's deck from abaft her foremast: the sky's light is given and never added, most
+    of her deck has nearly all of it, and under her bulwarks and her guns she is darker (old: her
+    light was the flat one; the groundwork for every ship)."""
     flat, lit, maps = _looked(inside_page, "brig.yaml", [-3.0, 0.0, 4.0], [1.0, 0.3, -0.5])
-    assert np.array_equal(flat, lit) and len(set(maps)) == 1
+    hers = flat[..., 3] > 0
+    given = lit[hers][:, :3].mean(axis=1) / np.maximum(flat[hers][:, :3].mean(axis=1), 1.0)
+    assert maps[0] > 0 and np.percentile(given, 99) < 1.12
+    assert np.percentile(given, 5) < 0.85 < np.median(given), np.percentile(given, [5, 50, 99])

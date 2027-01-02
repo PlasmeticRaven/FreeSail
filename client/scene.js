@@ -410,7 +410,7 @@
     // it from her snapshot: nothing is kept here of an earlier picture
     function waterIn(snap, skeleton, t, sea) {
       var graph = env.ship();
-      if (!S.wake || !skeleton.opened || !root.Water || !graph) return null;
+      if (!S.wake || !skeleton.stirs || !root.Water || !graph) return null;
       return root.Water.about(graph, snap, t, sea);
     }
 

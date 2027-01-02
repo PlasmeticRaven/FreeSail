@@ -527,9 +527,8 @@ Nothing of that is begun. This is what stands in its way, by the files as they a
 **General already: any hull, from her file as it stands.**
 
 - Her bow wave, her wake and her wet side (`client/water.js`, `freesail/physics/her_wake.py`): made
-  from her lines and her way, and tried on a brig's, a cutter's, a xebec's, the razee's and the 74's
-  for their lines at the water. They are **switched on by `bulkheads_m`**, which only the frigate
-  has, and have been looked at on no other.
+  from her lines and her way, and since the groundwork **on for every ship with a hull drawn from
+  her lines**, whatever her file says of walls (`lit` and `stirs`, `client/inside.js`).
 - The light: the sun's shadows, the sky's maps, a room's own day and lamps (`Rooms.make`'s
   `reckon`), and the way a space of hers is stood in, walked and seen into (`Below.spaces`).
 - What a room is furnished with: tables, chairs, cots, lanterns, a mast that comes through.
@@ -539,7 +538,7 @@ Nothing of that is begun. This is what stands in its way, by the files as they a
 | Key | What it gives | Who has it |
 |---|---|---|
 | a lower mast's `top` and `channel` | shrouds, ratlines, deadeyes, backstays, the top itself | the frigate both; eleven others a `top` alone; the xebecs, the tartanes, the polacres, the cutter and the lugger neither |
-| `bulkheads_m` | open under her raised decks, ports that are holes, the sky's light in her shadows, and the water about her | the frigate alone. An empty list is enough where she has no walls |
+| `bulkheads_m` | open under her raised decks, and ports that are holes | the frigate alone. An empty list is enough where she has no walls |
 | a deck over another (`decks_m`) | somewhere to be below | the 64, the 74 and the three-decker; the razee but for her lower deck, and so for a gunroom; the bilander and the polacres a quarterdeck alone. **The brigs, the schooners, the corvette, the cutter, the lugger and the xebecs give one deck,** and would want the one below it from their own sheets |
 | `cabin_m`, `gunroom_m`, `galley_m` | her rooms | the frigate alone. Each is a plan to be read, some twenty figures |
 
@@ -551,20 +550,15 @@ to say): a window of another kind, which is not built.
 
 | Where | What | To make it any ship's |
 |---|---|---|
-| `client/rooms.js`, `furnish`, `start` | the cabin's table, chairs, desk and sideboard, the coach's table, the captain's cot, the lamp, and where he first stands, each at its own x and y | placed by the room's own walls and windows, as `client/below.js` places everything, with the frigate's pictures to hold it to. It is the one large piece |
 | `client/rooms.js` | one tier of stern lights, one gallery a side, the cabin on the upper deck under a quarterdeck | a list of tiers and the deck's name from her file: the 64 and the 74 have two tiers, the three-decker three |
 | `client/rooms.js`, `client/below.js` | the coach to larboard with the mizzen in it; a stove with its fire forward; a sick berth to starboard | a word in her file where her sheet differs |
 | `client/below.js`, `BERTHS` | whose each cabin is | her file's own list |
 | `client/rigging.js` | the ropes' sizes are the file's, but some parts are judged on her: the cross-trees, the eyes over the masthead, the lower yards' height under the top | looked at on each rig, and a figure given where it is wrong |
 
-**What the cabin placed by its own walls would take:** one commit in one file. Some thirty-five
-places along her and across her are written there as numbers; each becomes its distance from the
-wall, the stern or the partition it stands by, and a thing for which a smaller cabin has no room
-is left out, which is the only new rule. It is less than this part B was, and most of it is runs.
-**The frigate's pictures would stay to the pixel:** each of the thirty-five, worked out so, is the
-very number that goes to the card today. Her rooms' faces against what they are now, and her
-pictures, would hold it. That it also fits another ship can be shown only on one, and wants the
-razee's sheets.
+**The cabin is placed by its own walls** since the groundwork: each of the thirty-five places is its
+distance from the wall, the lockers, her side or the partition it stands by, and a thing for which a
+smaller cabin has no room is left out. The frigate's rooms are the same to the last face, in all four
+of their states (cleared or not, her ports open or shut).
 
 **In what order, if it is wanted:** the cabin placed by its own walls first, since every later
 ship leans on it. Then the razee, which is the nearest to her: her raised decks, one tier of

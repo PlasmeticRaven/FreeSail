@@ -13,7 +13,7 @@ docs/design/Plan-Package135-Frigate.md; `client/water.js`, `ShipGL`'s `waterPass
   the lee bow than on the weather one.
 - **The drawing**: no way on, no wave and no foam, the sea as it was to the last pixel; with way on,
   white water at her bows and astern of her; her side darker where it is wet and no higher.
-- **Any other ship** has none of it.
+- **Every ship** has it from her lines alone; an open boat has none of it.
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def test_the_game_keeps_the_way_she_has_come_through_the_water_and_not_over_the_
 
 def test_her_road_is_in_no_save_and_is_served_for_her_alone(tmp_path):
     """A game taken up again knows nothing of the way she came, and begins; the brig in sight of
-    her is served with none, and so is a brig that is the player's own."""
+    her is served with none."""
     from test_seaway import _pose
 
     from freesail.api import queries
@@ -177,9 +177,9 @@ def _three_ships() -> Any:
 
 
 def test_a_model_aboard_another_ship_is_served_no_road_of_hers():
-    """All that is handed to the painter for a picture asked at each captain's station: aboard the
-    brig, with the frigate in sight, no road at all; aboard the other frigate her own alone; and
-    with no ship in sight is any road served."""
+    """All that is handed to the painter for a picture asked at each captain's station: aboard each
+    ship her own road alone (old: aboard the brig none, whose file gives no walls); and with no ship
+    in sight is any road served."""
     from test_painter import Canvas
 
     from freesail.agents.pictures import SHIP, Seat
@@ -203,10 +203,10 @@ def test_a_model_aboard_another_ship_is_served_no_road_of_hers():
             Painter(canvas, gl=True, orbit=ORBIT).paint_for(w, seat, SHIP, "", "now", "", aim)
         assert len(canvas.asked) == 2 and all(r["snapshot"]["ships"] for r in canvas.asked)
         found[hull.ship.name] = [roads(r) for r in canvas.asked]
-    assert found["X"] == [{}, {}]
-    (hers, _), (consorts, _) = found["Amazon"], found["Consort"]
-    assert set(hers) == set(consorts) == {"/snapshot/wake"}
-    assert hers["/snapshot/wake"]["road"] != consorts["/snapshot/wake"]["road"]
+    (hers, _), (consorts, _), (brigs, _) = found["Amazon"], found["Consort"], found["X"]
+    assert set(hers) == set(consorts) == set(brigs) == {"/snapshot/wake"}
+    roads_ = [v["/snapshot/wake"]["road"] for v in (hers, consorts, brigs)]
+    assert roads_[0] != roads_[1] != roads_[2] != roads_[0]
 
 
 @pytest.mark.parametrize("order", ["wear ship", "tack"])

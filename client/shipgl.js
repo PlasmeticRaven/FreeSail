@@ -5345,7 +5345,7 @@
     v.wind = opts.wind || 0;
     v.mode = opts.mode || 0;
     // the sky's light by what each place sees of it, on a ship drawn open under her decks (the trial's)
-    v.opened = !!skeleton.opened && opts.skyLight !== false;
+    v.opened = !!skeleton.lit && opts.skyLight !== false;
     v.skyKey = mesh.solid;
     // where she meets the water (`Water.about`'s), and the sky her wet side gives back
     v.water = opts.water || null;
