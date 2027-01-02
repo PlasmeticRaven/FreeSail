@@ -261,3 +261,24 @@ def test_690_a_seat_in_a_ship_sunk_and_kept_is_sampled_at_its_own_times(seat, mo
 
     _h, turns = _seat_in_a_ship_sunk_and_kept(monkeypatch, getattr(A, seat), None)
     assert [t for t in turns if t > 201] == list(range(600, 11401, 600)), turns
+
+
+@pytest.mark.parametrize("sunk", [False, True], ids=["afloat", "gone down"])
+def test_690_a_ship_gone_down_does_not_swing_to_the_tide(sunk):
+    """Player B on 0a8b98898, a should of this fault's own rule: an hour after she sank her log
+    had "The cable slack at the turn; she swings to the ebb. Riding by the best bower". At
+    anchor in Carrick Road through a turn of the tide: afloat she swings once and says so; gone
+    down, nothing is said."""
+    from freesail.world.water import WaterState
+
+    w = at_anchor_in(CARRICK_ROAD)
+    first = w.first_hull
+    if sunk:
+        with w.as_hull(first):
+            first.water._founder(WaterState(), w.clock.tick)  # (her end by the test's hand)
+    w.run(25200 - w.clock.tick)  # seven hours: the ebb makes at 22500
+    swung = [e.text for e in first.log if e.kind == "ship.swung"]
+    if sunk:
+        assert swung == []
+    else:
+        assert len(swung) == 1 and "she swings to the ebb" in swung[0], swung
