@@ -211,3 +211,36 @@ def test_a_ship_heard_or_known_by_her_light_alone_is_no_sail_to_the_readings(how
     action._watch_struck(w, battery, int(w.clock.tick))
     (told,) = [e.text for e in w.log if e.kind == "action.enemy_struck"]
     assert told == "A merchant brig has struck her colours!"
+
+
+def test_no_order_tells_of_a_ship_by_her_light_alone_and_one_within_hail_is_hailed():
+    """The view's reader: by the name she had given, a brig two miles off by night with a lantern
+    showing was "beyond hail, 20.0 cables off", "two miles off, beyond a boat's pull"."""
+    from freesail.world import signals as S
+
+    w = world_at(49.5, -5.5, climatology=True, crewed={"cap": 0})
+    w._position, w._geo_last = Position(*WEST), (w.ship_x, w.ship_y)
+    w.clock.tick += 14 * 3600
+    brig = _put(w, "Renard", OPEN, nation="france")
+    S.vessel_locker(brig).lights = "none"
+    brig.position = destination(w.position, 200.0, 0.2 * units.NAUTICAL_MILE)
+    _look(w)
+    assert w.daylight == "night" and w.submit("hail the brig").kind == "hail.answered"
+    _look(w)
+    brig.position = destination(w.position, 200.0, 2.0 * units.NAUTICAL_MILE)
+    S.vessel_locker(brig).lights = "stern lantern"
+    _look(w)
+    _look(w)
+    assert "light" in {s.seen_as for s in w.lookout.sightings if s.feature.modern == brig.id}
+    for struck in (False, True):
+        brig.struck = struck
+        for order in (
+            "hail the Renard",
+            "send the boat to the Renard",
+            "take possession of the Renard",
+        ):
+            said = w.submit(order)
+            assert said.kind == "order.rejected", said.text
+            words = said.text.split("):", 1)[1]
+            for told in ("cables", "mile", "struck", "colours", "beyond"):
+                assert told not in words, said.text

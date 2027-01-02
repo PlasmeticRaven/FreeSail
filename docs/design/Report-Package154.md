@@ -613,6 +613,8 @@ By the owner's word, 2 January 2027: "Agreed, visibility should matter for aimin
 - **She stays the guns' mark,** and is fired on again as she shows.
 - **Two far ships** fight by the same rule: who has the other in sight fires, and who has not is silent, though she is fired on. Neither seeing, no round is fired.
 - **What the deck is told** is in words it had: the lookout's line that she is out of sight or shut in, and, asked the range, "the mark is out of the lookout's sight". As the mark is lost, and only if the guns were firing at her of themselves in the ten minutes before: "The guns hold their fire: the mark is out of sight.", once (`action.mark_lost`; the lead's word, 2 January 2027). It serves for the land as for the fog. Where the land stands before the deck and her topsails still show to the masthead, the guns are silent and she is not out of sight: nothing is said until she is.
+- **No round goes into a ship who is an enemy no longer** (the play reader's must on the join `798352957`: 82 rounds into a French corvette after she had struck in a fog, and 38 at a British brig after she was retaken). Out of sight there is no mark, and no round. Seen by her light alone she is a mark still, but not once she has struck or is a friend's again: no round is fired, and nothing is said of it. As she shows, what came of her is told, and the fire on her is held, before a round goes.
+- **`disengage from the brig`,** the mark out of sight, is taken where the words fit what the mark is called.
 - A gun fired by name, with the mark hidden, throws its shot into the sea, as with no mark.
 
 `tests/test_guns_by_sight.py`: both ships in a fog and as it lifts; by night a mile and a half off, her light a mark and her hull none; the far ships, each way; a save by each road.
@@ -620,3 +622,16 @@ By the owner's word, 2 January 2027: "Agreed, visibility should matter for aimin
 **Not built: rounds laid on where she was last seen** (the owner's further thought). The lookout keeps that place already, with its bearing (`Lookout.last_place_of`, now for a ship behind the land alone), and `aim_at` would give it. What is wanted beside it: the chance of a hit is worked by range and aspect for a ship that is where the guns are laid, and would have to be lessened, to nothing, by how far she truly lies from that place; a limit to how long it is fired at; a line for the deck, for shot that nobody sees fall; and a word of it in the captains' rules, who would fire so or not. The far fight would want the same.
 
 **A ship that fires does not show herself by it.** By night the flashes of a far fight are told to our deck as far as fifteen miles (`far_action.FLASHES_SEEN_NM`), by a line of the log and no sighting. The rule of sight knows her lantern and her signals' lights, and not her guns. It asks for a ship's light in one place (`ships.light_has`), so a gun fired in the last minute could be a light there: a ship who opened fire would then be seen, and could be fired on. That makes new sightings by night, and is for a hash of its own.
+
+---
+
+# The bundle with 681 and 686 in it
+
+The join `798352957`, carried faults 681 and 686 above it, and two verdicts on the join closed.
+
+- **The play reader's must,** grave: closed by 686, in the section above, and held by a test that fires at a hidden mark after she has struck and after she has changed hands, in a fog and by her light alone, `fire as they bear` among the orders.
+- **The view's reader's three orders.** By her light alone, two miles off by night, a brig whose name had been learnt was "beyond hail, 20.0 cables off", "two miles off, beyond a boat's pull", and "has not struck; her colours are flying". `lookout.unseen_by` asks now whether she herself is seen, as the readings do, and they are answered as of a ship out of sight. Within hail on a dark night she is seen, and is hailed. **One thing follows:** a consort two miles off by night, her lantern showing, is out of sight to an order that names her.
+
+## Runs
+
+Python 3.11, the slow ones in: the join's files, with a hail unseen, the guns by sight, the trials of package 144, the relations, the checkpoint and the world's orders: **3944 passed, none failed,** in two sittings on the same code, the first stopped by a limit of two hours. No pinned day is moved. Player B's scene in the fog with its save: both ships fall silent, and as the fog lifts they fight on, and she strikes in sight. Not run: the whole suite, Windows, and any test in a browser.

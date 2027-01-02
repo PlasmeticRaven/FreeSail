@@ -1487,6 +1487,19 @@ def _cease(ship: Any, battery: Battery) -> Result:
     )
 
 
+def _is_the_hidden_mark(ship: Any, battery: Battery, said: str) -> bool:
+    """Whether the words are the mark's own ('the brig' of 'a merchant brig'), she being out of
+    sight, where no search of the sails in sight finds her."""
+    from freesail.combat.action import target_of
+
+    world = world_of(ship)
+    if world is None or target_of(world, battery.target) is not None:
+        return False
+    key = said.lower().strip().removeprefix("from ").removeprefix("the ").strip()
+    called = battery.target_words.lower()
+    return bool(key) and bool(re.search(rf"(?<![\w-]){re.escape(key)}(?![\w-])", called))
+
+
 def _disengage(ship: Any, battery: Battery, said: str) -> Result:
     """`disengage` (the owner, 2 January 2027: "clear whatever is engaged"): `cease firing` keeps
     the mark, and a later "fire as they bear" went back to her. Nobody is the mark after it, no
@@ -1505,7 +1518,7 @@ def _disengage(ship: Any, battery: Battery, said: str) -> Result:
             other = _mark(ship, said, given=False)[0]
         except OrderError:  # several, or a friend, or nobody in sight
             other = None
-        if other != battery.target:
+        if other != battery.target and not _is_the_hidden_mark(ship, battery, said):
             raise OrderError(f"She is engaged with {her}: say 'disengage' to leave off with her.")
     guns, arms = give_up_the_mark(ship, battery)
     battery.engaged = None

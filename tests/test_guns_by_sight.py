@@ -163,3 +163,73 @@ def test_no_far_ship_fires_a_round_blind(monkeypatch, hers, his, fired):
         return
     ((first, rounds),) = said
     assert sees[first.id] and tuple(int(n > 0) for n in rounds.fired) == fired
+
+
+@pytest.fixture(params=["a fog", "her light alone"])
+def firing_at_a_hidden_mark(request, monkeypatch):
+    """Our guns on a British brig in French hands, who is then hidden by a fog, or is a mile and a
+    half off by night with a lantern showing (the play reader's must on the bundle's join)."""
+    from freesail.world import signals as S
+    from freesail.world.geo import Position
+    from tests import test_far_last_list as T
+
+    made = T.world_at
+    monkeypatch.setattr(
+        T, "world_at", lambda *a, **k: made(*a, **({"climatology": True, "sky": dict(CLEAR)} | k))
+    )
+    w, brig, captor = T._firing_into_an_enemys_prize()
+    near = Position(brig.position.lat_deg, brig.position.lon_deg)
+
+    def hide(hidden):
+        if request.param == "a fog":
+            return _sky(w, FOG if hidden else CLEAR)
+        if hidden:
+            w.clock.tick += 14 * 3600
+            S.vessel_locker(brig).lights = "stern lantern"
+        where = destination(w.position, 90.0, 1.5 * units.NAUTICAL_MILE) if hidden else near
+        brig.position = where
+        w.run(61)
+        if hidden:
+            brig.position = where
+
+    hide(True)
+    assert not w.lookout.sees_her(w, brig)
+    return w, brig, captor, hide
+
+
+@pytest.mark.parametrize("how", ["has struck", "is a friend's again"])
+def test_no_round_goes_into_a_hidden_ship_who_is_an_enemy_no_longer(firing_at_a_hidden_mark, how):
+    from freesail.world import prizes as P
+
+    w, brig, captor, hide = firing_at_a_hidden_mark
+    battery = action.battery_of(w.ship)
+    if how == "has struck":
+        brig.struck = True
+    else:
+        P.retake(w, brig, by="the Amethyst coming up", how="retaken", captor=captor)
+    began, fired = len(w.log), battery.rounds_fired
+    for order in ("hold your fire", "fire as they bear"):
+        w.submit(order)
+        w.run(150)
+    assert battery.rounds_fired == fired and battery.target == brig.id
+    kinds = ("action.enemy_struck", "action.mark_changed_hands", "action.mark_lost")
+    assert not [e for e in list(w.log)[began:] if e.kind in kinds]
+    hide(False)
+    assert w.lookout.sees_her(w, brig)
+    w.run(120)
+    (told,) = [e.text for e in list(w.log)[began:] if e.kind in kinds]
+    assert told.startswith(
+        "A merchant brig has struck" if brig.struck else "A merchant brig is ret"
+    )
+    assert battery.rounds_fired == fired  # and not a round as she shows
+
+
+def test_disengage_takes_the_words_of_a_mark_out_of_sight(in_action):
+    w, v, _enemy = in_action
+    _sky(w, FOG)
+    battery = action.battery_of(w.ship)
+    called = battery.target_words.removeprefix("a ").removeprefix("an ")
+    assert w.submit("disengage from the lugger").kind == "order.rejected"
+    assert battery.target == v.id
+    told = w.submit(f"disengage from the {called}")
+    assert told.kind == "guns.disengage" and battery.target is None, told.text

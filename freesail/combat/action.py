@@ -92,6 +92,11 @@ def tick_action(world: Any) -> None:
     tick = world.clock.tick
     minute = world.clock.ship_time.second == 0
     target = target_of(world, battery.target) if battery.target else None
+    if target is not None and battery.target_relative_rad is None:
+        her = R.ship_of(world, battery.target)
+        if getattr(her, "struck", False):
+            # she shows again, and struck unseen: told, and the fire on her held, before a round
+            _watch_struck(world, battery, tick)
     if target is not None:
         battery.target_words = target.words
         battery.mark_had = not marks.is_mark(target.id)
@@ -159,7 +164,8 @@ def _mark_lost(world: Any, battery: Battery, tick: int) -> None:
     themselves (carried fault 686). While her topsails show over the land to the masthead alone she
     is not out of sight, and nothing is said yet."""
     v = R.ship_of(world, battery.target) if battery.target else None
-    if v is not None and _has(world, str(v.id)):
+    look = getattr(world, "lookout", None)
+    if v is not None and look is not None and look.has_of(world, v) not in UNSEEN:
         return
     battery.mark_had = False
     began, last = battery.opened_fire_at.get(battery.target or ""), battery.last_fired_tick
@@ -191,7 +197,23 @@ def aim_at(world: Any, vessel: Any) -> Any:
     sea = world.vessels  # a hull's is her view of the one sea, which answers
     if getattr(sea, "sea", sea).land_between(world, here, eye_m, vessel):
         return None
-    return None if look.has_of(world, vessel) in UNSEEN else vessel.position
+    if look.has_of(world, vessel) in UNSEEN:
+        return None
+    if not look.sees_her(world, vessel) and _no_mark_now(world, vessel):
+        return None  # by her light alone nobody can see it, and she is not fired into for that
+    return vessel.position
+
+
+def _no_mark_now(world: Any, vessel: Any) -> bool:
+    """Whether the guns' mark has struck, or has changed hands and is a mark no longer, by the
+    truth: nothing is told of it till she is seen (`_watch_struck`, `_watch_changed_hands`)."""
+    if getattr(vessel, "struck", False):
+        return True
+    told = (getattr(world.ship, "extra", None) or {}).get(_CHANGED_HANDS) or ()
+    judge = getattr(world, "captain", None)
+    return vessel.id in told and not R.still(
+        world, _own_id(world), str(vessel.id), R.MARK, judge=judge
+    )
 
 
 def target_of(world: Any, target_id: str) -> Target | None:

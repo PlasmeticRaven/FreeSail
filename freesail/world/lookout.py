@@ -3372,9 +3372,9 @@ def named_words(name: str, words: str) -> str:
 
 def unseen_by(world: Any, vessel: Any, words: str) -> str:
     """The refusal of an order that would tell where a ship is that nobody here has in sight, or
-    '' where they have her (carried fault 619): `hail the Nancy` gave the distance of a ship
-    behind the land and never seen. A boat's people know what her ship's deck has; her own ship,
-    and a ship's own boat, lie where they are known to."""
+    '' where they have her, herself and not her light alone (carried fault 619): `hail the Nancy`
+    gave the distance of a ship behind the land and never seen. A boat's people know what her
+    ship's deck has; her own ship, and a ship's own boat, lie where they are known to."""
     from freesail.world.boats import ship_of
 
     own = getattr(world, "own", world)
@@ -3383,7 +3383,7 @@ def unseen_by(world: Any, vessel: Any, words: str) -> str:
     if hers is not None and (hers is mother or ship_of(world, hers) is own):
         return ""
     decks = [d for d in (own, mother) if getattr(d, "lookout", None) is not None]
-    if not decks or any(d.lookout.has_of(d, vessel) not in UNSEEN for d in decks):
+    if not decks or any(d.lookout.sees_her(d, vessel) for d in decks):
         return ""
     for d in decks:
         behind = d.lookout.shut_in_words(d, words)
