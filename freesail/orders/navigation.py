@@ -677,7 +677,11 @@ def _judge_course(
         no_wear = f"there is no room to wear with {blocked}: she is"
         # a tack missed already, or a main mast bare: a tack is no way round for her
         may_stay = stay_kn != math.inf and not like_to_miss_stays(ship)
-        if may_stay and speed >= units.knots_to_ms(max(stay_kn, PENDING_STAY_KN)):
+        by_the_wind = wind_from + (1.0 if own == "larboard" else -1.0) * closest
+        has_way = may_stay and speed >= units.knots_to_ms(max(stay_kn, PENDING_STAY_KN))
+        # nor by the head for a course that has less water than she has by the wind
+        shoal_in = _leads_on_to(ship, by_the_wind, target) if has_way else ""
+        if has_way and not shoal_in:
             way = "put about by the head" + (" for it" if laid else "")
             words = f"{what}; {no_wear} {way}{tail}"
             if tack_waiting(ship) is not None:
@@ -688,7 +692,6 @@ def _judge_course(
         # she has not: kept by the wind on her tack to claw off, if she has the water for it
         # (carried fault 650: weighed in Carrick Road she was kept off the land under her lee by
         # standing on to the land ahead of her)
-        by_the_wind = wind_from + (1.0 if own == "larboard" else -1.0) * closest
         found = _water_for_her(ship, by_the_wind, target)
         if found is not None:
             shoal_in, clear, water = found
@@ -701,8 +704,10 @@ def _judge_course(
             return replace(
                 judged, words=f"{words}: {judged.words}" if judged.words else words, instead=True
             )
-        if not may_stay:
-            words = f"{what}; {no_wear} kept full and by on the {own} tack to claw off"
+        if not may_stay or shoal_in:
+            by_the_head = f"; by the head for it she would be on the shoal in {shoal_in}, and"
+            words = f"{what}{by_the_head if shoal_in else ';'} {no_wear} kept full and by on the "
+            words += f"{own} tack to claw off"
             return Judgement("full_and_by", course, words, full_and_by=True, tack=own, refused=True)
         # and till she has the way to stay the course is held for her (599; OLD: it was let go, so
         # that a schooner given one course down the harbour as she weighed stood on to the shore)
@@ -2079,27 +2084,20 @@ def no_room_to_wear(ship: Any) -> str:
     return min(found)[1]
 
 
-def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, float, str] | None:
-    """Kept by the wind on the tack she is on to claw off a shore she would be on another: (in how
-    far, in words; the course to give her, the nearest to the one wanted, both radians, that she
-    can lie and that has water for her; and what water, in words), by the chart at her own account.
-    None where she has the water to claw off, or no course is better, and then she claws off.
-
-    A course the helm alone lays is looked at from where she is; any other from where a wear will
-    have left her, two cables on by the wind till the hands come to it and two to leeward (OLD: all
-    of them from there; the wind at NNW in Carrick Road, the one given her for Plymouth, which the
-    helm laid, led on to the mud): the nearest clear as far as a shore is looked for
-    under her lee (`_tack_regardless_nm`), and else the one with the most water. With the tide: the
-    ebb in Carrick Road, a knot and a quarter, set a frigate off the SSE so given her on to the
-    Black Rock (the join of 650 with 613, on which she gathers way sooner and runs on farther)."""
-    from freesail.evolutions.scripts import close_hauled_true_angle
+def _water_by_the_chart(ship: Any) -> tuple[Any, Any, float] | None:
+    """What may be asked of the chart at her own account: (`water(from, heading)`, how far she has
+    water on a heading in metres, infinite past the reach; where she is by account; the reach, as
+    far as a shore is looked for under her lee, `_tack_regardless_nm`). None with no chart or no
+    account. With the tide: the ebb in Carrick Road, a knot and a quarter, set a frigate off the SSE
+    given her with two miles of water on to the Black Rock (the join of 650 with 613, on which she
+    gathers way sooner and runs on farther)."""
     from freesail.orders.prompt import world_of
     from freesail.world.geo import destination
 
     world = world_of(ship)
     chart, nav = getattr(world, "chart", None), getattr(world, "navigation", None)
-    wind, hull = getattr(world, "wind", None), getattr(ship, "hull", None)
-    if None in (chart, nav, wind, hull):
+    hull = getattr(ship, "hull", None)
+    if None in (chart, nav, hull):
         return None
     try:
         here = nav.account_now()
@@ -2113,7 +2111,7 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     tide = nav.tide_allowed()
     knots, toward = float(tide.get("knots") or 0.0), math.radians(tide.get("toward_deg") or 0.0)
 
-    def water(pos: Any, heading: float, within: float) -> float:
+    def water(pos: Any, heading: float) -> float:
         """How far she has water on a heading, a cable off every danger and half a cable to either
         side: as she makes it good with the tide her master allows, which sets her off it the more
         the slower she goes, by both of `WATER_AT_KN`."""
@@ -2121,18 +2119,53 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
         for kn in WATER_AT_KN if knots >= WATER_TIDE_KN else ():
             east = kn * math.sin(heading) + knots * math.sin(toward)
             north = kn * math.cos(heading) + knots * math.cos(toward)
-            ends.append(clear(pos, units.rad_to_deg(math.atan2(east, north)) % 360.0, within))
-        return min(ends) if ends else clear(pos, units.rad_to_deg(heading) % 360.0, within)
+            ends.append(clear(pos, units.rad_to_deg(math.atan2(east, north)) % 360.0))
+        return min(ends) if ends else clear(pos, units.rad_to_deg(heading) % 360.0)
 
-    def clear(pos: Any, way: float, within: float) -> float:
-        near = chart.dangers_ahead(pos, way, within, units.CABLE, 0, wants)
+    def clear(pos: Any, way: float) -> float:
+        near = chart.dangers_ahead(pos, way, reach, units.CABLE, 0, wants)
         ends = [max(r[1], 0.0) for r in near]
         for side in (0.0, 0.5 * units.CABLE, -0.5 * units.CABLE):
-            shoal = chart.shoal_ahead(destination(pos, way + 90.0, side), way, within, wants)
+            shoal = chart.shoal_ahead(destination(pos, way + 90.0, side), way, reach, wants)
             ends += [shoal[0]] if shoal else []
         return min(ends, default=math.inf)
 
-    ahead = water(here, by_the_wind, reach)
+    return water, here, reach
+
+
+def _leads_on_to(ship: Any, by_the_wind: float, course: float) -> str:
+    """Of a course she is to be put about for with no room to wear: in how far it has her on the
+    shoal by the chart, in words, where by the wind on the tack she is on she has more water; else
+    nothing (radians both). Off Port Mahon her book shaped W for the channel, the line crossing the
+    Isle Ayre a mile under her lee, and she was put about for it on to the island (599)."""
+    asked = _water_by_the_chart(ship)
+    if asked is None:
+        return ""
+    water, here, _ = asked
+    off = water(here, course)
+    return _miles_or_cables(off) if off < water(here, by_the_wind) else ""
+
+
+def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, float, str] | None:
+    """Kept by the wind on the tack she is on to claw off a shore she would be on another: (in how
+    far, in words; the course to give her, the nearest to the one wanted, both radians, that she
+    can lie and that has water for her; and what water, in words), by the chart at her own account
+    (`_water_by_the_chart`). None where she has the water to claw off, or no course is better, and
+    then she claws off.
+
+    A course the helm alone lays is looked at from where she is; any other from where a wear will
+    have left her, two cables on by the wind till the hands come to it and two to leeward (OLD: all
+    of them from there; the wind at NNW in Carrick Road, the one given her for Plymouth, which the
+    helm laid, led on to the mud): the nearest clear, and else the one with the most water."""
+    from freesail.evolutions.scripts import close_hauled_true_angle
+    from freesail.orders.prompt import world_of
+    from freesail.world.geo import destination
+
+    asked, wind = _water_by_the_chart(ship), getattr(world_of(ship), "wind", None)
+    if asked is None or wind is None:
+        return None
+    water, here, reach = asked
+    ahead = water(here, by_the_wind)
     if ahead == math.inf:
         return None
     wind_from = float(wind.direction_from)
@@ -2148,7 +2181,7 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
         if k and abs(units.wrap_pi(to - wind_from)) < least:
             continue
         by_the_helm = _crosses(float(ship.dyn.heading), to, wind_from, sails_from) is None
-        found = water(here if by_the_helm else worn, to, reach)
+        found = water(here if by_the_helm else worn, to)
         if found > most:
             best, most = to, found
         if found == math.inf:

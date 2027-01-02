@@ -2316,8 +2316,11 @@ PINS: dict[tuple[str, str], Any] = {
         _limit,
         lambda r: _m(r, "she struck")["n"] == 0 and _m(r, "the enemy struck")["n"] == 0,
         # package 149: 20 before it. Other hands fall (by lot where the shot struck), so other guns
-        # fire at other ticks; the limit, and that nobody strikes, are as they were
-        lambda r: _m(r, "hits taken")["n"] == 27,
+        # fire at other ticks; the limit, and that nobody strikes, are as they were.
+        # 27 before carried fault 571: her captain gives chase while she is being put about, and
+        # the course was lost, so that she stood north from the enemy; now it is given her as she
+        # comes round, and the two meet two minutes sooner
+        lambda r: _m(r, "hits taken")["n"] == 26,
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
