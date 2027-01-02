@@ -37,6 +37,19 @@ def mk(n):
     w.run(1500-w.clock.tick); q(w,'clear for action','set the topsails','say good night','go below'); w.run(1500)
     if n in('left','offleft'): q(w,'go to the boat','out oars','give way'); w.run(600)
     return w
+SINK.update({'wake':(300,'first'),'wakecap':(300,'first'),'note':(300,'first')})
+_mk=mk
+def mk(n):
+    if n not in('wake','wakecap','note'): return _mk(n)
+    patch(300,'first'); w=hove_to_world(); nm='captain' if n=='wakecap' else AG.OFFICER
+    w._h=seat(w,nm,[sb('five bells'),sb('five bells'),reply('',call('submit_order',text='say five')),sb('six bells'),reply('',call('submit_order',text='say six')),sb('eight bells'),reply('',call('submit_order',text='say eight')),sb('the land is in sight')],secs=36000); w.run(8000); return w
+SINK.update({'tide':(1200,'first'),'tidel':(1200,'first'),'tideseat':(1200,'first')})
+_mk2=mk
+def mk(n):
+    if not n.startswith('tide'): return _mk2(n)
+    patch(1200,'first'); w=at_anchor_in(CARRICK_ROAD)
+    if n=='tideseat': w._h=seat(w,AG.OFFICER,[sb('eight bells')],secs=36000)
+    w.run({'tide':9000,'tidel':33000,'tideseat':20000}[n]-w.clock.tick); return w
 def seats(w):
     o=[]
     for hl in {id(w.first_hull):w.first_hull,**{id(h):h for h in w.hulls.values()}}.values():
@@ -107,3 +120,16 @@ if M=='default':
         st=AG.STATION_FACTORIES[nm](world=w); h=Harness(w,st,Fake([sb('eight bells')],loop=True)); h.model_name,h.door='the fake','runner'; h.start(); print(nm,str(st.policy)[:160])
     w.run(16000)
     for k,h in w.first_hull.agents.items(): print('   ',k,[t.get('tick') for t in h.transcript],'released',h.agent.released)
+if M=='kinds':
+    for nm in (AG.OFFICER,'captain'):
+        for lab,script in (('stands by until eight bells',[sb('eight bells')]),('says all well, never stands by',[reply('',call('submit_order',text='say all well'))]),('writes a note, never stands by',[reply('',call('journal',note='All well.'))]),('a word of prose alone',[reply('Nothing to do.')]),('stands by until a sail sighted',[sb('a sail sighted')])):
+            for pol in ('own','600'):
+                W=World._second; patch(300 if A[0]=='sunk' else 0,'first'); w=hove_to_world(); scr=[lambda last,_t,one=script[0]: reply('') if 'tool_results' in last else one]; st_=AG.STATION_FACTORIES[nm](**({} if pol=='own' else {'policy':SamplingPolicy.in_lockstep(600)}),world=w); h=Harness(w,st_,Fake(scr,loop=True)); h.model_name,h.door='the fake','runner'; h.start(); w.run(16000); t=sorted({x.get('tick') for x in h.transcript}); print(f'{nm[:8]:8} {pol:4} {lab:42} asked {len(t):3}: {t[:4]} .. {t[-3:]}', 'paused' if getattr(h.agent,'paused',None) else '', [e.text[-90:] for e in w.first_hull.log if 'pause' in e.kind][:1]); World._second=W
+
+if M=='anchor': # afloat at anchor across turns, a consort at anchor by, her boat out and home, her cable veered
+    w=at_anchor_in(CARRICK_ROAD); print(w.world_order('ship: a brig-sloop "Harpy" of Britain at 50 9.3 N 5 2.3 W, lying at anchor','t').text[:120]); w.run(1200); w.submit('send the boat ashore'); w.run(16*3600); w.submit('veer cable to 100 fathoms'); w.run(12*3600)
+    print('log',w.first_hull.log.digest(),len(w.first_hull.log),[ (v.name,v.crew.log.digest()[:10]) for v in w.vessels.vessels if v.crew is not None],round(w.position.lat_deg,8),round(float(w.ship.heading),8)); [print('   ',e.tick,e.text[:110]) for e in w.first_hull.log if 'ebb' in e.text or 'flood' in e.text or 'swing' in e.text][:6]
+if M=='cross':
+    patch(1200,'first')
+    for v in ('f0','f4'):
+        w,r=P.load_report(F/f'{v}-tide.json',ship_factory); t=w.clock.tick; w.run(46000-t); print(v,r.how,'from',t,'to',w.clock.tick,'hers after the load',[(e.tick,e.text[:60]) for e in w.first_hull.log if e.tick>t])
