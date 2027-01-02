@@ -126,6 +126,7 @@
       end: upper[0][0], // the deck's after end, where the lockers begin
       deck: function (x) { return at(upper, x); },
       head: function (x) { return at(over, x) - PLANK_M; },
+      over: over[over.length - 1][0], // the fore end of the deck over, where the waist is open
       side: side,
       // the stern's line at a height, its outside and the lining
       stern: function (z) { return at(P.stern_m.map(function (p) { return [p[1], p[0]]; }).filter(function (p, i, all) { return !i || p[0] > all[i - 1][0]; }), z); },
@@ -136,6 +137,9 @@
     };
     // the mast that comes down through them, which the view draws from the quarterdeck up
     S.mast = mastIn(skeleton, S.wall, S.fore, S.head);
+    // where a person's eye is right aft, and the height of the deck over there
+    S.eye = tenth(S.deck(S.end) + 1.6);
+    S.high = tenth(S.head(S.end));
     S.sternLights = [];
     for (var i = 0; i < band[2]; i++) {
       var y = -band[3] + sbay * (i + 0.5);
@@ -335,7 +339,7 @@
     }
 
     // the deck over, and its beams, from her stern to the fore bulkhead
-    var aftTop = S.stern(4.1) + LINING_M, long = [aftTop, S.fore];
+    var aftTop = S.stern(S.high) + LINING_M, long = [aftTop, S.fore];
     sheet(faces, long, [-1, 1], [], function (x, t) { var z = S.head(x); return [x, t * (S.lined(Math.max(x, S.stern(z) + 0.05), z) + LAP_M), z]; }, [0, 0, -1], "head");
     for (var b = S.fore - 0.65; b > aftTop + 0.5; b -= BEAM_APART_M) beam(b);
     function beam(x) {
@@ -348,7 +352,7 @@
     // the cabin: its painted floor cloth in squares, its sides, and right aft the lockers and the
     // panels under and about the stern lights
     var square = 0.55, cloth = function (x, t) { return [x, clampTo(t, S.lined(x, deckAt(x) + 0.05) + LAP_M), deckAt(x) + 0.012]; };
-    var wide = S.lined(S.wall, 2.1) + LAP_M;
+    var wide = S.lined(S.wall, cm(S.deck(S.wall) + 0.13)) + LAP_M;
     sheet(faces, [S.end, S.wall], [-wide, wide], [], cloth, [0, 0, 1], rooms.cleared ? "boards" : function (x, y) {
       return (Math.floor((x - S.wall) / square + 100) + Math.floor(y / square + 100)) % 2 ? "light_square" : "dark_square";
     }, null, square / 2);
@@ -361,7 +365,8 @@
       var xs = S.stern(zs) + LINING_M, sill = S.sternLights[0][2], top = S.sternLights[0][3], head = S.head(S.end - 1.7);
       // the lockers: their fronts, parted by the cover of the rudder's head, and the seat over them
       sheet(faces, [-half(S.end, z0), half(S.end, z0)], [z0, zs], [], function (y, z) { return [S.end, y, z]; }, [1, 0, 0], "locker", null, 0.5);
-      for (var k = -3; k <= 3; k++) box(faces, [S.end, S.end + 0.02], [k * 1.05 - 0.03, k * 1.05 + 0.03], [z0, zs], "rail", WHAT.locker, "-x-z+z");
+      var posts = Math.floor((half(S.end, z0) - 0.3) / 1.05);
+      for (var k = -posts; k <= posts; k++) box(faces, [S.end, S.end + 0.02], [k * 1.05 - 0.03, k * 1.05 + 0.03], [z0, zs], "rail", WHAT.locker, "-x-z+z");
       sheet(faces, [xs, S.end + 0.04], [-1, 1], [], function (x, t) { return [x, t * half(x, zs), zs]; }, [0, 0, 1], "seat");
       sheet(faces, [-half(S.end, zs), half(S.end, zs)], [zs - 0.05, zs], [], function (y, z) { return [S.end + 0.04, y, z]; }, [1, 0, 0], "seat");
       // above the seat the lining follows her stern, with the lights cut from it
@@ -433,8 +438,9 @@
     }
 
     if (S.mast) {
-      round(faces, S.mast.x, 0, S.mast.r, S.deck(S.mast.x(1.8)), S.head(S.mast.x(4)) + 0.02, "timber", WHAT.mast);
-      stands.push([S.mast.x(2.5) - S.mast.r, S.mast.x(2.5) + S.mast.r, -S.mast.r, S.mast.r]);
+      var foot = tenth(S.deck(S.mast.x(S.deck(S.wall)))), breast = S.mast.x(tenth(foot + 0.7));
+      round(faces, S.mast.x, 0, S.mast.r, S.deck(S.mast.x(foot)), S.head(S.mast.x(tenth(S.head(S.wall)))) + 0.02, "timber", WHAT.mast);
+      stands.push([breast - S.mast.r, breast + S.mast.r, -S.mast.r, S.mast.r]);
     }
 
     if (!rooms.cleared) furnish();
@@ -482,27 +488,63 @@
       sheet(faces, [S.wall - LAP_M, S.fore], [-1, 1], [], function (x, t) { return [x, t * (S.lined(x, deckAt(x) + 0.05) + LAP_M), deckAt(x) + 0.01]; }, [0, 0, 1], "boards");
       lining(S.wall, S.fore, "fore");
 
-      // plain things, few and large (judgement, all of them): the cabin's table under its lamp, with
-      // a chart on it, and three chairs; a desk by her larboard side; a sideboard between the doors
-      put.table([-20.95, 0.0], [0.95, 1.7], 0.76, "wood");
-      var t0 = deckAt(-20.95) + 0.762;
-      faces.push({ pts: [[-21.3, -0.62, t0], [-20.65, -0.5, t0], [-20.78, 0.36, t0], [-21.43, 0.24, t0]], n: [0, 0, 1], cls: "chart", what: WHAT.chart });
-      [[0.18, 0.5], [0.42, 0.25], [0.66, 0.62]].forEach(function (l, i) {
-        var a = [lerp(-21.28, -20.72, l[0]), lerp(-0.55, 0.28, 0.08)], c = [lerp(-21.38, -20.82, l[1]), lerp(-0.55, 0.28, 0.95)], w = 0.006 + 0.002 * i;
-        faces.push({ pts: [[a[0] - w, a[1], t0 + 0.003], [a[0] + w, a[1], t0 + 0.003], [c[0] + w, c[1], t0 + 0.003], [c[0] - w, c[1], t0 + 0.003]], n: [0, 0, 1], cls: "ink", what: WHAT.chart });
-      });
-      put.chair([-20.3, 0.4], [-1, 0]);
-      put.chair([-20.3, -0.45], [-1, 0]);
-      put.chair([-21.6, 0.0], [1, 0]);
-      put.table([-19.72, -3.35], [0.62, 1.15], 0.78, "wood", true);
-      box(faces, [-19.98, -19.6], [-3.9, -3.72], [deckAt(-19.7) + 0.78, deckAt(-19.7) + 1.06], "wood", WHAT.wood, "-z");
-      put.chair([-20.35, -3.25], [1, 0]);
-      put.solid([-19.54, -19.14], [-0.78, 0.78], [0, 0.92], "wood", WHAT.wood);
+      // plain things, few and large (judgement, all of them), each placed by the wall, the lockers, the
+      // side or the partition it stands by, and left out where there is no room for it. The cabin: its
+      // table under its lamp, before the lockers, with a chart on it, and three chairs
+      var W = S.wall, P = S.partition, cabin = [S.end, W, null], coach = [W, S.fore, -1], berth = [W, S.fore, 1];
+      var T = tableAt(), tx = function (d) { return cm(T + d); };
+      if (T !== null) {
+        put.table([T, 0.0], [0.95, 1.7], 0.76, "wood");
+        var t0 = deckAt(T) + 0.762;
+        faces.push({ pts: [[tx(-0.35), -0.62, t0], [tx(0.3), -0.5, t0], [tx(0.17), 0.36, t0], [tx(-0.48), 0.24, t0]], n: [0, 0, 1], cls: "chart", what: WHAT.chart });
+        [[0.18, 0.5], [0.42, 0.25], [0.66, 0.62]].forEach(function (l, i) {
+          var a = [lerp(tx(-0.33), tx(0.23), l[0]), lerp(-0.55, 0.28, 0.08)], c = [lerp(tx(-0.43), tx(0.13), l[1]), lerp(-0.55, 0.28, 0.95)], w = 0.006 + 0.002 * i;
+          faces.push({ pts: [[a[0] - w, a[1], t0 + 0.003], [a[0] + w, a[1], t0 + 0.003], [c[0] + w, c[1], t0 + 0.003], [c[0] - w, c[1], t0 + 0.003]], n: [0, 0, 1], cls: "ink", what: WHAT.chart });
+        });
+        seat(cabin, [tx(0.65), 0.4], [-1, 0]);
+        seat(cabin, [tx(0.65), -0.45], [-1, 0]);
+        seat(cabin, [tx(-0.65), 0.0], [1, 0]);
+      }
+      // a desk by her larboard side, with its chair; a sideboard between the doors
+      var desk = [cm(W - 0.62), -cm(S.lined(cm(W - 0.62), deckAt(W) + 0.78) - 0.85)];
+      if (room(cabin, desk, [0.62, 1.15]) && free(desk, [0.62, 1.15])) {
+        put.table(desk, [0.62, 1.15], 0.78, "wood", true);
+        var dz = deckAt(cm(desk[0] + 0.02));
+        box(faces, [cm(desk[0] - 0.26), cm(desk[0] + 0.12)], [cm(desk[1] - 0.55), cm(desk[1] - 0.37)], [dz + 0.78, dz + 1.06], "wood", WHAT.wood, "-z");
+        seat(cabin, [cm(desk[0] - 0.63), cm(desk[1] + 0.1)], [1, 0]);
+      }
+      var board = cm(D[0] - D[1] / 2 - 0.115);
+      if (board > 0.4) put.solid([cm(W - 0.44), cm(W - 0.04)], [-board, board], [0, 0.92], "wood", WHAT.wood);
       // the coach: a longer table for company; the bed place: a cot slung from the beams, and a chest
-      put.table([-17.6, -2.0], [1.9, 0.9], 0.74, "wood");
-      [[-17.9, -1.2], [-17.2, -1.2], [-17.9, -2.8], [-17.2, -2.8]].forEach(function (c) { put.chair(c, [0, c[1] < -2 ? 1 : -1]); });
-      put.cot([-17.3, 2.1]);
-      put.solid([-18.7, -17.75], [3.25, 3.8], [0, 0.55], "wood", WHAT.wood);
+      var C = [cm(W + 1.5), cm(P - 2.39)], B = [cm(W + 1.8), cm(P + 1.71)];
+      if (room(coach, C, [1.9, 0.9]) && free(C, [1.9, 0.9])) {
+        put.table(C, [1.9, 0.9], 0.74, "wood");
+        [[-0.3, 0.8], [0.4, 0.8], [-0.3, -0.8], [0.4, -0.8]].forEach(function (c) { seat(coach, [cm(C[0] + c[0]), cm(C[1] + c[1])], [0, c[1] < 0 ? 1 : -1]); });
+      }
+      if (room(berth, B, [1.9, 0.76]) && free(B, [1.9, 0.76])) put.cot(B);
+      var chest = cm(S.lined(W + 0.875, deckAt(W) + 0.23) - 0.69);
+      if (room(berth, [W + 0.875, chest - 0.275], [0.95, 0.55]) && free([W + 0.875, chest - 0.275], [0.95, 0.55])) put.solid([cm(W + 0.4), cm(W + 1.35)], [cm(chest - 0.55), chest], [0, 0.55], "wood", WHAT.wood);
+    }
+    /** Where the middle of the cabin's table is along her, before the lockers; null where the cabin is too
+     *  short or too narrow for it. */
+    function tableAt() {
+      var at = [cm(S.end + 1.57), 0];
+      return room([S.end, S.wall, null], at, [1.15, 2.1]) ? at[0] : null;
+    }
+    /** Whether a thing `size` ([along her, across]) has room at `c` in `of` ([its after end, its fore end,
+     *  the side of the partition it is on, or null]): within its walls, her side and the partition. */
+    function room(of, c, size) {
+      var x = [c[0] - size[0] / 2, c[0] + size[0] / 2], y = [c[1] - size[1] / 2, c[1] + size[1] / 2];
+      if (x[0] < of[0] + 0.25 || x[1] > of[1] - 0.02) return false;
+      if (of[2] && (of[2] > 0 ? y[0] < S.partition + 0.1 : y[1] > S.partition - 0.1)) return false;
+      return x.every(function (a) { var half = S.lined(a, deckAt(a) + 0.4); return -half < y[0] && y[1] < half; });
+    }
+    /** Whether it is clear of all that stands there already. */
+    function free(c, size) {
+      return !stands.some(function (q) { return c[0] + size[0] / 2 > q[0] + 0.05 && c[0] - size[0] / 2 < q[1] - 0.05 && c[1] + size[1] / 2 > q[2] + 0.05 && c[1] - size[1] / 2 < q[3] - 0.05; });
+    }
+    function seat(of, c, to) {
+      if (room(of, c, [0.46, 0.46])) put.chair(c, to);
     }
     /** A leaf along x, its upper half in six lights. */
     function glazed(X, y, z0, n) {
@@ -511,8 +553,8 @@
       sheet(faces, X, [z0 + 0.01, z0 + DOOR_M], lights, function (x, z) { return [x, y, z]; }, n, "door", null, 0.5);
       sheet(faces, [X[0] + 0.1, X[1] - 0.1], [z0 + 0.1, z0 + DOOR_M * 0.4], [], function (x, z) { return [x, y + n[1] * 0.012, z]; }, n, "panel", WHAT.door, 0.5);
     }
-    // the lamp, slung from a beam over the table
-    var lamp = put.lantern(-20.95, 0, 0.52);
+    // the lamp, slung from a beam over the table, or over the middle of the cabin
+    var slung = tableAt(), lamp = put.lantern(slung === null ? cm((S.end + S.wall) / 2) : slung, 0, 0.52);
 
     lit(faces, rooms, ports, tables, lamp);
     rooms.stands = stands;
@@ -591,6 +633,9 @@
     }
   }
   function lerp(a, b, t) { return a + (b - a) * t; }
+  // to the centimetre, as a thing is put down, and to the tenth of a metre
+  function cm(v) { return Math.round(v * 100) / 100; }
+  function tenth(v) { return Math.round(v * 10) / 10; }
 
   // -- the light ------------------------------------------------------------------------------
 
@@ -692,7 +737,7 @@
   /** Whether `eye` ([x, y, z] in her own axes) is within her captain's rooms. */
   function holds(rooms, eye) {
     var S = rooms.shape, G = S.gallery;
-    if (eye[2] < S.deck(eye[0]) - 0.1 || eye[2] > S.head(Math.max(eye[0], S.stern(4) + 0.1)) + 0.05) return false;
+    if (eye[2] < S.deck(eye[0]) - 0.1 || eye[2] > S.head(Math.max(eye[0], S.stern(S.head(S.wall)) + 0.1)) + 0.05) return false;
     if (eye[0] > S.fore - 0.02 || eye[0] < S.stern(eye[2])) return false;
     if (Math.abs(eye[1]) < S.side(eye[0], eye[2])) return true;
     return Math.abs(eye[1]) < G.form.face(eye[0], eye[2]) && eye[0] < G.x[1];
@@ -700,7 +745,7 @@
 
   /** Which quarter gallery `at` is in: 1 the starboard, -1 the larboard, 0 neither. */
   function galleryOf(S, at) {
-    return Math.abs(at[1]) > S.side(Math.max(at[0], S.stern(3.7) + 0.1), 3.7) ? Math.sign(at[1]) : 0;
+    return Math.abs(at[1]) > S.side(Math.max(at[0], S.stern(S.eye) + 0.1), S.eye) ? Math.sign(at[1]) : 0;
   }
 
   /** Where the eye `at` is in them, in words. */
@@ -716,8 +761,8 @@
   function sees(rooms, eye) {
     if (holds(rooms, eye)) return true;
     var S = rooms.shape, G = S.gallery;
-    if (rooms.cleared && eye[0] > S.fore - 0.1 && eye[0] < 2 && eye[2] > S.deck(eye[0]) && eye[2] < S.head(Math.min(eye[0], -3)) + 0.3) return true;
-    return eye[0] < S.stern(3.3) - OUT_M || Math.abs(eye[1]) > G.out + OUT_M;
+    if (rooms.cleared && eye[0] > S.fore - 0.1 && eye[0] < S.over + 4.44 && eye[2] > S.deck(eye[0]) && eye[2] < S.head(Math.min(eye[0], S.over - 0.56)) + 0.3) return true;
+    return eye[0] < S.stern(S.eye - 0.4) - OUT_M || Math.abs(eye[1]) > G.out + OUT_M;
   }
 
   /** Where a person's glass is put to look from `eye` along `way` (a unit vector, her axes): to the
@@ -750,15 +795,15 @@
    *  end, their fore, the quarterdeck's height at x 0, their half breadth at their after end, how that
    *  deck rises with x, how their half breadth grows with it]. */
   function under(rooms) {
-    var S = rooms.shape, a = S.stern(3.7), b = S.fore, za = S.head(a) + PLANK_M, up = (S.head(b) + PLANK_M - za) / (b - a);
+    var S = rooms.shape, a = S.stern(S.eye), b = S.fore, za = S.head(a) + PLANK_M, up = (S.head(b) + PLANK_M - za) / (b - a);
     // within her side from end to end: it is a curve that bows out from the line between its ends
-    var half = function (x) { return Math.min(S.side(x, 3), S.side(x, 4)) - 0.1; }, end = Math.max(a, S.end), grows = (half(b) - half(end)) / (b - end);
+    var half = function (x) { return Math.min(S.side(x, S.eye - 0.7), S.side(x, S.eye + 0.3)) - 0.1; }, end = Math.max(a, S.end), grows = (half(b) - half(end)) / (b - end);
     return [a, b, za - up * a, half(b) - grows * (b - a), up, grows];
   }
 
   /** Where a person stands as they come in: abaft the doors, by the table, the windows before them. */
   function start(rooms) {
-    return stand(rooms, -19.95, 1.15);
+    return stand(rooms, cm(rooms.shape.wall - 0.85), cm(rooms.shape.doors[0] - 0.43));
   }
   function stand(rooms, x, y) {
     var S = rooms.shape;
@@ -770,13 +815,13 @@
   function may(rooms, x, y) {
     var S = rooms.shape, G = S.gallery, D = S.doors, a = Math.abs(y), B = BODY_M;
     if (!rooms.cleared && (rooms.stands || []).some(function (t) { return x > t[0] - 0.1 && x < t[1] + 0.1 && y > t[2] - 0.1 && y < t[3] + 0.1; })) return false;
-    var side = S.side(Math.max(x, S.stern(3.7) + 0.3), 3.7) - LINING_M - B;
+    var side = S.side(Math.max(x, S.stern(S.eye) + 0.3), S.eye) - LINING_M - B;
     // in a gallery, or in its door
     if (a > side) {
       var door = x > S.way[0] + 0.12 && x < S.way[1] - 0.12;
-      return a < G.form.face(x, 3.7) - 0.2 && (door || (a > S.side(Math.max(x, S.stern(3.7) + 0.1), 3.7) + 0.12 && x > G.x[0] + 0.5 && x < G.x[1] - 0.3));
+      return a < G.form.face(x, S.eye) - 0.2 && (door || (a > S.side(Math.max(x, S.stern(S.eye) + 0.1), S.eye) + 0.12 && x > G.x[0] + 0.5 && x < G.x[1] - 0.3));
     }
-    if (x < S.stern(3.7) + LINING_M + 0.22 || x > S.fore - B) return false;
+    if (x < S.stern(S.eye) + LINING_M + 0.22 || x > S.fore - B) return false;
     if (rooms.cleared) return true;
     var inDoor = Math.abs(a - D[0]) < D[1] / 2 - 0.15;
     if (Math.abs(x - S.wall) < B) return inDoor;
