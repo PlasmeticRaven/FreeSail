@@ -15470,9 +15470,16 @@ class _BoatPlaceScript(PhasedScript):
     at the order, as it begins, and as it is taken up after lying held (`standing`), in the words
     of `world.boats`."""
 
+    boat_id = ""  # the boat ordered; "" in a game saved before it was kept
+
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
+        from freesail.world.boats import errands_boat
+
         super().__init__(ship, params, timing)
         self.boat_name = "the boat"
+        boat = errands_boat(ship)
+        if boat is not None:
+            self.boat_id, self.boat_name = boat.id, boat.name
 
     @property
     def holds_subject(self) -> bool:
@@ -15498,16 +15505,22 @@ class _BoatPlaceScript(PhasedScript):
     def refused(self, world: Any, dealings: Any) -> str:
         raise NotImplementedError
 
+    def _lost(self) -> str | None:
+        """The words where the boat ordered is lost since: the order was for her and not for the
+        next of them, who was said to be "aboard, griped on the booms" in her stead (carried fault
+        682)."""
+        from freesail.world.boats import lost_boats
+
+        lost = lost_boats(self.ship).get(self.boat_id)
+        if not lost:
+            return None
+        return f"{lost['name']} is lost: {lost['words']}; a new one is the yard's"
+
     def _refusal(self) -> str | None:
         world = _world_of(self.ship)
-        return self.refused(world, getattr(world, "dealings", None)) or None
+        return self._lost() or self.refused(world, getattr(world, "dealings", None)) or None
 
     def check(self, words: dict[str, Any]) -> str | None:
-        from freesail.world.boats import errands_boat
-
-        boat = errands_boat(self.ship)
-        if boat is not None:
-            self.boat_name = boat.name
         return self._refusal()
 
     def standing(self, words: dict[str, Any]) -> str | None:
@@ -15528,6 +15541,8 @@ class _BoatPlaceScript(PhasedScript):
         routine line, and not as a failure (`Runner._done_already`; fault 81's words)."""
         from freesail.world.boats import placed_already
 
+        if self._lost():
+            return False
         world = _world_of(self.ship)
         return placed_already(self.ship, getattr(world, "dealings", None), self.to_tow)
 

@@ -21230,7 +21230,9 @@ def test_truth_7_615_a_bargain_with_the_boat_lost_takes_nothing_by_any_road_and_
     sends the boat first and pays only when she is away for the goods. The three roads by the
     boat as one table, from the merchant cutter at anchor in Carrick Road with the list of
     Falmouth aboard (her own file's opening): each refused with the boat lost, twice, the
-    purse, the market and the hold as they were; and each, with a boat, paid once and had."""
+    purse, the market and the hold as they were; and each, with a boat, paid once and had. Her punt
+    lost with her (carried fault 682; old, the punt on the booms went for nobody's goods)."""
+    from freesail.world.boats import lose_boat
     from freesail.world.places import pounds_words
 
     roads = [
@@ -21252,6 +21254,7 @@ def test_truth_7_615_a_bargain_with_the_boat_lost_takes_nothing_by_any_road_and_
         market = w.dealings.in_port().market
         purse, net, hold = w.purse.pounds, dict(market.net_sold), dict(w.hold.goods)
         e = _said(w, "cut the boat adrift")
+        lose_boat(w, w.own, "cut adrift")  # and her punt
         assert w.dealings.boat.lost, (road, e.text)
         for _ in range(2):  # a newcomer told nothing will try again
             for order in orders:
@@ -21286,8 +21289,10 @@ def test_truth_7_615_a_bargain_with_the_boat_lost_takes_nothing_by_any_road_and_
 def test_truth_7_616_a_sale_with_the_boat_lost_keeps_the_goods_in_the_hold_and_the_money_ashore():
     """The sale's road of the same fault (refute-03: "on a sale the goods vanish and the
     player is paid", by the code, not run): goods bought and had by the boat, the boat then
-    cut adrift, and `sell two tons of tin` is refused with the tin still in the hold and the
-    purse as it was."""
+    cut adrift, and her punt with her (carried fault 682; old, the one of them), and `sell two
+    tons of tin` is refused with the tin still in the hold and the purse as it was."""
+    from freesail.world.boats import lose_boat
+
     w = _harbour_game("data/scenarios/merchant-cutter.yaml")
     w.run(120)
     e = _said(w, "buy two tons of tin")
@@ -21298,6 +21303,7 @@ def test_truth_7_616_a_sale_with_the_boat_lost_keeps_the_goods_in_the_hold_and_t
         w.run(60)
     assert w.hold.goods.get("tin") == pytest.approx(2.0)
     _said(w, "cut the boat adrift")
+    lose_boat(w, w.own, "cut adrift")
     purse = w.purse.pounds
     for order in ("sell two tons of tin", "sell one ton of tin and one ton of tin"):
         e = _said(w, order)
@@ -21685,8 +21691,10 @@ def test_truth_7_624_a_boat_lost_on_her_errand_says_the_goods_went_with_her_paid
     lost and says the goods are lost with her and paid for once; she is not hoisted in. The
     merchant cutter at anchor as the harbour starts her, coal bought, the boat stove by the
     owner's word at the console's door while she is away: the line says so, the purse is
-    what it was after the bargain, the hold empty, and another bargain is refused unpaid."""
+    what it was after the bargain, the hold empty, and another bargain is refused unpaid, her punt
+    lost too (carried fault 682; old, the punt on the booms)."""
     from freesail.ui.console import LIVE_WORLD_ORDER_SOURCE
+    from freesail.world.boats import lose_boat
 
     w = _harbour_game("data/scenarios/merchant-cutter.yaml")
     w.run(120)
@@ -21704,6 +21712,7 @@ def test_truth_7_624_a_boat_lost_on_her_errand_says_the_goods_went_with_her_paid
         "a lost boat hoisted in"
     )
     assert w.purse.pounds == paid and not w.hold.goods.get("coal")
+    lose_boat(w, w.own, "swamped")
     again = _said(w, "buy three tons of coal")
     assert again.kind == "order.rejected" and "The boat is lost" in again.text
     assert w.purse.pounds == paid

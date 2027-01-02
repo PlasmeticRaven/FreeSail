@@ -1767,8 +1767,11 @@ def errands_boat(ship: Any) -> Any:
     belonging to any ship", employed to carry great burthens, "as anchors, cables, ballast";
     Luce 1866, 'Towing', "the heaviest boats should always be nearest the tow"). The errands
     of a letter, an officer or the prices are another boat's (`light_boat`). Of those she has: a
-    boat lost is passed over, unless she has no other."""
-    boats = boats_she_has(ship) or getattr(getattr(ship, "spec", None), "boats", None) or []
+    boat lost is passed over, unless she has no other; and one that tows astern is at the work
+    already, though the yard has sent a larger off since (carried fault 682)."""
+    boats = boats_she_has(ship)
+    boats = [b for b in boats if getattr(b, "towed", False)] or boats
+    boats = boats or getattr(getattr(ship, "spec", None), "boats", None) or []
     return max(boats, key=lambda b: (b.tons, b.length_ft)) if boats else None
 
 

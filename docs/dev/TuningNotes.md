@@ -51048,7 +51048,7 @@ the next of those she has does her work: the largest the heavy work, the one her
 errands. A ship of one boat is as she was, to the letter. A boat AWAY still keeps the others aboard,
 and it is said so: one boat of hers is out at a time.
 
-**Twelve tests moved, old beside new,** for a reader to pass by name. What each holds, that a lost
+**Sixteen tests moved, old beside new,** for a reader to pass by name. What each holds, that a lost
 boat is used by nobody, stands. Old: her others were used by nobody either.
 
 | Test | Old | New |
@@ -51063,3 +51063,5 @@ boat is used by nobody, stands. Old: her others were used by nobody either.
 | the same: the two orders refused | the punt on the booms | none left |
 | `test_boat_director`, `test_boat_hull`: lost till the yard replaces her | the cutter, with a punt | the lugger, of one boat |
 | `test_company_moved`, `test_visitor_ashore` | one boat lost | every boat lost |
+| truths 7-615, 7-616, 7-624: nothing paid with no boat to go | the cutter's boat lost, her punt idle | both lost; with the punt left she goes for the goods |
+| `test_director`: an order through the first hull | "lost already" with five of six left | with none left |

@@ -119,3 +119,19 @@ def test_a_ship_of_one_boat_has_none_when_she_is_lost():
     for order in ("send the boat ashore", "go to the boat", "veer the boat astern"):
         refused = _said(w, order)
         assert refused.kind == "order.rejected" and f"is lost: {ADRIFT}" in refused.text
+
+
+def test_the_boat_in_tow_is_the_one_hoisted_in_though_the_yard_has_sent_a_larger():
+    """The barge veered astern in the launch's stead, and then a new launch on the booms: `hoist in
+    the boat` said that the launch was aboard, and the barge could never be had in."""
+    w = _in_port()
+    _said(w, "cut the boat adrift")
+    _said(w, "veer the boat astern", 900)
+    barge = next(b for b in w.ship.spec.boats if b.id == "barge")
+    assert barge.towed
+    w.ship.extra["boats_lost"].pop("launch")  # the yard's, as `Dealings` has her come off
+    w.dealings.boat = w.dealings._boat_home()
+    assert B.errands_boat(w.ship) is barge
+    assert _said(w, "hoist in the boat", 900).kind != "order.rejected"
+    assert not barge.towed and B.errands_boat(w.ship).id == "launch"
+    assert any(e.text == "The barge hoisted in and griped on the booms." for e in w.log)
