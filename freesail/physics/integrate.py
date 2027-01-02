@@ -30,7 +30,7 @@ import math
 from freesail import units
 from freesail.physics import anchor as ground_tackle
 from freesail.physics import hull as hp
-from freesail.physics.oars import oar_thrust, oars_of
+from freesail.physics.oars import SWEEPS, oar_thrust, oars_of
 from freesail.physics.sails import compute_sail_forces, hold_rig, release_rig, sails_in_hand
 from freesail.physics.strain import apply_strain
 from freesail.physics.wind import Wind
@@ -104,6 +104,9 @@ def step(ship: Ship, dt: float, wind: Wind) -> None:
     oars = oars_of(ship)
     if oars is not None:
         oars.tick(dt)  # the men at the oars tire, or rest (package 82, item 4)
+    sweeps = ship.extra.get(SWEEPS) if isinstance(ship.extra, dict) else None
+    if sweeps is not None:
+        sweeps.tick(dt)  # and at a ship's own sweeps (package 90, A7)
     if st.at_anchor:
         ground_tackle.judge_cables(ship, dt)  # the cable against its rating (package 34)
     _update_readings(ship)
@@ -154,6 +157,11 @@ def _substep(
     oars = oars_of(ship)
     if oars is not None:
         thrust_n += oar_thrust(oars, d.u)
+    # a ship's own sweeps, by the same law (package 90, A7): nothing till she is told to get
+    # them out
+    sweeps = ship.extra.get(SWEEPS) if isinstance(ship.extra, dict) else None
+    if sweeps is not None:
+        thrust_n += oar_thrust(sweeps, d.u)
 
     # the tow-line at the stem (package 82, item 5; `world/boats.py`): the towing boat's net
     # pull along the line, written each tick by her hull, read here as the cable's pull is
@@ -487,7 +495,12 @@ def _log_notes(ship: Ship, st: hp.HullState, dt: float) -> None:
                 st.aback_lesser = ""
         elif way_again or (st.aback_lesser == "light" and wind_again):
             st.aback_lesser = ""
-    if st.seconds_aback >= hp.ABACK_SECONDS and not st.aback_noted:
+    # pulled by her sweeps through a calm, the air of her own way is ahead and her sails against
+    # their masts, and she loses nothing by it (package 90, A7)
+    sweeps = ship.extra.get(SWEEPS) if isinstance(ship.extra, dict) else None
+    pulled = sweeps is not None and sweeps.pulling
+    pulled = pulled and units.ms_to_knots(st.aws) < hp.ABACK_URGENT_AWS_KN
+    if st.seconds_aback >= hp.ABACK_SECONDS and not st.aback_noted and not pulled:
         st.aback_noted = True
         data = {"thrust_n": st.last_thrust_n, "speed": d.speed, "aws": st.aws}
         lesser = text = ""

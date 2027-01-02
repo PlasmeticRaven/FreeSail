@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 from freesail import units
 from freesail.ship.parts import Dynamics, Gun, Hull, Line, Part, Sail, Spar
-from freesail.ship.schema import BY_DECK, FitSpec, ShipSpec
+from freesail.ship.schema import BY_DECK, FitSpec, ShipFileError, ShipSpec, fit_and_sweeps
 from freesail.ship.stub import OrderError
 
 if TYPE_CHECKING:
@@ -69,6 +69,11 @@ class Ship:
             spec.armament.fit(fit) if spec.armament is not None else None
         )
         self.fit: str = self.fit_spec.name if self.fit_spec is not None else ""
+        have = fit_and_sweeps(fit)[1]
+        if have is not None:
+            if spec.sweeps is None:
+                raise ShipFileError(f"'{fit}': her file lists no sweeps to ship or to leave.")
+            self.sweeps_shipped = have
         self.guns: dict[str, Gun] = (
             {g.id: Gun.from_spec(g) for g in self.fit_spec.guns} if self.fit_spec else {}
         )

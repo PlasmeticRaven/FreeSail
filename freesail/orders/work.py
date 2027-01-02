@@ -277,6 +277,8 @@ def _evolution_ids(verb: str, vocab: Vocabulary) -> set[str]:
         return {"relieving_tackles"}
     if verb == "repair the wheel":
         return {"repair_wheel"}  # `belay the wheel` (package 116): the work by its own name
+    if verb in ("out sweeps", "in sweeps"):
+        return {"out_sweeps", "in_sweeps"}  # `belay the sweeps` (package 90, A7), either way
     if verb == "send the boat":
         return {"send_boat"}  # `belay the boat` (package 109): the port's boat, on her errand
     from freesail.orders import ground_tackle  # local import: it imports the verbs
@@ -411,7 +413,14 @@ def _part_ids(ship: Ship, words: list[str], vocab: Vocabulary) -> list[str] | No
     return list(res.ids)
 
 
+# The orders that begin with the place and not a verb, said as work in hand (package 90, A7): a
+# captain's log had "ining sweeps", and a belay "outing sweeps".
+AS_DONE = {"out sweeps": "getting the sweeps out", "in sweeps": "laying the sweeps in"}
+
+
 def _gerund_words(verb: str) -> str:
+    if verb in AS_DONE:
+        return AS_DONE[verb]
     first, _, rest = verb.partition(" ")
     return f"{gerund(first)} {rest}".strip()
 
