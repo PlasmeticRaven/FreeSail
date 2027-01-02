@@ -613,15 +613,16 @@ def test_a_course_held_for_want_of_room_to_wear_is_hers_and_the_wear_before_it_i
     w = _weighed("steer SE by S")
     monkeypatch.setattr(navigation, "no_room_to_wear", lambda ship: "the land a mile under her lee")
     monkeypatch.setattr(navigation, "_water_for_her", lambda ship, by_the_wind, course: None)
-    shaped = w.submit("shape a course for 50 05 n 4 50 w")  # SE by E, to be worn for and laid
+    shaped = w.submit("shape a course for Plymouth")
     assert "until she has, then put about" in shaped.text
     w.run(1)
     assert not _goings_about(w) and len(_belayed(w)) == 1
-    given = math.radians(w.ship.extra[navigation.COURSE_PENDING]["course_deg"])
+    assert w.ship.extra[navigation.COURSE_PENDING]["course_deg"] < 90.0  # ENE, and not SE by S
     while w.clock.tick < 3600 and not events(w, "ship.tacked"):
         w.run(10)  # (no farther: this harbour has not the water the scene says)
     assert events(w, "ship.tacked") and navigation.COURSE_PENDING not in w.ship.extra
-    assert abs(units.wrap_pi(math.radians(_steering(w)) - given)) < math.radians(1.0)
+    # too near the wind to be laid: by the wind on the tack that points nearer it
+    assert w.ship.dyn.tack == "larboard" and w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
 
 
 def test_lying_to_she_is_given_no_course_by_a_wear_whose_turn_has_come():

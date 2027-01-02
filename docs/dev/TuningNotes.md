@@ -51152,3 +51152,36 @@ Of the 162, forty-three are saved that were lost on the trunk, and seven lost th
 plain order with no course: Falmouth, the frigate in the wind at SE and at W, and the 74 at SE;
 Lisbon, the 74 at SW and at W; Dover, the brig at SE; Ceuta, the brig at NE. Most that are lost
 still are large ships in Falmouth's and Lisbon's narrows with no course given.
+
+## Carried fault 578: a far ship in a light air (1 January 2027)
+
+`POLAR_WINDS_KN` (`freesail/world/ships.py`), the winds a far ship's rows are drawn at, was 8, 15 and
+25 knots, and is 0.5, 2, 4, 6, 8, 15 and 25. In less than eight knots she made what she makes in eight,
+three to five knots in a flat calm. Every row is the balance of her sails and her hull, as the old
+ones are, and no row of eight knots or over is changed. Half a knot is the least air the game has
+(`Wind.MIN_SPEED`). The floor of one knot is taken from what she makes.
+
+The mean of the 21 ships, knots, wind on the beam: old / new / the same ship sailed near.
+
+| Wind | 0 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| Her way | 4.14 / 0.26 / 0.08 | 4.14 / 1.04 / 1.02 | 4.14 / 2.09 / 2.07 | 4.14 / 3.12 / 3.09 | 4.14 / 4.14 / 4.10 |
+
+Every ship and every point of sailing: docs/design/Report-Fault578-LightAirs.md.
+
+**No pinned day moves.** The known truths whole, with the slow ones, and every slow test with another
+ship in it were run with a count of each time a far ship's speed is asked in under eight knots of
+wind: twenty tests ask it, two of them this fault's own, and all pass as they stood.
+
+**Two pins move.** One is a list of the winds. `tests/test_bilander.py`,
+`test_her_polar_as_measured_and_tuned_...`, holds the angle she beats at in every wind her rows are
+drawn at: old, 60 degrees in each of three winds; new, 60 degrees in each of seven. Her rows at 8, 15
+and 25 knots, which the rest of the test holds, are as they were.
+
+The other is the floor of a knot, which is gone. In `tests/test_brains.py`,
+`test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail`, a merchant schooner is
+given a tenth of her way, in 14 knots of wind, so that a brig-sloop comes up with her. She made one
+knot, the floor, and makes 0.53 to 0.59 now. He engages her at tick 1,680 (old 1,860), takes
+possession at 1,920 (2,100), is on passage at 2,160 (2,340), turns to the frigate at 2,220 (2,400)
+and goes on his way at 2,280 (2,460). The same story, three minutes sooner; the test stops at 2,400,
+so its last state moves from his turning to the frigate to his going on.

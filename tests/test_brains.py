@@ -288,13 +288,16 @@ def test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail(fa
     # round at seven cables, where before she yielded at hail by 72's rule (the same
     # possession, taken at the same minute, by another road: the toggle `far_action.ENABLED`
     # measured old beside new, docs/dev/TuningNotes.md "Package 74", step 4); then he is on
-    # passage for Brest with his prize in company for a minute (tick 2,340), and at the tick
-    # the test stops (2,400, the fourth ten minutes) he has turned to the frigate hove to at
-    # his horizon's edge fourteen miles off: the scene is the same at every run, and the one
-    # ending is pinned (the lead's word of 2026-11-10; two endings were allowed before)
+    # passage for Brest with his prize in company for a minute, turns to the frigate hove to at
+    # his horizon's edge fourteen miles off, and a minute after goes on his way: the scene is the
+    # same at every run, and the one ending is pinned (the lead's word of 2026-11-10; two endings
+    # were allowed before). The test stops at tick 2,400, the fourth ten minutes. He has her three
+    # minutes sooner than he had (possession at 1,920 for 2,100, the frigate seen at 2,220 for
+    # 2,400, so that his going on is within the test now): a tenth of the schooner's way is half a
+    # knot in this wind, and no far ship was let make less than a knot before (carried fault 578)
     assert "chasing" in bs and "engaging" in bs and "taking possession" in bs
-    assert bs[-3:] == ["taking possession", "on passage", "investigating a stranger"]
-    assert b.brain.history[-1][0] == 2400
+    assert bs[-4:] == ["taking possession", "on passage", "investigating a stranger", "on passage"]
+    assert [tick for tick, _ in b.brain.history[-4:]] == [1920, 2160, 2220, 2280]
     assert P.is_prize(s) and s.nation == "france"
     assert "evading" in ss and "struck" in ss
     assert s.under_orders_of == b.id
