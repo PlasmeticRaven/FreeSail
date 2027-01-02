@@ -51334,3 +51334,15 @@ shifted for the small one 1, 0 and 0, and to 41.
 | the same, three tests of her last lateen; `test_xebec.py`, truths 7-1020 and 7-1021 and `scud` | reached by `reduce sail` given three times | by `take in the mainsail` and `take in the mizen`; the words at it the same |
 | `test_lateen_trim.py`, short of a sail | six points with any lateen in | eight with her foremost in |
 | the same, reduced with her sheets in hand | her mainsail taken in | her mainsail shifted |
+
+## Package 135, the frigate's quarter galleries from outside: four pins moved (2 January 2027)
+
+Her galleries have their draught's shape (`client/galleries.js`; the owner's V-g107), and the tests
+of her rooms that had the old box's numbers in them read the new shape. What they hold is as it was.
+
+| The test (`tests/test_rooms.py`) | Old | New |
+|---|---|---|
+| `test_the_rooms_lie_within_her` | within the box: under 4.92 m from the middle line, from -23.81 to -20.67 m along her | within the gallery's own face at each height, and before her stern |
+| `test_a_person_goes_to_every_window_and_through_no_wall`, the step to a gallery's door | 0.65 m forward of the lockers, for a door at -21.75 to -21.05 m | to the middle of the door as it is laid, -22.01 to -21.31 m |
+| `test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from`, a gallery's light | its middle at (-22.3, 4.92, 3.52), its half breadth 0.3 | at (-22.35, 4.59, 3.5), 0.24 |
+| `test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_in_them` | every spot looked at, within 12 levels | those in the ports, within 12: not her new rails, which a frigate with no rooms has not, nor her planking, which has their shadow (15 levels). A board planted in the port is caught |

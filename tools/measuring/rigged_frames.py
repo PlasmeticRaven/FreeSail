@@ -31,6 +31,7 @@ SCRIPTS = (
     "projection.js",
     "shipview.js",
     "rigging.js",
+    "galleries.js",
     "rooms.js",
     "below.js",
     "inside.js",
