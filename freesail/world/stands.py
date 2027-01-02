@@ -108,9 +108,12 @@ def has_rooms(ship: Any) -> bool:
 
 
 def bulkheads_down(ship: Any) -> bool:
-    """Whether the bulkheads of her captain's rooms are down, as `clear for action` takes them down
-    (`evolutions.action_scripts`, which says so of her whole clearing at once)."""
-    return bool((getattr(ship, "extra", None) or {}).get("cleared"))
+    """Whether the bulkheads of her captain's rooms are down: as `clear for action` has them down,
+    the minute her log says so and not at the end of the whole clearing, and till `secure from
+    action` has them up again (`evolutions.action_scripts.parts_cleared`)."""
+    from freesail.evolutions.action_scripts import parts_cleared
+
+    return "bulkheads" in parts_cleared(ship)
 
 
 def seen_from(world: Any, stand: Stand) -> bool:

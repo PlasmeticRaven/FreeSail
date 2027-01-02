@@ -256,7 +256,10 @@ def test_the_hoy_comes_off_as_a_vessel_of_the_sea_and_the_lookout_sees_her():
 
 
 def test_the_boat_cut_adrift_is_lost_until_the_yard_replaces_her():
-    w = at_anchor_in(CARRICK_ROAD, ship=CUTTER, cargo={"purse_pounds": 100.0})
+    # aboard a ship of one boat (carried fault 682; old, the cutter, whose punt goes in her stead)
+    w = at_anchor_in(
+        CARRICK_ROAD, ship="data/ships/lugger.yaml", nation="britain", cargo={"purse_pounds": 100.0}
+    )
     e = w.submit("cut the boat adrift")
     assert e.kind == "boat.lost" and "cut adrift by order" in e.text
     state = w.dealings.boat
