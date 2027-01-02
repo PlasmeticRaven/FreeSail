@@ -1516,8 +1516,17 @@ def _tell_her_captain(hull: Any, was: str) -> str:
     nowhere that could wake anyone, and the director was told that nobody held the station). The
     sentence is the owner's, approved on 1 January 2027. Nothing is told where the intent is the one
     it `was`. Returns what the order's answer says of it; "" where nobody is told."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import holder_of
+
     held, now = _seated_captain(hull), hull.captain.intent.words
-    if held is None or now == was:
+    if now == was:
+        return ""
+    if held is None:
+        # one paused has the word when resumed (the officer's reader's should); nobody has it yet
+        held = holder_of(hull, CAPTAIN)
+        if held is not None and not held.agent.released:
+            held.add_word(f"Your orders are changed: {now}.", "your orders, changed")
         return ""
     held.add_word(f"Your orders are changed: {now}.", "your orders, changed")
     return "it is put to whoever holds her captain's station, as orders changed"

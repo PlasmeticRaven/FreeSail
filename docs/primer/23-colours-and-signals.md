@@ -155,7 +155,7 @@ Beyond four cables the hail is refused with the distance. A rig word (`the lugge
 
 ## The lights and the bell
 
-By night a ship shows what her order and her book give her: a stern lantern for ships in company, the top lights of a squadron, a fishing boat's lantern at her nets, a merchantman often none; the lookout sees a light at three miles on a clear night beyond the hull's loom at the mile ("A light two points on the bow, bearing SW"). In fog a ship keeping the fog signals rings her bell every two minutes at anchor, fires a gun every half hour under way in company and beats the drum alone, and is heard beyond the visibility ("A bell heard in the fog on the larboard bow, bearing W").
+By night a ship shows what her order and her book give her: a stern lantern for ships in company, the top lights of a squadron, a fishing boat's lantern at her nets, a merchantman often none; the lookout sees a light at three miles on a clear night beyond the hull's loom at the mile ("A light two points on the bow, bearing SW"). In fog a ship keeping the fog signals rings her bell every two minutes at anchor, fires a gun every half hour under way in company (one is made ready for it, where none is cast loose and empty) and beats the drum alone, or where no gun can be fired, and is heard beyond the visibility ("A bell heard in the fog on the larboard bow, bearing W").
 
 ```orders cutter
 hoist the lights

@@ -2772,9 +2772,10 @@ def _lying_to(world: Any) -> bool:
 
 def _sound_of(v: Vessel, nm: float) -> str:
     """What is heard of a far vessel in fog at this distance (package 71): 'a bell' at
-    anchor within the mile, 'a gun' under way in company within three, 'a drum' alone
-    within the mile, while she keeps the fog signals; '' otherwise."""
-    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM, gun_heard
+    anchor within the mile, 'a gun' under way in company within three, 'a drum' alone,
+    or where no gun of hers is fired (carried fault 661), within the mile, while she keeps
+    the fog signals; '' otherwise."""
+    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM, fog_gun_heard, gun_heard
 
     locker = getattr(v, "signals", None)
     if locker is None:
@@ -2788,7 +2789,7 @@ def _sound_of(v: Vessel, nm: float) -> str:
     at_anchor = bool(plan) and plan[0][0] == "anchor" or v.sail_state == "at anchor"
     if at_anchor:
         return "a bell" if nm <= BELL_HEARD_NM else ""
-    if getattr(v, "under_orders_of", ""):
+    if getattr(v, "under_orders_of", "") and fog_gun_heard(v, locker):
         return "a gun" if nm <= GUN_HEARD_NM else ""
     return "a drum" if nm <= BELL_HEARD_NM else ""
 

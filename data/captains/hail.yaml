@@ -51,8 +51,9 @@ navy:
 # Whose service a man of war is on, and what she calls herself, by her nation and the date of the
 # scene (carried fault 557: a French corvette answered "On the King's service"). Where a state
 # changed its head within the game's years, `until` is the last day of the words before; a nation
-# not here is served as `other`. From memory, as the rest of this file: the French Empire
-# proclaimed 18 May 1804, the Batavian Republic made the Kingdom of Holland 5 June 1806.
+# not here is served as `other`. `navy`, where a row has it, is said in place of the table's above.
+# From memory, as the rest of this file: the French Empire proclaimed 18 May 1804, the Batavian
+# Republic made the Kingdom of Holland 5 June 1806.
 service:
   britain: [{whose: "the King's", ship: "a King's ship"}]
   france:
@@ -61,7 +62,7 @@ service:
   spain: [{whose: "the King's", ship: "a King's ship"}]
   batavian-republic:
     - {until: 1806-06-04, whose: "the Republic's", ship: "a ship of the Republic"}
-    - {whose: "the King's", ship: "a King's ship"}
+    - {whose: "the King's", ship: "a King's ship", navy: "the King of Holland's {kind} {name}"}
   united-states: [{whose: "the United States'", ship: "a public ship"}]
   portugal: [{whose: "the Queen's", ship: "a Queen's ship"}]
   denmark: [{whose: "the King's", ship: "a King's ship"}]

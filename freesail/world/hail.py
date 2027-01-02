@@ -865,10 +865,13 @@ def _fills(
     kind = rigged(str(vessel.kind or "a ship")).removeprefix("a ")
     if "brig" in kind and "sloop" in str(vessel.description or ""):
         kind = "sloop"
-    navy = str((table.get("navy") or {}).get(nation) or "the {kind} {name}").format(
-        kind=kind, name=name
-    )
+    row = _service_row(world, nation)
+    navy = str(
+        row.get("navy") or (table.get("navy") or {}).get(nation) or "the {kind} {name}"
+    ).format(kind=kind, name=name)
     goal = _her_errand(world, vessel, other_world)
+    if lying:
+        goal = _no_enemys_port(world, goal, nation, ports, port)
     voyage, voyage_short, frm = _voyage_words(world, vessel, goal, port, lying)
     description = str(vessel.what or vessel.description or "")
     deep = "deep" in description or "laden" in description
@@ -887,11 +890,10 @@ def _fills(
         name = name.removeprefix("the ").removeprefix("The ")
     days = str(1 + rng.randrange(9))
     news = nations.wars_words() if nations is not None else "no news"
-    whose, state_ship = _service_of(world, nation)
     return {
         "navy": navy,
-        "service": whose,
-        "state_ship": state_ship,
+        "service": str(row.get("whose") or "my country's"),
+        "state_ship": str(row.get("ship") or "a man of war"),
         "name": name,
         "port": frm or port,
         "voyage": voyage,
@@ -905,15 +907,15 @@ def _fills(
     }
 
 
-def _service_of(world: Any, nation: str) -> tuple[str, str]:
-    """("the Emperor's", "a ship of the Emperor's"): whose service a nation's man of war is on, and
-    what she calls herself, by the table and the scene's date (carried fault 557)."""
+def _service_row(world: Any, nation: str) -> dict[str, Any]:
+    """Whose service a nation's man of war is on, and what she calls herself, by the table and the
+    scene's date: {whose: "the Emperor's", ship: "a ship of the Emperor's"} (carried fault 557)."""
     table = _table().get("service") or {}
     today = world.clock.ship_time.date()
     for row in table.get(nation) or table.get("other") or ():
         if row.get("until") is None or today <= row["until"]:
-            return str(row["whose"]), str(row["ship"])
-    return "my country's", "a man of war"
+            return dict(row)
+    return {}
 
 
 def _her_errand(world: Any, vessel: Any, other_world: Any) -> str:
@@ -941,6 +943,23 @@ def _her_errand(world: Any, vessel: Any, other_world: Any) -> str:
     if not to:
         return goal
     return f"trading {frm} to {to}" if frm and frm != to else f"bound for {to}"
+
+
+def _no_enemys_port(world: Any, goal: str, shown: str, ports: list[str], home: str) -> str:
+    """Her goal as a liar says it: a voyage to a port of a nation at war with the one she shows is
+    told as one to another port of that nation's (the play reader: a French trader under British
+    colours answered "for Brest")."""
+    m = re.search(r"^(?:bound for|trading .+? to) (?P<to>.+)$", goal)
+    nations = getattr(world, "nations", None)
+    found = getattr(getattr(world, "ports", None), "ports", None) or {}
+    if m is None or nations is None:
+        return goal
+    to = m.group("to").lower()
+    hers = next((p for p in found.values() if str(p.name).lower() == to), None)
+    if hers is None or not nations.at_war(str(hers.nation), shown):
+        return goal
+    other = ports[(ports.index(home) + 1) % len(ports)]
+    return f"bound for {other}" if other != home else ""
 
 
 def _voyage_words(

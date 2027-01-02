@@ -385,6 +385,9 @@ def hail_parts(ship: Any, m: re.Match[str]) -> tuple[str, str] | None:
     if low.rstrip(",:") in ("her", "him", "them"):
         # 'hail her Pilot cutter, we have no need': she is hailed, and all the rest is said
         return tokens[0].rstrip(",:"), " ".join(tokens[1:]).strip(" ,:")
+    hers = _HER_MASTER.match(cut.group("who")) if cut is not None and m.re is _SAY_TO else None
+    if hers is not None and _the_master_of_a_sail(ship, hers):
+        return hers.group("sail"), cut.group("words")
     if m.re is _SAY_TO and _begins_with_a_person(ship, tokens):
         return None  # 'say to Pearce: well done' is said to Mr Pearce, whatever ship is the Pearce
     if tokens[0][:1].islower() and low != "the" and not by_rig:
@@ -411,6 +414,22 @@ def hail_parts(ship: Any, m: re.Match[str]) -> tuple[str, str] | None:
             head = " ".join(tokens[:n]).rstrip(",:")
             return head, " ".join(tokens[n:]).strip(" ,:")
     return None
+
+
+# 'say to the master of the brig: where bound?': the one who commands a sail in sight, hailed
+_HER_MASTER = re.compile(
+    r"^(?i:the\s+)?(?i:master|captain|commander|skipper|commodore)\s+of\s+(?P<sail>(?i:the)\s+\S.*)$"
+)
+
+
+def _the_master_of_a_sail(ship: Any, m: re.Match[str]) -> bool:
+    """Whether the words are for the one who commands another sail, and for nobody aboard here
+    (the play reader: they went to this ship's own master)."""
+    sail = m.group("sail")
+    people = getattr(world_of(ship) if ship is not None else None, "people", None)
+    if sail.lower() == "the ship" or not _names_a_sail(ship, sail):
+        return False
+    return getattr(people, "find_aboard", lambda _w: None)(m.group(0)) is None
 
 
 def _names_a_sail_sooner(ship: Any, tokens: list[str], by_rig: bool) -> bool:

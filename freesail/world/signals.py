@@ -696,6 +696,8 @@ class Hoist:
     # tick they are ready; left out of the pickle while none is, as `guns_fired`
     made_ready: tuple[str, ...] = ()
     ready_at: int = 0
+    # those of them with shot in them still, and the tick each has it out (`_draw_the_shot`)
+    drawing: tuple[tuple[str, int], ...] = ()
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, its place only where it has one (package 102), its
@@ -711,6 +713,8 @@ class Hoist:
         if not state.get("made_ready"):
             state.pop("made_ready", None)
             state.pop("ready_at", None)
+        if not state.get("drawing"):
+            state.pop("drawing", None)
         return state
 
     @property
@@ -808,6 +812,10 @@ class Locker:
     lights: str = "none"  # none | stern lantern | top lights | a lantern at her nets
     fog_signals: bool = False
     fog_since: int | None = None
+    # the gun of every half hour while she keeps them under way in company (`_keep_the_fog_gun`),
+    # as a signal of its own that nobody reads; its `breaks_out` is the next gun's moment. Left
+    # out of the pickle while there is none
+    fog_gun: Hoist | None = None
     seen: dict[str, int] = field(default_factory=dict)  # hoist key -> tick seen
     read: dict[str, int] = field(default_factory=dict)  # hoist key -> tick read
     answered: set[str] = field(default_factory=set)  # hoist keys answered
@@ -845,6 +853,8 @@ class Locker:
         if not state.get("day_said"):
             state.pop("day_said", None)
         state.pop("in_hand", None)
+        if state.get("fog_gun") is None:
+            state.pop("fog_gun", None)
         return state
 
     def next_serial(self) -> int:
@@ -2118,6 +2128,13 @@ READY_S = 120
 DRAW_SHOT_S = 240
 
 
+def _with_guns_ready(locker: Any) -> list[Hoist]:
+    """The signals that guns are made ready for: those flying, and the half hour's in fog."""
+    kept = getattr(locker, "fog_gun", None)
+    flying = [h for h in (getattr(locker, "flying", None) or ()) if h.down is None]
+    return [*flying, kept] if kept is not None else flying
+
+
 def _make_ready(world: Any, h: Hoist, battery: Any, tick: int) -> None:
     """The guns of a signal by night or in fog made ready where she has none cast loose and empty:
     those of a signal she has up still, for they are not secured while it flies
@@ -2128,13 +2145,14 @@ def _make_ready(world: Any, h: Hoist, battery: Any, tick: int) -> None:
     (carried faults 534 and 582: a commodore by the rules made "wear" with her guns secured and
     fired none, and her consort read seven)."""
     from freesail.combat.guns import Charge, count_words
-    from freesail.ship.parts import magazine
 
     ship, n = world.ship, len(guns_of(h.shown)[0])
-    up = [o for o in ship.extra["signals"].flying if o is not h and o.down is None]
+    up = [o for o in _with_guns_ready(ship.extra["signals"]) if o is not h]
     # the guns of the signals up, and when the last of them is ready: one whose shot is being drawn
     # for another signal is no empty gun yet
     had = {g.id: o.ready_at for o in up for g in _made_ready(ship, battery, o)}
+    shotted = {i: at for o in up for i, at in o.drawing}
+    had.update({i: o.ready_at for o in up for i, _at in o.drawing})
     kept = sorted(had, key=lambda i: had[i])[:n]
     ready_at = max((had[i] for i in kept), default=0)
     shut = getattr(battery, "_shut", frozenset())
@@ -2148,15 +2166,14 @@ def _make_ready(world: Any, h: Hoist, battery: Any, tick: int) -> None:
     if not empty and _keeps_her_shot(world):
         secured = []
     guns = sorted(empty or secured, key=lambda g: (g.side != lee, -g.x_m, g.id))[: n - len(kept)]
+    h.drawing = tuple((i, shotted[i]) for i in kept if i in shotted)
     if not guns:
         h.made_ready, h.ready_at = tuple(kept), ready_at
         return
-    for g in guns:
-        if g.loaded not in (None, Charge.BLANK):  # the shot drawn, and back in the locker
-            kind = "round" if g.loaded is Charge.DOUBLE else g.loaded.value
-            held = magazine(ship).shot.setdefault(float(g.pounder), {})
-            held[kind] = held.get(kind, 0) + (2 if g.loaded is Charge.DOUBLE else 1)
-            g.loaded, g.primed = None, False
+    if not empty:
+        h.drawing += tuple(
+            (g.id, tick + DRAW_SHOT_S * k // len(guns)) for k, g in enumerate(guns, 1)
+        )
     takes = READY_S if empty else READY_S + DRAW_SHOT_S
     h.made_ready = (*kept, *(g.id for g in guns))
     h.ready_at = max(ready_at, tick + takes)
@@ -2170,6 +2187,31 @@ def _make_ready(world: Any, h: Hoist, battery: Any, tick: int) -> None:
         actor="signals",
         data={"hoist": h.key, "guns": list(h.made_ready), "ready_at": h.ready_at},
     )
+
+
+def _draw_the_shot(world: Any, h: Hoist, tick: int) -> None:
+    """The shot out of the guns being made ready for a signal, one after another, and back in the
+    locker. With an enemy by (`_keeps_her_shot`) the rest keep theirs, and the signal has the guns
+    already drawn (the play reader of d33026f59: six were empty from the first second of the six
+    minutes, and an enemy who came in sight then found them so)."""
+    from freesail.combat.guns import Charge
+    from freesail.ship.parts import magazine
+
+    due = [i for i, at in h.drawing if at <= tick]
+    if not due:
+        return
+    if _keeps_her_shot(world):
+        left = {i for i, _at in h.drawing}
+        h.made_ready, h.drawing = tuple(i for i in h.made_ready if i not in left), ()
+        return
+    h.drawing = tuple((i, at) for i, at in h.drawing if at > tick)
+    for g in (world.ship.guns.get(i) for i in due):
+        if g is None or g.cast_loose or g.loaded in (None, Charge.BLANK):
+            continue
+        kind = "round" if g.loaded is Charge.DOUBLE else g.loaded.value
+        held = magazine(world.ship).shot.setdefault(float(g.pounder), {})
+        held[kind] = held.get(kind, 0) + (2 if g.loaded is Charge.DOUBLE else 1)
+        g.loaded, g.primed = None, False
 
 
 def _keeps_her_shot(world: Any) -> bool:
@@ -2202,11 +2244,89 @@ def signal_guns_out(ship: Any, tick: int) -> frozenset[str]:
     extra = getattr(ship, "extra", None)
     locker = extra.get("signals") if isinstance(extra, dict) else None
     return frozenset(
-        i
-        for h in (getattr(locker, "flying", None) or ())
-        if h.down is None and tick >= h.ready_at
-        for i in h.made_ready
+        i for h in _with_guns_ready(locker) if tick >= h.ready_at for i in h.made_ready
     )
+
+
+# The gun under way in company while the fog signals are kept: every half hour
+FOG_GUN_S = 1800
+
+
+def _keep_the_fog_gun(world: Any, locker: Locker, tick: int) -> None:
+    """The gun of every half hour fired while she keeps the fog signals under way in company, by the
+    rule of a signal's guns: from those cast loose and empty, or from one made ready for it, the
+    first as soon as it can be (carried fault 661: it was heard by others and none was fired). Where
+    none can be she is told, once until one is, and it is tried again at the half hour."""
+    at_hand = getattr(world, "under_orders_of", "") or getattr(
+        getattr(world, "vessel", None), "under_orders_of", ""
+    )
+    if not (locker.fog_signals and at_hand and light_now(world) == "fog") or world.at_anchor:
+        locker.fog_gun = None
+        return
+    h = locker.fog_gun
+    if h is None:
+        h = locker.fog_gun = Hoist(
+            book="fog",
+            meaning="the fog signals",
+            by="",
+            since=tick,
+            breaks_out=tick,
+            shown="one gun every half hour",
+        )
+    _draw_the_shot(world, h, tick)
+    if tick < max(h.breaks_out, h.ready_at):
+        return
+    from freesail.combat.guns import battery_of
+
+    ship = world.ship
+    battery = battery_of(ship)
+    hers = []
+    if battery is not None:
+        hers = _signal_guns_of(ship, battery) or _made_ready(ship, battery, h)
+        if not hers:
+            _make_ready(world, h, battery, tick)
+            if h.made_ready:
+                return
+    if hers:
+        battery.signal_round(hers[h.guns_fired % len(hers)].id, tick)
+        h.guns_fired, h.unfired_said = h.guns_fired + 1, False
+    else:
+        _say_unfired(world, h, battery)
+    h.breaks_out = tick + FOG_GUN_S
+
+
+def fog_gun_heard(body: Any, locker: Locker) -> bool:
+    """Whether others hear the half hour's gun of a ship that keeps the fog signals in company: as
+    it is fired, and a far body's, whose guns the game does not work, as it should be."""
+    h = getattr(locker, "fog_gun", None)
+    crew = getattr(body, "crew", None)
+    if crew is None or not getattr(crew, "awake", True):
+        return h is None or not h.unfired_said  # one known to have none to fire stays so
+    return h is not None and h.guns_fired > 0 and not h.unfired_said
+
+
+def _say_unfired(world: Any, h: Hoist, battery: Any) -> None:
+    """She is told, once a signal, that a gun of it was due and why none was fired."""
+    if h.unfired_said:
+        return
+    h.unfired_said = True
+    world.record(
+        "notable",
+        "signal.unfired",
+        f"No gun fired for the signal ({h.shown}): {_unfired_why(world.ship, battery)}.",
+        actor="signals",
+        data={"hoist": h.key, "shown": h.shown},
+    )
+
+
+def _made_again(locker: Locker, h: Hoist) -> bool:
+    """Whether a signal none of whose guns could be fired has been made again since: the new one's
+    are fired and not the old one's too (the play reader: one "four guns" was read twice, two
+    minutes apart)."""
+    if h.guns_fired or not h.unfired_said:
+        return False
+    later = locker.flying[locker.flying.index(h) + 1 :]
+    return any(o.book == h.book and o.shown == h.shown and o.down is None for o in later)
 
 
 def fire_signal_guns(world: Any) -> None:
@@ -2225,14 +2345,21 @@ def fire_signal_guns(world: Any) -> None:
     ship = world.ship
     extra = getattr(ship, "extra", None)
     locker = extra.get("signals") if isinstance(extra, dict) else None
-    if locker is None or not locker.flying:
+    if locker is None:
         return
     tick = int(world.clock.tick)
+    if locker.fog_signals or getattr(locker, "fog_gun", None) is not None:
+        _keep_the_fog_gun(world, locker, tick)
+    if not locker.flying:
+        return
     battery = guns = None
     for h in locker.flying:
         if h.book not in GUN_BOOKS or not h.shown or h.down is not None:
             continue
+        if _made_again(locker, h):
+            continue
         times, every = guns_of(h.shown)
+        _draw_the_shot(world, h, tick)
         if (
             h.book in ("night", "fog")
             and times
@@ -2255,15 +2382,7 @@ def fire_signal_guns(world: Any) -> None:
                 guns = _signal_guns_of(ship, battery) if battery is not None else []
             hers = guns or _made_ready(ship, battery, h)
             if not hers:
-                if not h.unfired_said:
-                    h.unfired_said = True
-                    world.record(
-                        "notable",
-                        "signal.unfired",
-                        f"No gun fired for the signal ({h.shown}): {_unfired_why(ship, battery)}.",
-                        actor="signals",
-                        data={"hoist": h.key, "shown": h.shown},
-                    )
+                _say_unfired(world, h, battery)
                 break
             gun = hers[h.guns_fired % len(hers)]
             battery.signal_round(gun.id, tick)  # its moment; later only if it waited

@@ -402,7 +402,7 @@ By the ships session's answer of 1 January 2027, put by the lead: "a ship that m
 
 **The play reader's three, on the night's hash, mended here in the same function.** (1) With an enemy in sight by the lookout (a sail made out of a nation at war with hers), or at quarters, no shot is drawn for a signal: "No gun fired for the signal (four guns): her guns are loaded with shot." Empty guns are made ready as ever. (2) Of two signals ordered together, the second took the guns whose shot the first was six minutes drawing for empty ones, said "two minutes" and fired first: it waits for them now, and says nothing of its own. (3) A gun made ready and loaded with shot since fires no signal.
 
-What is not built, and why. `keep the fog signals` fires no gun and never did: the half hour's gun is a sound that others hear while she keeps them (`ships._sound_of`), and nobody is told of guns for it. It is of the same kind as 582, and is left for a number. And "no hands to spare" is no case here: the game has no reading of hands to spare for a gun outside quarters.
+What is not built, and why. `keep the fog signals` fired no gun and never did: that is carried fault 661, mended since (below). And "no hands to spare" is no case here: the game has no reading of hands to spare for a gun outside quarters.
 
 `test_a_signal_in_fog_is_heard_by_the_guns_fired_and_by_no_others`, the ships session's, old beside new:
 
@@ -618,3 +618,28 @@ Each holds a name, and the name is not what it protects. By 527 a foreign ship's
 ## The plants of 572, 621, 622 and the second bundle
 
 Sixteen, one at a time (and one for 534, which is out). Fifteen were red: 517, an order of any kind taken instead of lying to, and no waiting for her boat; 518, not told; 523, nothing said of the commander, and read for her before her own lookout; 531, the eye not said; 532, the list ended at its first comma; 545, the cutter not seen, and answering as a merchant; 546, forgotten; 621, told and nothing given; 622, refused as it was, and another officer named; 572, the others keeping the deck, and a deck held over that stays. One was not: 572, a paused officer passed over for the next as the captain goes below. It has a test now, red with the plant in. Groups C to G had twenty: nineteen were red, one or more for each fault; the one that was not, a warning shot from the side away from the ship named (539), has a test now, red with the plant in.
+
+## Carried fault 661, and the readers' lines
+
+**661: the half hour's gun.** A ship that kept the fog signals under way in company was heard to fire a gun every half hour, and none was fired: not seen in the view, not told of, and heard though every gun of hers was dismounted. It is fired now by the rule of a signal's guns (`signals._keep_the_fog_gun`): from one cast loose and empty, or from one made ready for it, the first as soon as it can be and the next each half hour after. The log says once "One gun is made ready for the signal (one gun every half hour): ...". Others hear it from the first one fired. Where none can be fired she is told so once, it is tried again at each half hour, and she is heard as one that beats the drum, within the mile. At anchor, alone, in clear weather, or when the signals cease, there is no such gun. A far ship, whose guns the game does not work, is heard as before. It is one rule for the player's ship, a model's and a captain's by the rules.
+
+*Left as it was:* "in company" is a ship under another's orders. The commodore of a company beats the drum, as before.
+
+**The play reader's two lines on the fog's hash.**
+
+- *The shot was out of all the guns from the first second of the six minutes.* It is drawn from one gun after another now, over the four minutes. With an enemy seen, or at quarters, the rest keep theirs, and the signal is fired from those already drawn; where there is none she is told that her guns are loaded with shot.
+- *An old signal of which no gun could be fired was fired late, when guns were found, with a new one of the same guns up: read twice.* The one made again is fired, and not the old one. An old one with none made since is fired when a gun is found, as before.
+
+**The officer's reader's (VERDICT-83).** A captain's station that is paused has the word of its orders changed when it is resumed; the answer to the director does not say that it was put to anyone.
+
+**The play reader's, of the second bundle.**
+
+- A liar is bound for no port of a nation at war with the colours shown: a French trader under British colours answered "for Brest", and names another port of the nation shown.
+- A Dutch man of war is "the King of Holland's" from 5 June 1806, as her service was already. The nations' table has the Batavian Republic still, whatever the date.
+- `say to the master of the brig: where bound?` is a hail to the brig, and went to this ship's own master. So for her captain, commander or skipper, with a colon or a comma after; a word to one aboard is as it was.
+
+**Left, and why.** A prize taken before her people were made has her captor's nation's: whether those aboard are the prize crew or the prisoners is a question of what a prize's muster is, and not of a name. An older copy of the game that opens this build's save and saves again marks it later, as `wakes_below_from` does.
+
+**One test of the trunk is red by this, and is not changed:** see the naming. `test_the_shot_is_drawn_from_a_secured_gun_for_a_signal_and_put_back` looks two seconds after the order and wants all four shot back in the locker.
+
+Tests: `tests/test_fog_gun_153.py` and `tests/test_readers_lines_153.py`.
