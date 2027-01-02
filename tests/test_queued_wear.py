@@ -53,14 +53,18 @@ def _not_wanted(w) -> list[str]:
     return [e.text for e in events(w, "evolution.done_already") if "not wanted" in e.text]
 
 
-def _weighed(*orders: str):
-    """Carrick Road, a fair northerly: the frigate weighed, her hands still at the anchor, and the
-    orders given a minute apart."""
-    w = at_anchor_in(CARRICK_ROAD, heading=0.0, wind=0.0, start=datetime(1805, 6, 14, 10, 0))
-    w.submit("get under way")
+def _weighed(*orders: str, wind: float = 22.5):
+    """Carrick Road, a fair wind at NNE: the frigate weighed and cast on the starboard tack, her
+    hands still at the anchor, and the orders given a minute apart, the first three minutes and a
+    half after it is aweigh. OLD: the wind at N, `get under way`, which was always the starboard
+    tack, and four minutes. Since carried fault 617 she is cast of herself on the tack with the more
+    water before her, and since 613 she pays off and gathers way sooner, and in a wind at N has come
+    round for SE by S by the helm before her hands are free for the wear that waited."""
+    w = at_anchor_in(CARRICK_ROAD, heading=wind, wind=wind, start=datetime(1805, 6, 14, 10, 0))
+    w.submit("get under way on the starboard tack")
     while w.at_anchor:
         w.run(10)
-    w.run(240)
+    w.run(210)
     for order in orders:
         w.submit(order)
         w.run(60)
@@ -390,7 +394,7 @@ def test_a_course_given_while_a_wear_by_name_waits_is_hers_when_that_is_done(the
 def test_a_course_held_for_a_wear_by_name_is_given_once_when_that_is_done():
     """The wear waiting behind the anchor, W by the helm alone: held, and not given her again and
     again each second that the hands are at the anchor."""
-    w = _weighed("wear ship", "steer W")
+    w = _weighed("wear ship", "steer W", wind=0.0)
     w.run(1200)
     assert len(events(w, "helm.course_given")) == 1 and len(events(w, "ship.wore")) == 1
     assert _steering(w) == 270
@@ -485,57 +489,72 @@ def test_her_sailing_ended_she_is_not_put_about_for_a_course_that_waited(order, 
 
 
 @pytest.mark.parametrize(
-    ("wind", "orders"),
+    ("wind", "after", "orders", "by"),
     [
-        (0.0, ["shape a course for Ushant"]),
-        (20.0, ["shape a course for Ushant"]),
-        (45.0, ["shape a course for Ushant"]),
-        (0.0, ["shape a course for Plymouth"]),
-        (0.0, ["steer SE by S", "shape a course for Ushant"]),
-        (0.0, ["steer S by E", "shape a course for Ushant"]),
+        (22.5, 240, ["shape a course for Ushant"], "a wear"),
+        (45.0, 240, ["shape a course for Ushant"], "a wear"),  # (on the Black Rock by the ebb)
+        (67.5, 240, ["shape a course for Ushant"], "a wear"),  # (the same)
+        (0.0, 240, ["shape a course for Plymouth"], "the helm"),
+        (22.5, 210, ["steer SE by S", "shape a course for Ushant"], "a wear"),
+        (22.5, 210, ["steer S by E", "shape a course for Ushant"], "a wear"),
     ],
 )
-def test_a_course_shaped_as_she_weighs_leaves_her_one_she_can_stand_out_on(wind, orders):
-    """The owner's road out of Falmouth (carried fault 650): `get under way`, and four minutes after
+def test_a_course_shaped_as_she_weighs_leaves_her_one_she_can_stand_out_on(wind, after, orders, by):
+    """The owner's road out of Falmouth (carried fault 650): got under way, and some minutes after
     the anchor is aweigh a course shaped. With a shore under her lee she was not worn for it, and
     was kept by the wind "to claw off", straight on to the western shore in ten to seventeen
-    minutes; and a wear for SE by S that waited was belayed by the course refused her."""
+    minutes; and a wear for SE by S that waited was belayed by the course refused her.
+
+    OLD: the winds at N, NNE and NE, four minutes after, on the trunk's cast (`_weighed`). With
+    carried fault 613 she pays off sooner and runs on farther while her hands are at the anchor:
+    given SSE in the two winds more easterly, the ebb set her across the Black Rock. And in a wind
+    at N the helm lays the course she is given, where she was worn for it."""
     w = at_anchor_in(CARRICK_ROAD, heading=wind, wind=wind, start=datetime(1805, 6, 14, 10, 0))
-    w.submit("get under way")
+    w.submit("get under way on the starboard tack")
     while w.at_anchor:
         w.run(10)
-    w.run(240)
+    w.run(after)
     for order in orders:
         answer = w.submit(order)
         w.run(30)
     assert "she would be on the shoal in" in answer.text
-    assert "she is given S" in answer.text and " by the chart: S" in answer.text  # SE to SSE
+    assert "she is given S" in answer.text  # SE to SSE
+    how = {"a wear": " by the chart: S", "the helm": " by the chart. Helm ordered: steer S"}[by]
+    assert how in answer.text
     # and how much water she was looked at to have on it (the officer's reader's should)
     had = ("the nearest to it with 2 miles of water for her", "a mile of it,", "2 miles of it,")
     assert any(f"{words} by the chart" in answer.text for words in had)
     # the wear for the course before it gives way to the one she is given, and not to the one asked
     assert all("she is to steer SE" in said for said in _belayed(w))
-    w.run(1500)
+    w.run(1800)
     rock = w.chart.feature("black-rock-falmouth").position
-    assert not events(w, "ship.aground") and len(events(w, "ship.wore")) == 1
+    assert not events(w, "ship.aground") and len(events(w, "ship.wore")) == (by == "a wear")
     assert w.position.lat_deg < rock.lat_deg < 50.15 and w.position.lon_deg > rock.lon_deg
 
 
-@pytest.mark.parametrize("ship", [FRIGATE, "data/ships/merchant-brig.yaml"])
-def test_out_of_plymouth_sound_she_is_not_left_by_a_course_shaped_without_one(ship):
+@pytest.mark.parametrize(
+    ("ship", "after", "told"),
+    [
+        (FRIGATE, 140, "the course itself, with 2 miles of water for her by the chart"),
+        ("data/ships/merchant-brig.yaml", 270, "she is put about by the head for it"),
+    ],
+)
+def test_out_of_plymouth_sound_she_is_not_left_by_a_course_shaped_without_one(ship, after, told):
     """The same in the Sound, the wind NNE: ashore at nine minutes and a half, and at eight, where
-    the wear for S that waited had taken her out."""
+    the wear for S that waited had taken her out. OLD: four minutes after aweigh, and both given the
+    course itself by a wear; joined with carried fault 599 the brig, who has three knots by the time
+    the helm no longer lays it, is put about for it by the head."""
     w = at_anchor_in(
         THE_SOUND, ship=ship, heading=0.0, wind=22.5, start=datetime(1805, 6, 14, 10, 0)
     )
-    w.submit("get under way")
+    w.submit("get under way on the starboard tack")  # (by its name since 617: `_weighed`)
     while w.at_anchor:
         w.run(10)
-    w.run(240)
+    w.run(after)  # (240 before 613: `_weighed`)
     w.submit("steer S")
     w.run(40)
     answer = w.submit("shape a course for Ushant")
-    assert "the course itself, with 2 miles of water for her by the chart" in answer.text
+    assert told in answer.text
     w.run(2700)
     assert not events(w, "ship.aground") and w.ship.dyn.u > 1.0
 
@@ -577,7 +596,7 @@ def test_a_course_refused_for_want_of_room_to_wear_belays_nothing(monkeypatch):
     monkeypatch.setattr(navigation, "no_room_to_wear", lambda ship: "the land a mile under her lee")
     monkeypatch.setattr(navigation, "_water_for_her", lambda ship, by_the_wind, course: None)
     monkeypatch.setattr(scripts, "like_to_miss_stays", lambda ship: True)
-    answer = w.submit("shape a course for Ushant")
+    answer = w.submit("shape a course for Plymouth")  # (Ushant till 613: the helm lays it now)
     assert "there is no room to wear with the land a mile under her lee" in answer.text
     w.run(1)
     assert len(_goings_about(w)) == 1 and not _belayed(w)
@@ -594,7 +613,7 @@ def test_a_course_held_for_want_of_room_to_wear_is_hers_and_the_wear_before_it_i
     w = _weighed("steer SE by S")
     monkeypatch.setattr(navigation, "no_room_to_wear", lambda ship: "the land a mile under her lee")
     monkeypatch.setattr(navigation, "_water_for_her", lambda ship, by_the_wind, course: None)
-    shaped = w.submit("shape a course for Ushant")
+    shaped = w.submit("shape a course for 50 05 n 4 50 w")  # SE by E, to be worn for and laid
     assert "until she has, then put about" in shaped.text
     w.run(1)
     assert not _goings_about(w) and len(_belayed(w)) == 1
@@ -675,7 +694,8 @@ def test_by_the_wind_on_the_tack_it_was_for_she_is_not_put_about_again():
     w = _steered_twice("steer NE")
     w.run(20 * 60)
     assert w.ship.dyn.tack == "larboard"
-    assert _not_wanted(w) == ["The tack is not wanted: she lies by the wind on the larboard tack."]
+    # ("The tack" till 613: with a knot and a half of way, and not two, she is to be worn for it)
+    assert _not_wanted(w) == ["The wear is not wanted: she lies by the wind on the larboard tack."]
     assert w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
 
 

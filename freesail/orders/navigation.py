@@ -2004,6 +2004,9 @@ def lateen_strong_wind_kn(ship: Any) -> float | None:
 WEAR_ROOM = True
 LEE_HALF_DEG = 90.0
 WEARS_IN_M = 2.0 * units.CABLE  # the room to leeward a wear takes with the hands at it (judgement)
+# The ways at which a course's water is looked at with the tide the master allows, where he allows a
+# quarter of a knot or more (`_water_for_her`; judgement: under her topsails, and her plain sail)
+WATER_AT_KN, WATER_TIDE_KN = (3.0, 6.0), 0.25
 
 
 def _tack_regardless_nm(world: Any) -> float:
@@ -2082,9 +2085,13 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     can lie and that has water for her; and what water, in words), by the chart at her own account.
     None where she has the water to claw off, or no course is better, and then she claws off.
 
-    The courses are looked at from where a wear will have left her, two cables on by the wind till
-    the hands come to it and two to leeward: the nearest clear as far as a shore is looked for
-    under her lee (`_tack_regardless_nm`), and else the one with the most water."""
+    A course the helm alone lays is looked at from where she is; any other from where a wear will
+    have left her, two cables on by the wind till the hands come to it and two to leeward (OLD: all
+    of them from there; the wind at NNW in Carrick Road, the one given her for Plymouth, which the
+    helm laid, led on to the mud): the nearest clear as far as a shore is looked for
+    under her lee (`_tack_regardless_nm`), and else the one with the most water. With the tide: the
+    ebb in Carrick Road, a knot and a quarter, set a frigate off the SSE so given her on to the
+    Black Rock (the join of 650 with 613, on which she gathers way sooner and runs on farther)."""
     from freesail.evolutions.scripts import close_hauled_true_angle
     from freesail.orders.prompt import world_of
     from freesail.world.geo import destination
@@ -2103,12 +2110,23 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     wants = float(hull.spec.draught_m) + 0.5  # at low water (judgement)
     reach = _tack_regardless_nm(world) * units.NAUTICAL_MILE
 
-    def water(pos: Any, toward: float, within: float) -> float:
-        """How far she has water that way: a cable off every danger, half a cable to either side."""
-        way = units.rad_to_deg(toward) % 360.0
-        ends = [
-            max(r[1], 0.0) for r in chart.dangers_ahead(pos, way, within, units.CABLE, 0, wants)
-        ]
+    tide = nav.tide_allowed()
+    knots, toward = float(tide.get("knots") or 0.0), math.radians(tide.get("toward_deg") or 0.0)
+
+    def water(pos: Any, heading: float, within: float) -> float:
+        """How far she has water on a heading, a cable off every danger and half a cable to either
+        side: as she makes it good with the tide her master allows, which sets her off it the more
+        the slower she goes, by both of `WATER_AT_KN`."""
+        ends: list[float] = []
+        for kn in WATER_AT_KN if knots >= WATER_TIDE_KN else ():
+            east = kn * math.sin(heading) + knots * math.sin(toward)
+            north = kn * math.cos(heading) + knots * math.cos(toward)
+            ends.append(clear(pos, units.rad_to_deg(math.atan2(east, north)) % 360.0, within))
+        return min(ends) if ends else clear(pos, units.rad_to_deg(heading) % 360.0, within)
+
+    def clear(pos: Any, way: float, within: float) -> float:
+        near = chart.dangers_ahead(pos, way, within, units.CABLE, 0, wants)
+        ends = [max(r[1], 0.0) for r in near]
         for side in (0.0, 0.5 * units.CABLE, -0.5 * units.CABLE):
             shoal = chart.shoal_ahead(destination(pos, way + 90.0, side), way, within, wants)
             ends += [shoal[0]] if shoal else []
@@ -2122,13 +2140,15 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     worn = destination(
         destination(here, units.rad_to_deg(by_the_wind) % 360.0, WEARS_IN_M), lee, WEARS_IN_M
     )
+    sails_from = sails_wind_from(ship, wind_from)
     least = close_hauled_true_angle(ship) + COURSE_NOT_LAID_MARGIN_POINTS * units.POINT
     best, most = None, ahead
     for k in range(65):  # the course itself, and half a point to either side by turns
         to = units.wrap_2pi(course + (k + 1) // 2 * (0.5 if k % 2 else -0.5) * units.POINT)
         if k and abs(units.wrap_pi(to - wind_from)) < least:
             continue
-        found = water(worn, to, reach)
+        by_the_helm = _crosses(float(ship.dyn.heading), to, wind_from, sails_from) is None
+        found = water(here if by_the_helm else worn, to, reach)
         if found > most:
             best, most = to, found
         if found == math.inf:
