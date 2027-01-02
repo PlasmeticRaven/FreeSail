@@ -11,7 +11,7 @@ Package 151's carried fault 690, its successor as one, 0a8b98898..`87a4566e1c8f4
 - **Tests,** slow ones in: the ship gone while followed, the bell in a boat, the model's captain sunk: 19 passed.
 
 ## The turn of the tide (`kept.py`, `near.py`, `alive.py`, on 87a4566e1)
-- **Gone down, she no longer swings.** Through the turn at 3540, an hour and more after she sank: he aboard his first ship, he ashore from her, and he aboard his second with the player looking at the Raven. Nothing of it is in her log. What is left there is the weather's, her boat's, and what he himself orders.
+- **Gone down, she no longer swings.** Through the turn at 3540, 23 to 28 minutes after she sank, and on to the hour: he aboard his first ship, he ashore from her, and he aboard his second with the player looking at the Raven. Nothing of it is in her log. What is left there is the weather's, her boat's, and what he himself orders.
 - **Afloat, nothing is changed:** we lie at anchor through the same turn while the Raven sinks near us, and our log and the Juno's are the same by their hashes as on d79acd3c0. So are the ships aground, bilged on the Manacles, and struck and taken.
 - **Saves** the minute after she founders and at the end, he aboard and he ashore, by three roads: 12 openings, all the same.
 - **Tests,** slow ones in: the ship gone while followed, and the tide's: 47 passed.
