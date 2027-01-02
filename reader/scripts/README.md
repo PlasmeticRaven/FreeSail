@@ -45,3 +45,4 @@ Each file reads the ones before it by name, so keep them together.
 - `popes/`: two of one surname in a ship, a5e5da3b5 beside 0730e82d8 and 587809b65: `popes.py seeds <list>|mk <name>|open <name>`, `popes2.py <out.json>`, `popes3.py mk|open`, `popes4.py mk|open`.
 - `boatlost/`: one boat lost is one boat (682), 6e44f142a beside 587809b65: `l.py names|chain|manned|yardmid|ship|brig2|sv mk/open <name>|clear|clear2|more|tow2|stove|swamp|prize3|prules`.
 - `fogbundle/`: 153 fog bundle 24648be64 beside 070c7f323: `c2.py` a trader under false colours hailed, `h.py liar|dutch|say`, `g.py three|us|action|draw|twosig|twice|save mk/open <name>` (needs `signalguns/` and `bundle2/`).
+- `hidden154/`: a mark the fog or a head hides, 798352957 beside cd5a44b8a: `r.py fog|clear` a fight to a strike (needs `leaving/f.py`), `h.py change|order|dis`.
