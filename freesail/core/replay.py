@@ -809,7 +809,7 @@ def replay(
             if not left_out.passed_over(world, str(block.get("id") or ""), world.clock.tick):
                 restore_hull(world, block)
 
-    def give_acts(within: tuple[int, str] | None = None, to_its_release: bool = False) -> None:
+    def give_acts(within: tuple[int, set[str]] | None = None, to_its_release: bool = False) -> None:
         # the stations' acts due here: of this tick, after as many inputs as are given;
         # `within`, the acts of a station made inside the input about to be given;
         # `to_its_release`, those before the one that releases it: what it wrote and said as
@@ -820,7 +820,7 @@ def replay(
             j < len(station_acts)
             and int(station_acts[j]["tick"]) <= world.clock.tick
             and int(station_acts[j].get("after_inputs") or 0) <= upto
-            and (within is None or station_acts[j].get("station") == within[1])
+            and (within is None or station_acts[j].get("station") in within[1])
         ):
             act = station_acts[j]
             if j in given:
@@ -835,11 +835,11 @@ def replay(
             # own line, as for an input (carried fault 576; the door's reader's mend, VERDICT-58)
             first = str((act.get("world_order") or {}).get("text") or "")
             released: list[int] = []
-            for name in _unseated_by(world, {"world_order": first}) if first else ():
+            for names in _unseated_by(world, {"world_order": first}) if first else ():
                 k = j + 1
                 while (
                     k < len(station_acts)
-                    and station_acts[k].get("station") == name
+                    and station_acts[k].get("station") in names
                     and (station_acts[k].get("state") or {}).get("agent.state") != "released"
                 ):
                     acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
@@ -852,7 +852,7 @@ def replay(
                 # the same officer unseated twice in one turn, and the second, refused order
                 # said of a station still held that it was the owner's)
                 while k < len(station_acts) and int(station_acts[k]["tick"]) == int(act["tick"]):
-                    if station_acts[k].get("station") == name:
+                    if station_acts[k].get("station") in names:
                         if (station_acts[k].get("state") or {}).get("agent.state") == "released":
                             released.append(k)
                         break
@@ -1101,15 +1101,15 @@ def replay(
                 if unbinding and station_acts:
                     # a station stood down by its unbinding: its acts inside the input come
                     # where they came, before the binding's own line (package 42)
-                    give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
-                for name in _unseated_by(world, inputs[i]) if station_acts else ():
+                    give_acts(within=(i + 1, {str(inputs[i]["binding"]["name"])}))
+                for names in _unseated_by(world, inputs[i]) if station_acts else ():
                     # and a station stood down by an `unseat` given as an input (the owner's
                     # own, the director's at the console, one held back for a last word):
                     # what it wrote and said as it was stood down comes where it came,
                     # before the order's own line; its release is the order's to make, whose
                     # words say whom it stood down (found by carried fault 519's by-acts
                     # replay: the two lines came the other way round, and the log was another)
-                    give_acts(within=(i + 1, name), to_its_release=True)
+                    give_acts(within=(i + 1, names), to_its_release=True)
                 try:
                     _give(world, inputs[i], i)
                 except Exception:
@@ -1371,8 +1371,11 @@ INPUT_KINDS = frozenset(
 )
 
 
-def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
-    """The stations of the seats an input's `unseat:` names, held now; [] for any other input."""
+def _unseated_by(world: World, entry: dict[str, Any]) -> list[set[str]]:
+    """The stations of the seats an input's `unseat:` names, held now; [] for any other input. Each
+    by the names its acts are under: one who has gone to another ship under his seat has his journal
+    under his own post's and his lines under the one he has there (carried fault 667; the officer's
+    reader, VERDICT-93: by the one alone the order's line came before his standing down)."""
     text = entry.get("world_order") or entry.get("director_order") or entry.get("after_last_word")
     if not text or not str(text).lstrip().lower().startswith("unseat"):
         return []
@@ -1393,7 +1396,7 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
             # on 9c6ef321e: a model seated there by hand in that second came before the order)
             h = seats.holder_of_seat(world, key, held[key])
             if h is not None and not h.agent.released and h.model_name == held[key].get("model"):
-                out.append(seats._where(key, held[key])[1])
+                out.append({seats._where(key, held[key])[1], h.station.name})
         return out
     except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
         return []
@@ -1516,7 +1519,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.world.seats import admitted_again
 
         world.inputs.append(dict(entry))
-        admitted_again(world, entry["seat_admitted"])
+        admitted_again(world, entry["seat_admitted"], follows=bool(entry.get("follows")))
         return
     if "seats_unattended" in entry:
         # the game was read from a save here, and its seats of hours had no session at their
@@ -1532,7 +1535,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.world.seats import attended_again
 
         world.inputs.append(dict(entry))
-        attended_again(world, str(entry["seat_attended"]))
+        attended_again(world, str(entry["seat_attended"]), follows=bool(entry.get("follows")))
         return
     if "seat_spent" in entry:
         # a seat whose budget was spent, ended by the desk when its station had had its last
