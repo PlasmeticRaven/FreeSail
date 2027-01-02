@@ -1137,8 +1137,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7_519_bona_anchors_by_her_book_once_in_good_water"
         "_however_her_hands_stand",
         # and the reader's run sailed: seed 7, all hands called at 211530 (some 7 minutes)
-        "test_known_truths.py::test_truth_7_519_bona_anchors_with_all_hands_called"
-        "_before_the_mile",
+        "test_known_truths.py::test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile",
         # package 43b: the owner's wardroom save replayed to the Goulet, twice
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[113000]",
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[114000]",

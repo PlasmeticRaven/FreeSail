@@ -1,6 +1,6 @@
 # Report: the join of the three, the captain's last course, the captain coming in, and the sailing of a cast
 
-*The chart session, 2 January 2027, by the lead's order. One line above the trunk at 44a10808d (the thirteenth merge) that holds, each merged by its hash and whole:*
+*The chart session, 2 January 2027, by the lead's order. One line above the trunk at aa2c68df7 (the sixteenth merge, with a ship's own sweeps) that holds, each merged by its hash and whole:*
 
 | Hash | Whose | Carried faults | Its own report |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | e917538f5 | package 134 | 500, 567, 569, 599, 602, 614, 629 | `Report-CarriedFaults500-567-599-602.md` and the four it names |
 | 5effe8227 | the ships session | 613, 617, 618 | `docs/dev/TuningNotes.md`, three sections |
 
-Nothing of carried fault 663, of the sweeps or of standard case 7's bundle is in it. The physics and the trim are as those lines have them. **Why together:** the ships session sailed the long passage's last day 24 times on each tree from places a few metres apart. Lost: 6 on the older trunk, 20 with the sailing fixes alone, none with package 134's alone, none with the two. A ship that sails
+Nothing of carried fault 663 or of standard case 7's bundle is in it. It was made above 44a10808d and has taken the trunk in twice since, with no change of its own but where the sweeps meet it (below). The physics and the trim are as those lines have them. **Why together:** the ships session sailed the long passage's last day 24 times on each tree from places a few metres apart. Lost: 6 on the older trunk, 20 with the sailing fixes alone, none with package 134's alone, none with the two. A ship that sails
 better stands on to the rock sooner, where the captain does not see to it.
 
 ## The one place of the code where they meet
@@ -43,6 +43,15 @@ Game by game, 52 that the trunk puts ashore are brought out, 30 go ashore on bot
 
 **The officer's reader's shores,** a ship by the wind near a lee shore and one course shaped, by lot: 33 games of 240 come to this judgement. Ashore within the hour: 13 on 571 and 650 alone, 14 on the join, 12 of them the same.
 
+## Where the sweeps meet it
+
+Three files: `evolutions/scripts.py`, `orders/navigation.py`, `orders/verbs.py`. In `GetUnderWayScript` the three places are as the sweeps' own report asks (its old line, c33ae0fff): the course she fills on is the closest she is steered, nothing is said of the water on her tack, and she is not brought to by her helm, where her sweeps steer her. Four settled here, and no test of either line shows them:
+
+- a course given while she is going about or wearing waits for her to come round (571), and is not held for her sweeps;
+- one refused her for want of room is none of hers (571), and is not kept for her sweeps;
+- a later course, by every door, lets go the one kept for her sweeps as it does the one held for way;
+- the course a captain asks of a chase without ordering it (567) is the one she would be steered, at her sweeps in a calm too.
+
 ## Tests turned, old beside new
 
 | Test | What it protects | Old | New |
@@ -62,7 +71,7 @@ Game by game, 52 that the trunk puts ashore are brought out, 30 go ashore on bot
 
 ## Pinned days that moved, laid once
 
-Each was sailed on this line above the trunk @TRUNK@, by the seed and the hours of its test. "Old" is that trunk's own pin. The tests' comments have the whole of each.
+Each was sailed on this line above the trunk 587809b65, and the whole of them again above aa2c68df7, by the seed and the hours of its test. "Old" is that trunk's own pin. The tests' comments have the whole of each.
 
 | Day | Old | New | Why the new is truer |
 |---|---|---|---|
