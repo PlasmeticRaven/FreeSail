@@ -2302,12 +2302,14 @@ PINS: dict[tuple[str, str], Any] = {
     ("chased", "rules"): _pins(lambda r: r["finished"], lambda r: _m(r, "struck")["n"] == 0),
     ("convoy-station", "rules"): _pins(
         # the seat's brig, a member of the convoy under a rules-based commodore, does not keep
-        # her station under the rules-based captain (957 of 960 minutes off it), and the
-        # commodore makes no signal in sixteen hours: the trunk's, said in the report
+        # her station under the rules-based captain (957 of 960 minutes off it): the trunk's, said
+        # in the report. The commodore's one signal in sixteen hours, "the ships astern to make more
+        # sail", is read at nineteen minutes and she makes sail (carried fault 523: her own lookout
+        # never saw it, and the count was 0)
         _limit,
         # a count on a threshold laid on float positions, baseline 957 minutes: to five minutes
         _tick(lambda r: _m(r, "her station in the convoy")["minutes_out"], 957, 5),
-        lambda r: _m(r, "the commodore's signals read")["n"] == 0,
+        lambda r: _m(r, "the commodore's signals read")["n"] == 1,
     ),
     ("errand", "rules"): _pins(
         _limit,

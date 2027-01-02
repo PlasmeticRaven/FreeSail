@@ -1,0 +1,37 @@
+# Out sweeps: a ship's own sweeps, the long oars with which she is pulled in a calm or a light
+# wind, cast loose from their lashings, run out through the sweep ports between her guns and
+# manned. Steel 1805, ROW PORTS: "square scuttles cut through the sides of frigates, sloops, and
+# small vessels, one between each port in midships, through which the sweeps are worked to row them
+# along in a calm or light wind".
+#
+# Her file says how many she carries and the men to each. They are taken from the watch on deck,
+# the soldiers first and the men of the forecastle last; where the watch is too few, all hands are
+# called till the sweeps are manned. They stay at the sweeps till they are laid in, and work on the
+# sails or the guns goes short of them. At quarters the sweeps have the hands that the guns leave,
+# and no gun is robbed for them.
+#
+# Out, the men lie on them: `give way` pulls her, `easy all` at half the stroke, `lie on your
+# sweeps` stops her, and `in sweeps` lays them in. `give way` with the sweeps in gets them out and
+# pulls at once. She may have her sails set.
+#
+# She is refused it with more way on her than sweeps can give (a league and a half in the hour, the
+# best a galley made: Forfait 1788 p. 126), or where it blows a fresh breeze and over.
+
+# Build notes (not served by the library's catalogue): package 90, step A7
+# (docs/design/Design-Ship-Xebec.md §6). The thrust is `physics/oars.py`'s; the script and the men
+# kept at the sweeps are freesail/evolutions/sweep_scripts.py's. `hands:` below is the xebec's
+# sixteen of three men; the work asks as many as the ship's own sweeps want (`Script.hands_wanted`).
+id: out_sweeps
+verb: out_sweeps
+work: get the sweeps out
+applies_to: {class: ship}
+script: out_sweeps
+params: {}
+preconditions: []
+timing:
+  run_out_s: 180     # cast loose, run out and manned: three minutes (judgement)
+on_start: {log: "Hands to the sweeps! The {carried} cast loose and run out."}
+on_complete: {log: "{done}.", kind: ship.sweeps, severity: notable}
+on_fail: {log: "Could not get the sweeps out: {reason}.", kind: evolution.failed, severity: notable}
+crew: {hands: 48, rating: landsman, stations: [marines, waisters, afterguard, forecastle], too_few: all hands until manned}
+source: "Steel 1805 (1822 printing), ROW PORTS and SCUTTLES (the sweep ports and their use); James 1837 vol. III p. 149 (the xebec's sweeps and the Pasley's); the time judgement"
