@@ -2,7 +2,7 @@ PASS on 7a24aaada95e95f0e5d767ec36d6d73f094b10e7 (package 154, the successor to 
 Player A, 2 January 2027. The seats were the game's own captains; no model was seated.
 
 MUST 1, mended. With the Fly hidden and the Nancy in the open, `give chase`, `give chase to the brig`, `make her out`, `lay her aboard` and the bearing of the chase all answer of the Fly, shut in; the helm stands, and she is the chase again when she opens.
-MUST 2, mended. Hidden from the first: 1.6 miles off in an hour and 0.8 in two and a half, where she was 5.4 and 4.7. `sent`, WSW: 1.1 miles at the end, where the trunk has 2.0. Our deck is told when she is let go.
+MUST 2, mended. Hidden from the first: 1.6 miles off in an hour and 0.8 in two and a half, where she was 5.4 and 4.7. `sent`, WSW: as the trunk for two hours, then nearer while she is afloat (2.1, 1.8 and 1.9 miles against 2.3, 2.9 and 2.1); the 1.1 miles at the end is where she lies aground. Our deck is told when she is let go.
 A game saved forty minutes into it plays on the same by checkpoint, transcript and acts.
 
 DOES STEERING FOR A HIDDEN FLAGSHIP BRING HER ASHORE WHERE THE TRUNK DOES NOT? Sometimes, and the other way too; no more often in the sum. It holds no hash.
