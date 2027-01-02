@@ -1027,3 +1027,60 @@ def test_our_deck_is_told_when_a_consort_shut_in_is_let_go(tmp_path):
     lines = w.lookout._behind_the_land(w, {}, [])
     assert [t for _s, _k, t, _d in lines][0].endswith(" is out of sight.")
     assert not w.lookout.shut_in(medusa.vessel.id)
+
+
+def _on_the_cells_lines(seed: int, places: int):
+    """Lines of sight about Falmouth from eyes placed on the lines between cells, of each level, to
+    the minute and to the tenth of it, each looking along them and across them and all but so."""
+    step = GROUND.layer.step_sec / 3600.0
+    rnd = random.Random(seed)
+    for _ in range(places):
+        size = step * rnd.choice([1, sight.MIDDLE, sight.COARSE])
+        lat = round((49.9 + 90.0 + rnd.random() * 0.6) / size) * size - 90.0
+        lon = round((180.0 - 5.9 + rnd.random() * 1.9) / size) * size - 180.0
+        if rnd.random() < 0.3:
+            lat, lon = round(lat * 600.0) / 600.0, round(lon * 600.0) / 600.0
+        eye, miles = Position(lat, lon), rnd.choice([0.01, 0.5, 3.0, 12.0])
+        for bearing in (0.0, 90.0, 180.0, 270.0, rnd.uniform(0.0, 360.0)):
+            for off in (-1e-7, 0.0, 1e-7):
+                there = destination(eye, bearing + off, miles * units.NAUTICAL_MILE)
+                if off == 0.0:  # along the line to the last figure
+                    there = Position(lat, there.lon_deg) if bearing in (90.0, 270.0) else there
+                    there = Position(there.lat_deg, lon) if bearing in (0.0, 180.0) else there
+                yield eye, there, bearing_and_distance(eye, there)[1] / units.NAUTICAL_MILE
+
+
+def test_an_eye_on_a_cells_line_is_answered_as_one_a_hairs_breadth_off_it():
+    """Carried fault 704, grave: from 50 0 N, a line of the coarse cells, the game stopped for good
+    with a division by nothing; and where the cell behind the eye held higher ground than the eye,
+    a ship in plain sight was shut in by it."""
+    asked = 0
+    for eye, there, miles in _on_the_cells_lines(704, 400):
+        hair = 1e-9  # a tenth of a millimetre, to each side of it
+        about = [
+            Position(eye.lat_deg + up * hair, eye.lon_deg + along * hair)
+            for up in (-1, 1)
+            for along in (-1, 1)
+        ]
+        for eye_m in (2.0, 20.0):
+            here = GROUND.hides(eye, there, miles, eye_m, 1.5, 25.0, 1.0)
+            beside = {GROUND.hides(a, there, miles, eye_m, 1.5, 25.0, 1.0) >= 25.0 for a in about}
+            assert (here >= 25.0) in beside, (eye, there, eye_m, here)
+            asked += 1
+    assert asked > 10_000
+
+
+def test_an_order_for_a_ship_at_fifty_north_does_not_stop_the_clock():
+    from tests.test_own_company import order
+
+    w = _world()
+    w._position = Position(50.0, -5.115)
+    w._geo_last = (w.ship_x, w.ship_y)
+    order(
+        w,
+        'ship: a merchant brig "X" of Britain at 50 0 N 5 5.4 W, bound for Falmouth, intent: bound '
+        "for Falmouth",
+    )
+    began = w.clock.tick
+    w.run(120)
+    assert w.clock.tick == began + 120 and w.vessels.find("X") is not None

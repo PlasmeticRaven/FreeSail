@@ -196,7 +196,13 @@ def ship_of(world: Any, sid: Any) -> Any:
     v = sea.get(str(sid)) if sea is not None and hasattr(sea, "get") else None
     if v is not None:
         return None if getattr(v, "done", False) else v
-    if str(sid) == PLAYER_ID and getattr(_players(root), "position", None) is not None:
+    from freesail.world.hulls import gone
+
+    if (
+        str(sid) == PLAYER_ID
+        and getattr(_players(root), "position", None) is not None
+        and not gone(_players(root))  # (gone from the sea, she covers and answers for nobody)
+    ):
         return _PlayersShip(root)
     return None
 

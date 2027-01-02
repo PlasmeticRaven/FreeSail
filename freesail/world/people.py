@@ -578,6 +578,16 @@ class Message:
     thing: str = ""
 
 
+def _ship_is_no_more(hulls: dict[str, Any], home: Any) -> bool:
+    """Whether a man's own ship is not among the hulls, or is the game's first hull gone from
+    the sea and kept (`hulls.gone`): one of hers rescued aboard another had his move never
+    finished, "on his way already" for good (carried fault 508's trap, for the first hull)."""
+    from freesail.world.hulls import gone
+
+    hull = hulls.get(str(home or ""))
+    return hull is None or gone(hull)
+
+
 def _unused(wanted: str, taken: set[str]) -> str:
     """`wanted`, or it with a count after it, so that it is no id of `taken`."""
     out, n = wanted, 2
@@ -2251,7 +2261,7 @@ class People:
         # told he was sent for and never came, and every later word for him was refused as "on
         # his way already": the rescue of carried fault 508 left him where he stood
         hulls = getattr(self.world, "hulls", None) or {}
-        left = [p for p in self.visitors() if hulls and str(p.home or "") not in hulls]
+        left = [p for p in self.visitors() if hulls and _ship_is_no_more(hulls, p.home)]
         for p in [*self.people, *left]:
             if p.mirror is None and p.occupied_until is not None and now >= p.occupied_until:
                 was = p.occupied_with

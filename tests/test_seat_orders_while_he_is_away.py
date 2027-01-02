@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from freesail.agents import consent
+from freesail.agents import director as D
 from freesail.agents.director import log_of
 from freesail.agents.remote import GameClient
 from freesail.core import replay
@@ -116,3 +117,22 @@ def test_a_game_played_before_it_is_replayed_as_it_was_played(tmp_path, monkeypa
             assert lines(loaded.hulls[hid]) == lines(hull), (road, hid)
         assert log_of(loaded).entries == log_of(w).entries, road
         assert (loaded.director_seats or {}) == (w.director_seats or {}), road
+
+
+def test_fault_691_whom_an_older_order_reached_is_replayed_as_it_was_played(tmp_path, monkeypatch):
+    """The door's reader (VERDICT-97). Given by the director's own road, an order's entry says whom
+    it reached: the ship the player is aboard, in play, and the player's own ship in the replay."""
+    with monkeypatch.context() as m:
+        m.setattr(seats, "_resolve", lambda w, who, played="": seats._resolve_aboard(w, who))
+        m.setattr(D, "uncallable_seat", lambda *_a: None)  # (no settings name this model)
+        g, _ship, _x = _away(tmp_path, "his launch")
+        w = g.world
+        for order in (f"seat: {ONE} as officer for 5 samples", "unseat: officer, enough"):
+            D.direct(w, order, by="the test", road=D.INPUT)
+            w.run(7)
+        w.run(61)
+    entries = [e for e in log_of(w).entries if e.text.startswith("Given: ")]
+    assert len(entries) == 2
+    assert all("; it reached the ship the player is aboard (" in e.text for e in entries)
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        assert log_of(opened(w, tmp_path, road)).entries == log_of(w).entries, road

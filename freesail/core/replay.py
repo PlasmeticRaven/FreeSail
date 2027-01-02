@@ -765,6 +765,11 @@ def replay(
         for e in data.get("inputs") or []
         if "after_last_word" in e
     }
+    if any("first_hull_given_up" in e for e in data.get("inputs") or []):
+        # she was given up at a load, and not when she went: held until that input
+        from freesail.world.crews import FIRST_HULL_HELD
+
+        world.__dict__[FIRST_HULL_HELD] = True
     end = data["end_tick"] if until_tick is None else min(until_tick, data["end_tick"])
     inputs = data.get("inputs")
     if inputs is None:
@@ -1216,7 +1221,11 @@ def replay(
         # of the ship he was first seated in, by the station he had there, which another may hold
         by_ident = {str(r["ident"]): r for r in agent_records(data) if r.get("ident")}
         for hid, block in blocks:
-            hull = world.hulls.get(hid) if hid else world
+            # THE SAVE'S FIRST BLOCK IS THE GAME'S FIRST SHIP'S, whichever hull the drivers follow
+            # (carried fault 656): read by the World it was the hull followed, and with the
+            # captain in a boat at the save's end his ship's stations were never handed back:
+            # driven by the replay for good, and no door could take one
+            hull = world.hulls.get(hid) if hid else world.first_hull
             if hull is None:
                 continue
             records = {
@@ -1363,6 +1372,7 @@ INPUT_KINDS = frozenset(
         "seat_attended",
         "seat_door",
         "seats_unattended",
+        "first_hull_given_up",
         "seat_spent",
         "player_word",
         "binding",
@@ -1529,6 +1539,16 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
 
         world.inputs.append(dict(entry))
         unattended_again(world, entry["seats_unattended"])
+        return
+    if "first_hull_given_up" in entry:
+        # the game's first ship, foundered under an older build that never gave her up, was
+        # kept no longer from the load of its checkpoint (`crews`,
+        # `first_hull_kept_no_longer_at_the_load`): held until here in this replay, and from
+        # here given up by this build's rule
+        from freesail.world.crews import first_hull_given_up_again
+
+        world.inputs.append(dict(entry))
+        first_hull_given_up_again(world)
         return
     if "seat_attended" in entry:
         # a session took the station again, and the seat's hours run on (carried fault 580)
@@ -1938,19 +1958,24 @@ def _rig_word_now(vessel: Any) -> None:
 
 
 def _walls_now(spec: Any) -> None:
-    """The walls under her raised decks (package 135, the frigate's trial) as her file gives them
-    now, for a ship saved before them: she is drawn by them, and nothing else reads them."""
+    """The walls under her raised decks (package 135, the frigate's trial), and her rooms among them
+    (`ship.schema.DRAWN_WITHIN`), as her file gives them now, for a ship saved before them: she is
+    drawn by them, and nothing else reads them."""
     from freesail.ship.loader import load_spec
+    from freesail.ship.schema import DRAWN_WITHIN as drawn
 
     hull = getattr(spec, "hull", None)
-    if hull is None or getattr(hull, "bulkheads_m", None) is not None:
+    if hull is None or all(getattr(hull, k, None) is not None for k in drawn):
         return
     try:
         filed = load_spec(spec.source).hull
     except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
         return
-    if filed.bulkheads_m is not None and filed.length_waterline_m == hull.length_waterline_m:
-        hull.bulkheads_m = filed.bulkheads_m
+    if filed.length_waterline_m != hull.length_waterline_m:
+        return
+    for k in drawn:
+        if getattr(hull, k, None) is None and getattr(filed, k) is not None:
+            setattr(hull, k, getattr(filed, k))
 
 
 # what a later build's files give a lower mast to be drawn by (package 135), as its `SparSpec` names
@@ -2740,6 +2765,10 @@ def _not_there_words(
     if not boat:
         return said
     ours, held = getattr(first, "stations", None), getattr(first, "agents", None) or {}
+    from freesail.world.hulls import gone as gone_from_the_sea
+
+    if gone_from_the_sea(first):
+        ours = None  # no station is offered aboard a ship gone from the sea
     free = [
         s
         for s in stations
@@ -3070,7 +3099,17 @@ def _parting_words(
             ship = _the(name) if name else "another ship"
             if hull is not None:
                 ship = _ship_name(world, str(f["ship"]), hull)
-            if hull is not None:
+            from freesail.world.hulls import gone as gone_from_the_sea
+
+            if hull is not None and gone_from_the_sea(hull):
+                # the game's first hull, kept and gone (carried fault 583): a save of a build
+                # from before it may have him aboard her after she sank
+                f["why"] = (
+                    f"you were aboard {ship} in the game as it was played, after she had gone "
+                    "down: she is gone in this one, and a ship gone takes nobody aboard. What "
+                    "you ordered there is given to the boat or the ship you are in instead"
+                )
+            elif hull is not None:
                 f["why"] = (
                     f"in the game as it was played you were with {ship}, and in the replay you "
                     "were not. You are kept where the save has you, and what you "
@@ -3654,6 +3693,13 @@ def load_report(
                     f"{COULD_NOT_BE_READ} (the log it holds has not the digest it was written with)"
                 )
             else:
+                # the game's first ship, foundered under a build that never gave her up, is kept
+                # no longer from here (`crews`): AFTER the log was held to its digest, for the
+                # giving up writes in her launch's log (the door's reader on c3f756b24: written
+                # before, the checkpoint "could not be read")
+                from freesail.world.crews import first_hull_kept_no_longer_at_the_load
+
+                first_hull_kept_no_longer_at_the_load(world)
                 stamp = stamp_of(data)
                 written_by = stamp_of(header)
                 report = LoadReport(

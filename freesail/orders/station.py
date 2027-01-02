@@ -200,7 +200,8 @@ def _named_or_kind(world: Any, root: Any, key: str) -> Any:
     players = getattr(getattr(root, "players", None), "vessel", None) or getattr(
         root.vessels, "own", None
     )
-    if players is not None and own != str(players.id):
+    if players is not None and own != str(players.id) and not getattr(players, "done", False):
+        # (a ship gone from the sea is kept station on by nobody)
         if key in (players.name.lower(), players.name.lower().removeprefix("the ")):
             return players
         others.append((players, str(players.id)))

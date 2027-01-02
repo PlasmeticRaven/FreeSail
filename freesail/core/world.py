@@ -816,6 +816,13 @@ class World:
         hid = str(hull.id)
         if hid not in self.hulls:
             raise ValueError(f"No ship followed: {words!r} names no hull of this world")
+        from freesail.world.hulls import gone
+
+        if gone(hull):
+            # the game's first hull gone from the sea (carried fault 583): she is followed
+            # by nobody, and is not ticked again as the hull followed
+            name = str(getattr(hull.ship, "name", "") or hid)
+            raise ValueError(f"No ship followed: the {name} is gone from the sea")
         self.followed = hid
         name = str(getattr(hull.ship, "name", "") or hid)
         return self.record_driver(
@@ -1998,6 +2005,17 @@ class World:
             from freesail.world.crews import mirror
 
             mirror(body, self.own, self.clock.ship_time.second == 0)
+        first = self.__dict__["_own"]
+        if self.own is first and self.clock.ship_time.second == 0:
+            # she is the hull followed, foundered, and he ashore: she goes (`crews._left`)
+            from freesail.world.crews import first_hull_goes_when_left
+
+            first_hull_goes_when_left(self)
+        if self.own is not first:
+            # the director's sample where the game's first hull is gone and has no second of
+            # her own (carried fault 583, piece (a)): asked here, before the gates below,
+            # which a sea with no other sail and no crewed ship does not pass
+            self.vessels._director_in_a_hull_gone(self, first)
         if self._position is None or not any(v is not own for v in self.vessels.vessels):
             return
         if getattr(self.vessels, "crewed_ids", ()):
@@ -3086,6 +3104,14 @@ class World:
         seats' budgets), and the hull's own for whichever hull is current (package 84, step
         6: another hull's, in the order a crewed World's ran)."""
         followed = self.is_followed
+        # THE HULL FOLLOWED IS GONE (piece (a) of the lead's ruling of 1 January 2027; player
+        # B's second scene): the game's first ship sank in the road with the player's person
+        # ashore, and a man ashore is in no hull, so she is followed still. THE SHARED PARTS OF
+        # HER SECOND GO ON, for the whole game runs in it: the clock, the world orders, the
+        # weather, the sea and the tide, the other sail, the ports, the people's moves ashore,
+        # a court sitting, the seats, and the director. HER OWN SHIP's WORK IS DONE WITH: she
+        # does not sail, fight, leak, keep a reckoning, a routine, a watch, a bell or a book.
+        lost = followed and self.own.__dict__.get("gone_from_the_sea", False)  # (`hulls.GONE`)
         if followed:
             self.clock.advance()
             if self._scenario_order_i < len(self._scenario_orders):
@@ -3122,6 +3148,9 @@ class World:
         if self.tide is not None and self.clock.ship_time.second == 0:
             # the tide once a minute (spec M5 §16), before the ship feels the stream
             self._tick_tide()
+        if lost:
+            self._second_of_a_ship_gone()
+            return
         if "jibs_kept" in getattr(self.ship, "extra", ()):
             # a jib `shorten sail` left on her, seen through by the hands on a ship whose
             # captain gives no judgements of his own (package 125, D; `orders.storm`)
@@ -3282,6 +3311,41 @@ class World:
         # the agents (spec M4 §11): after the book, so a sample carries the tick whole
         for agent in list(self.agents.values()):
             agent.on_tick()
+
+    def _second_of_a_ship_gone(self) -> None:
+        """What is left of the second of a hull followed and gone, after the clock, the world
+        orders and the weather (`_second`): the shared parts in the order the whole second has
+        them, and nothing of her own."""
+        self._tick_vessels()
+        self.dealings.tick()
+        if self.ports.world is self:
+            self.ports.tick()
+        for severity, kind, text, data in self.people.tick(self.clock.tick):
+            self.record(severity, kind, text, data=data)
+        if self.clock.ship_time.second == 0:
+            if self.__dict__.get("court_martial"):
+                from freesail.world.court import minute as court_minute
+
+                court_minute(self)
+            if self.director_seats or self.director_seats_ended:
+                from freesail.world.crews import enforce_budgets
+
+                enforce_budgets(self)
+        from freesail.agents.agent import DIRECTOR
+
+        director = self.agents.get(DIRECTOR)
+        if director is not None:
+            # her bell, for the director's stand-by (as `Vessels._director_in_a_hull_gone` has
+            # it where another hull is followed): said while a director is there to hear it
+            bells = self._bells_struck()
+            if bells is not None:
+                self.record(
+                    Severity.ROUTINE,
+                    "clock.bell",
+                    f"{units.format_bells(bells).capitalize()}.",
+                    data={"bells": bells},
+                )
+            director.on_tick()
 
     def run(self, ticks: int) -> None:
         for _ in range(ticks):
