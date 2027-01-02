@@ -4,7 +4,7 @@ On `claude/pkg-90-lateen-gale`. The newest section is the last.
 
 ## Built (2027-01-01, 19:10 UTC; what ran, 2027-01-02, 01:25 UTC)
 
-**Not named yet: its checks are running.** It has the trunk's thirteenth merge (`44a10808d`) in, which brings the night signals and the far ships' rows in light airs (carried fault 578). Only the tuning notes met, and both sides' sections are kept; no file of code or of tests was changed on both sides.
+**Not named yet: it waits for stage 29 (the sweeps) to be on the trunk, to be joined with it and named there** (the lead's nudge 1097). `13d1fa4246a174c9d6145b8fe4325458e96fccbd` is ready above the thirteenth merge, and every check on it has passed. It has the trunk's thirteenth merge (`44a10808d`) in, which brings the night signals and the far ships' rows in light airs (carried fault 578). Only the tuning notes met, and both sides' sections are kept; no file of code or of tests was changed on both sides.
 
 ### What a player has
 
@@ -39,7 +39,7 @@ Two dozen games more, with seeds I had not seen, found four others:
 python tools/rough_play.py
 ```
 
-It takes about six minutes with four at a time on four cores. A game is its seed's alone, the same at every run, and has one line: the longest she was without a sail and with sternway, the least way she had, and what she ended under. **66 of the 72 are clean,** with neither for more than a minute. In none are two sails bent in one place, or a line said over and over. The six:
+It takes four to six minutes with four at a time on four cores. A game is its seed's alone, the same at every run, and has one line: the longest she was without a sail and with sternway, the least way she had, and what she ended under. **66 of the 72 are clean,** with neither for more than a minute. In none are two sails bent in one place, or a line said over and over. The six:
 
 | Seed | Ship | No sail | Astern | Why |
 |---|---|---|---|---|
@@ -57,9 +57,16 @@ It takes about six minutes with four at a time on four cores. A game is its seed
 |---|---|---|
 | Every file that sails a ship of lateens, and `test_trials_144.py`, slow ones too | `696eff669` | 1,889 passed, none failed |
 | The 98 of `test_trials_144.py` in that run, its pinned days among them | `696eff669` | all passed, and no pin is moved there |
-| The mends' three slow files, the captains' trials and the trim's order, slow ones too | the merge | not yet: a run on `696eff669` was stopped after 8 passes and no failure, to be done again with the light airs in |
-| The files that sail a ship of lateens, and `test_trials_144.py`, slow ones too | the merge | not yet |
-| GitHub's fast tests, whole, on Linux | the merge | running |
+| The same files again | `13d1fa424` | 1,889 passed, none failed, no pin moved |
+| The mends' three slow files, the captains' trials and the trim's order, slow ones too | `13d1fa424` | 122 passed |
+| GitHub's fast tests, whole, on Linux | `13d1fa424` | green: 16,611 passed, 370 skipped, 1 expected failure |
+| The 72 rough games | `13d1fa424`, and a trial join with stage 29 | 66 clean, every game the same as above |
+
+### Beside her own sweeps
+
+Tried on the trial join with stage 29. Git stops only at the tuning notes. Both steps change `evolutions/runner.py`, `evolutions/scripts.py`, `orders/verbs.py` and `tests/test_xebec.py`, and those join by themselves.
+
+**A squall that finds the xebec with her sweeps out:** the men lie on them, and `reduce sail` waits for hands until the player gives `in sweeps`. The deck says both: the watch is at the sweeps, and `in sweeps` lays them in. Left so for 28 minutes in 30 knots she carried her large sails and came to no harm. Nothing is built for it. Whether `reduce sail` should lay the sweeps in by itself is for the ships' session to say.
 
 ### For a reader's eye
 
