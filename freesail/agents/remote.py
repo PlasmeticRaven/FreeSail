@@ -891,16 +891,24 @@ class Desk:
         from freesail.world import seats as seats_mod
         from freesail.world.orders import director_seats
 
+        away = None
         for seat in director_seats(parent).values():
             if seat.get("model") != model_name or seat.get("ship") or "station" not in seat:
                 continue
             hull = seats_mod.hull_of_seat(parent, seat)
-            if hull is None or hull is parent or hull is getattr(parent, "own", None):
+            if hull is None:
                 continue
-            full, make = station_factory(hull, name)
-            if make is not None and full == seat["station"]:
-                return hull
-        return None
+            here = hull is parent or hull is getattr(parent, "own", None)
+            full, make = station_factory(getattr(parent, "own", None) if here else hull, name)
+            if make is None or full != seat["station"]:
+                continue
+            if here:
+                # a seat for it at that name on the hull followed too (carried fault 660: the
+                # ship's master and her launch's, one model's): the hull followed, whose own
+                # station's words say which it is
+                return None
+            away = away or hull
+        return away
 
     @staticmethod
     def _check_player_station(parent: World, world: Any, station: str) -> None:
@@ -1047,7 +1055,7 @@ class Desk:
                     or body.get("mcp_game") != self.mcp_game_key(parent)
                 ):
                     raise DeskError(409, "This station requires a matching open MCP reservation.")
-            director_seat = seats_mod.match(parent, vessel_id, name, model_name) or ""
+            director_seat = seats_mod.match(parent, vessel_id, name, model_name, world) or ""
             if not director_seat and door == "api":
                 # a door that spends the owner's key, for a model whose seat at this station
                 # ended when its session dropped and is kept for the director: admitted so,

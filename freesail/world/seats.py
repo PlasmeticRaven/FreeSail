@@ -310,6 +310,48 @@ def _where(key: str, seat: dict[str, Any]) -> tuple[str, str]:
     return key, CAPTAIN  # package 43's seat: another ship's captain, by her id
 
 
+def _seats_hull_id(world: Any, seat: dict[str, Any]) -> str:
+    """The id of the hull a seat on the player's own ship is held on (`hull_of_seat`: a seat of
+    before that kept none is the player's ship's); "" where that hull is gone from the game."""
+    from freesail.world.hulls import world_of
+
+    root = world_of(world)
+    hid = str(seat.get("hull") or "")
+    if hid:
+        hulls = getattr(root, "__dict__", {}).get("hulls") or {}
+        return hid if hid == _hull_id(world) or not hulls or hid in hulls else ""
+    try:
+        return str(getattr(root.players, "id", "") or "")
+    except Exception:  # noqa: BLE001 - a world with no ship of the player's
+        return _hull_id(world)
+
+
+def _second_key(world: Any, target: dict[str, Any]) -> str:
+    """The key of a seat at a station of the player's, on the hull spoken from, where the same
+    station's name is held on ANOTHER hull of the player's (carried fault 660): `<hull
+    id>/<station>`; "" for a target that is another ship's or a person's."""
+    hid = _hull_id(world)
+    if target.get("ship") or target.get("person") or not hid:
+        return ""
+    return f"{hid}/{target['station']}"
+
+
+def key_at(world: Any, target: dict[str, Any], book: dict[str, dict[str, Any]]) -> str:
+    """The key under which `book` has the seat the words name, spoken from this hull. A station
+    of the player's is kept under `own/<station>` (`seat_key`), whichever of the player's hulls
+    it was held on, the ship or her boat; where the same name is held on two of them at once
+    the second has `<hull id>/<station>` (`hold`; carried fault 660: a seat ordered from the
+    launch took the ship's own station's key, and the ship's could be given no seat while it
+    stood). Of the two it is the one held on THE HULL SPOKEN FROM; with none of hers there,
+    `own/<station>` as it always was."""
+    base, second = seat_key(target), _second_key(world, target)
+    if second:
+        for key in (base, second):
+            if key in book and _seats_hull_id(world, book[key]) == _hull_id(world):
+                return key
+    return base
+
+
 def seat_words(world: Any, key: str, seat: dict[str, Any]) -> str:
     """The seat in a few words: 'made-up-model as captain of Harpy'."""
     what = seat.get("what")
@@ -375,7 +417,13 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     if made >= in_voyage:
         raise _error(f"The director's seats in this voyage are spent ({in_voyage}).")
     target = _target(world, m.group("who"))
-    key = seat_key(target)
+    key = key_at(world, target, seats)
+    other = _seats_hull_id(world, seats[key]) if key in seats else ""
+    if other and other != _hull_id(world) and _second_key(world, target):
+        # the same station's name, held on another hull of the player's that is in the game
+        # (the ship's master, and a seat stands at her launch's): a key of this hull's own
+        # (carried fault 660; `key_at`). Any other seat's key is as it always was.
+        key = _second_key(world, target)
     _on_hers_or_refuse(grant, target)
     if key in seats:
         raise _error(
@@ -592,7 +640,7 @@ def again_of(world: Any, who: str) -> tuple[str, dict[str, Any], bool, dict[str,
             f"No ship named {who!r} is on the sea, and the director has no seat at {who!r} "
             f"to start again; {new}."
         ) from None
-    key = seat_key(target)
+    key = key_at(world, target, both)
     if key not in both:
         raise _error(
             f"The director has no seat at {target['what']} to start again, held or ended by "
@@ -1004,7 +1052,7 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         raise _error(
             f"No ship named {who!r} is on the sea, and the director holds no seat at {who!r}."
         ) from None
-    key = seat_key(target)
+    key = key_at(world, target, seats)
     seat = seats.pop(key, None)
     h = holder_of_seat(world, key, seat or {"station": target["station"], "ship": ""})
     stood = ""
@@ -1054,7 +1102,7 @@ def unseat_keys(world: Any, body: str) -> tuple[list[str], str]:
     if vessel is not None:
         return [k for k, s in seats.items() if _where(k, s)[0] == str(vessel.id)], note
     try:
-        key = seat_key(_resolve(world, who))
+        key = key_at(world, _resolve(world, who), seats)
     except Exception:  # noqa: BLE001  (the words name nothing)
         return [], note
     return ([key] if key in seats else []), note
@@ -1134,14 +1182,21 @@ def hull_of_seat(world: Any, seat: dict[str, Any]) -> Any:
         return world
 
 
-def match(world: Any, ship: str, station: str, model: str) -> str | None:
+def match(world: Any, ship: str, station: str, model: str, hull: Any = None) -> str | None:
     """The seat a door asking for this station (on the other ship of that id, or the
-    player's own for "") under this model's name is admitted under, or None."""
-    for key, seat in _seats(world).items():
-        where_ship, where_station = _where(key, seat)
-        if seat.get("model") == model and where_ship == ship and where_station == station:
-            return key
-    return None
+    player's own for "") under this model's name is admitted under, or None. Where the model
+    has a seat at that name on two hulls of the player's (carried fault 660), the one held on
+    `hull`, the hull its door is seated aboard."""
+    found = [
+        key
+        for key, seat in _seats(world).items()
+        if seat.get("model") == model and _where(key, seat) == (ship, station)
+    ]
+    if hull is not None and len(found) > 1:
+        seats = _seats(world)
+        aboard = [key for key in found if _seats_hull_id(world, seats[key]) == _hull_id(hull)]
+        found = aboard or found
+    return found[0] if found else None
 
 
 def agent_reservation(
