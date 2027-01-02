@@ -520,7 +520,7 @@ The merchant ship's scenario, 24 hours, 25 ships at the end, on the join and wit
 
 ## 8. Runs
 
-Above the third join, Python 3.11, the slow ones in: each ship's own sky, the night signals and the signals, sight, one water, the lookout, ships in sight, a sail by her name, the sail keys, the ship changed, the boats, both fights, the prizes, the facade's readers, friend and foe, the hulls, the dumb show, the primer, the lead's guards, the twelve pinned days at the new pins, truth 77 and truth 7-149: 2475 passed and one failed, the consort of section 3 told wrongly; with that mended, the sail keys, the hails, the boats' orders and each ship's own sky again, and none failed. Not run: the whole suite, Windows, and any test in a browser.
+Above the named successor of the third join (`7a24aaada`), Python 3.11, the slow ones in: each ship's own sky, sight, the director, the night signals and the signals, one water, the lookout, ships in sight, a sail by her name, the sail keys, the ship changed, the squadrons, the boats, the ground and the tow, the hails, both fights, the prizes, the facade's readers, friend and foe, the hulls, the dumb show, package 148's seats, the primer, the lead's guards, the twelve pinned days at the new pins, truth 77 and truth 7-149: **2767 passed, none failed.** Not run: the whole suite, Windows, and any test in a browser.
 
 ## 9. Left behind the line
 
