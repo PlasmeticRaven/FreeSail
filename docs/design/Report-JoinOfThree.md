@@ -79,7 +79,7 @@ Each was sailed on this line above the trunk @TRUNK@, by the seed and the hours 
 | the schooner on an intent alone | 2,104 lines; the tin not sold in the 36 hours | 2,173; sold at 129,420 | 500 and 569 |
 | the first action, the truths of the privateer's strike | 101 minutes after the first shot | 65, at the same seed and in the same bands | 571: the course of her chase, given the King's cutter while she was in stays, was lost, and is hers as she comes round |
 | the squadron's truth of the far and the near | seed 7 | seed 3, its bound the same | 569: the cutter that does not always drop back to her station, told and not mended (seeds 4 and 5 passed it on the trunk) |
-| Bona, 7-519 | @BONA@ | | |
+| Bona at seed 7, 7-519 | lets go in ten fathoms and a half | in five and an eighth, twelve minutes sooner than with the sailing fixes alone (seven and a half), never aground | 571: worn for a course given up, and back again, she is now not. **Shallower, and not for the better:** the test held seven fathoms and holds twice her draught now. No trend: at seeds 1, 2, 3, 6 and 7 the trunk lets go in 11½, 10, 10½, 10½ and 13 fathoms, and this line at 1 to 4 in 10, 14, 10 and 11 |
 
 
 ## What ran, and what did not

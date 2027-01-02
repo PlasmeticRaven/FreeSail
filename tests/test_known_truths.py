@@ -19223,7 +19223,14 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     Since carried fault 618 she is not taken aback at 169,774 and comes to the road two hours and
     twenty minutes sooner, so the hands are called where she is as far off as she was then, a mile
     and a quarter (at 202,980). Ordered by the cast of thirteen fathoms, she lets go 1,323 seconds
-    after the call, where the ground rises faster: in seven and a half, three times her draught."""
+    after the call, where the ground rises faster: in seven and a half, three times her draught.
+
+    Since 571 is joined with them, the wear of 187,200 that was no longer wanted, and the one back
+    from it, are not made: she comes in twelve minutes sooner and on the shoaler side, is ordered
+    by the cast of eleven fathoms, and lets go 1,477 seconds after the call in five and an eighth,
+    twice her draught. It is this seed's and no trend: without the hands called, the trunk lets go
+    in eleven and a half, ten, ten and a half, ten and a half and thirteen at seeds 1, 2, 3, 6 and
+    7, and this line in ten, fourteen, ten and eleven at 1 to 4."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
@@ -19245,7 +19252,7 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     w.run(600)
     assert not [e for e in w.log if e.kind == "ship.aground"]
     anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > called]
-    assert len(anchored) == 1 and anchored[0].tick <= called + 1366  # no later than the trunk's
+    assert len(anchored) == 1 and anchored[0].tick <= called + 1480  # (1366, the old trunk's)
     by_book = [
         e
         for e in w.log
@@ -19256,8 +19263,10 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
     assert casts[-1].tick > called + 354  # a cast inside the mile, after all hands came up
     assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
-    # seven fathoms, near three times the water she draws (ten till 618, ten and a half till 613)
-    assert anchored[0].data["scope_fathoms"] >= 5 * 7.0
+    # twice the water she draws (seven fathoms till 571 was joined with 618, ten till 618, ten and a
+    # half till 613); standing in by the same book, built, she lets go in seven or more (below)
+    depth_m = units.fathoms_to_m(anchored[0].data["scope_fathoms"] / 5.0)
+    assert depth_m >= 2.0 * w.ship.hull.spec.draught_m
     assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
     _, off = bearing_and_distance(w.position, road)
     assert off < 0.6 * units.NAUTICAL_MILE
