@@ -617,9 +617,12 @@ class Water:
             from freesail.world.hulls import players_id
             from freesail.world.prizes import is_prize, record_of
 
+            his_own = str(getattr(world, "id", vessel.id)) == players_id(parent)
             sets = getattr(parent, "squadrons", None)
             sq = sets.of(vessel.id) if sets is not None else None
-            if is_prize(vessel) and record_of(vessel).get("captor") == players_id(parent):
+            if his_own:  # seen from her boat, the captain in it
+                words, kind = f"the {vessel.name.removeprefix('the ')}", "ship.gone_down"
+            elif is_prize(vessel) and record_of(vessel).get("captor") == players_id(parent):
                 words, kind = f"the prize {vessel.name}", "prize.lost"
                 data |= {"prize": vessel.id, "how": "gone down"}
             elif sq is not None and players_id(parent) in sq.members:

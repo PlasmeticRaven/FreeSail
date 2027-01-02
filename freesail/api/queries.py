@@ -449,6 +449,7 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
             getattr(battery, "fired_tick", None),
             signals.signal_guns_out(ship, int(world.clock.tick)),
         ),
+        **viewer_guns.carriages(ship),
         # package 135 (step 4): her rounds of the last half minute, each at its moment
         "rounds": viewer_guns.snapshot_rounds(battery, int(world.clock.tick)),
         "damage": {"holes": holes},

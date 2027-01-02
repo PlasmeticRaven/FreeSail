@@ -495,6 +495,16 @@ def state_word(gun: Any) -> str:
     return "run in"
 
 
+def carriages(ship: Any) -> dict[str, str]:
+    """The snapshot's `carriages` beside its `guns`: how the carriages of the set she carries are
+    finished, as her file's fit says it (the owner's V-g80; `schema.CARRIAGES`), on every kind of
+    gun of it; no key where they are plain wood."""
+    from freesail.ship.schema import WOOD
+
+    word = getattr(getattr(ship, "fit_spec", None), "carriages", None)
+    return {"carriages": word} if word and word != WOOD else {}
+
+
 def snapshot_guns(
     guns: Iterable[Any],
     shut: Iterable[str],

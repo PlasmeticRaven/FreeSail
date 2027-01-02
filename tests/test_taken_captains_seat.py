@@ -1,0 +1,223 @@
+"""Carried fault 504: a ship whose captain's station a model held is taken, and a model is sent
+aboard her as prize master. His seat was entered over the one that was there: the taken model was
+told nothing, its seat was in no list of the game and in no save, and a replay by the transcripts,
+with nobody to seat in her, became another game from its first second."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from freesail.agents import consent, remote
+from freesail.agents import harness as harness_mod
+from freesail.agents.agent import OPT_OUT_TOKEN
+from freesail.agents.model import Reply
+from freesail.agents.remote import GameClient
+from freesail.api.session import ship_factory
+from freesail.core import replay
+from freesail.core.world import World
+from freesail.world import crews
+from tests.test_clock_fault import SAID, Broken, tick_breaks
+from tests.test_mcp_server import WEIGHTS, Game
+from tests.test_replies_placed import (
+    EVERY,
+    Fake,
+    answer,
+    call,
+    first_action,
+    lines,
+    officer,
+    seat,
+    strike_scene,
+)
+from tests.test_ship_lost_in_the_replay import ANOTHER
+
+KEPT = "captain, taken in the prize"
+TOLD = (
+    "The captain stood down by the handover: taken in the prize. The station is released and may "
+    "be taken again. The game is saved."
+)
+
+
+def opened(world: Any, tmp_path: Any, road: str) -> Any:
+    path = replay.save_to_file(world, tmp_path / "taken.json", checkpoint=road == "the checkpoint")
+    if road == "the checkpoint":
+        loaded, report = replay.load_report(path, ship_factory)
+        assert report.how == "checkpoint", report.words
+        return loaded
+    return replay.replay(replay.load_file(path), ship_factory, road=road)
+
+
+ROADS = ["the checkpoint", replay.BY_TRANSCRIPT, replay.BY_ACTS]
+
+
+@pytest.fixture(scope="module")
+def taken() -> tuple[Any, Any]:
+    """Past possession: our officer, a model's, is her prize master."""
+    world, renard, _ = strike_scene(1930)
+    return world, renard
+
+
+def test_the_taken_captains_seat_is_let_go_and_is_in_the_games_list(taken):
+    world, renard = taken
+    gone, master = renard.agents[KEPT], renard.agents["captain"]
+    assert gone.model_name == "the fake captain of the Renard" and gone.agent.released
+    assert gone.agent.released_reason == "stood down by the handover: taken in the prize"
+    assert master.model_name == "the fake officer" and not master.agent.released
+    assert [e.text for e in renard.log if e.kind == "agent.stopped"] == [TOLD]
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_a_save_made_after_possession_is_the_play_by_every_road(taken, tmp_path, road):
+    world, renard = taken
+    loaded = opened(world, tmp_path, road)
+    hers = loaded.hulls[renard.id]
+    assert lines(loaded) == lines(world) and lines(hers) == lines(renard)
+    assert loaded.state() == world.state() and hers.state() == renard.state()
+    assert list(hers.agents) == [KEPT, "captain"]
+    assert hers.agents[KEPT].agent.released and not hers.agents["captain"].agent.released
+    for name, h in renard.agents.items():
+        if road != replay.BY_ACTS:  # (whose stations keep no transcript)
+            assert hers.agents[name].transcript == h.transcript
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_a_taken_officers_leaving_stands_where_it_was_said(tmp_path, road):
+    """Her officer of the watch, whom the World stands down as it works the tick: a replay by the
+    acts said it after the tick, two lines of her log the other way about."""
+    world = first_action()
+    _, renard = crews.station_world(world, "Renard")
+    h = seat(renard, officer(EVERY, world=renard), "the fake officer of the Renard")
+    stand_by = Fake([call("stand_by", until="a notable event")], loop=True)
+    while not h.agent.released:
+        world.tick()
+        assert world.clock.tick < 2400
+        if world.clock.tick == 900:
+            renard.submit("strike the colours")
+        if world.clock.tick % 11 == 0 and not h.agent.released:
+            answer([(h, stand_by)])
+    world.run(5)
+    assert "taken in the prize" in h.agent.released_reason
+    loaded = opened(world, tmp_path, road)
+    assert lines(loaded.hulls[renard.id]) == lines(renard) and lines(loaded) == lines(world)
+
+
+LEAVES = {
+    "the token": Reply(text=OPT_OUT_TOKEN),
+    "opt_out": Reply(calls=(call("opt_out", reason="Enough."),)),
+    "opt_out for good": Reply(calls=(call("opt_out", reason="Enough.", final=True),)),
+}
+
+
+@pytest.mark.parametrize("how", LEAVES)
+def test_the_taken_model_leaves_after_it_is_told_and_every_road_has_it(tmp_path, how):
+    """The officer's reader (VERDICT-79): stood down, it says that it leaves. By the acts the line
+    and the note of it were gone, and two seconds on her rules' captain sailed her over the prize
+    master's model. So too as another build's save, which the loader takes by that road itself."""
+    world, renard, _ = strike_scene(1930)
+    gone, master = renard.agents[KEPT], renard.agents["captain"]
+    assert gone.heard_after_release(LEAVES[how], gone.model_name)
+    notes = [e.text for e in gone.journal.entries]
+    world.run(60)
+    assert renard.captain.seated and not master.agent.released  # she is the prize master's still
+    left = [e.text for e in renard.log if e.kind == "agent.opted_out"]
+    assert len(left) == 1 and "its station already released" in left[0]
+
+    def the_play(loaded: Any) -> None:
+        hers = loaded.hulls[renard.id]
+        assert lines(hers) == lines(renard) and lines(loaded) == lines(world)
+        assert hers.state() == renard.state() and hers.captain.seated
+        kept = hers.agents[KEPT]
+        assert kept.agent.leavings == gone.agent.leavings
+        assert [e.text for e in kept.journal.entries][-len(notes) :] == notes
+        rule = harness_mod.seating(loaded, "officer of the watch", gone.model_name)
+        assert rule.ok is (how != "opt_out for good") and rule.ask_again is rule.ok
+
+    for road in ROADS:
+        the_play(opened(world, tmp_path, road))
+    path = replay.save_to_file(world, tmp_path / "theirs.json", checkpoint=False)
+    data = replay.load_file(path) | {"build": ANOTHER, "builds": [ANOTHER]}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_ACTS and not any("parted" in w for w in report.words)
+    the_play(loaded)
+
+
+def test_a_second_that_breaks_after_possession_loses_neither_seat(tmp_path, monkeypatch):
+    """Each seat is put back where it was before that second: both have one station's name."""
+    world, renard, _ = strike_scene(1930)
+    before = dict(renard.agents)
+    whole = World._second
+
+    def breaks(self: World) -> None:
+        whole(self)
+        raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", breaks)
+        tick_breaks(world)
+    assert renard.agents == before and list(before) == [KEPT, "captain"]
+    data = json.loads(json.dumps(world.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        hers = replay.replay(data, ship_factory, road=road).hulls[renard.id]
+        assert lines(hers) == lines(renard) and list(hers.agents) == list(before), road
+
+
+def test_a_game_saved_before_this_lets_the_seat_go_and_says_no_more_than_it_did(taken):
+    """Its acts have the taken seat and no release of it: the log is as it was played."""
+    world, renard = taken
+    data = json.loads(json.dumps(world.save()))
+    gone = [
+        a
+        for a in data["station_acts"]
+        if "taken in the prize" in json.dumps([a.get(k) for k in ("line", "note", "state")])
+    ]
+    assert len(gone) == 3  # the note, the line and the release
+    data["station_acts"] = [a for a in data["station_acts"] if a not in gone]
+    loaded = replay.replay(data, ship_factory, road=replay.BY_ACTS)
+    hers = loaded.hulls[renard.id]
+    assert lines(hers) == [x for x in lines(renard) if x[2] != TOLD]
+    assert hers.agents[KEPT].agent.released and not hers.agents["captain"].agent.released
+
+
+def test_the_taken_model_is_told_through_its_door(tmp_path):
+    """Two models through the agents' door: hers at her captain's station, ours our officer."""
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        tmp_path / "consent"
+    )
+    g = Game(tmp_path, first_action())
+    hers = GameClient("http://localhost:8000", "captain", http=g.http, ship="Renard")
+    ours = GameClient("http://localhost:8000", "officer", http=g.http)
+    for client in (hers, ours):
+        assert client.station(WEIGHTS, "api")["phase"] == remote.STATION
+    renard = next(h for h in g.world.hulls.values() if getattr(h.ship, "name", "") == "Renard")
+    her_seat = renard.agents["captain"]
+    our_seat = g.world.agents["officer of the watch"]
+    idle = call("stand_by", until="a notable event")
+    lends = call("hand_over", note="Fight her by the book, Mr Webster.")
+    strikes = call("submit_order", text="strike the colours")
+    fired, struck = 0, False
+    # as `strike_scene`, each answering through its door: she fights by her book, and her captain
+    # strikes at our sixth broadside
+    while not her_seat.agent.released:
+        assert renard.agents["captain"] is her_seat  # in the game's list until then
+        g.world.tick()
+        t = g.world.clock.tick
+        assert t < 2400
+        now = any(e.kind == "action.fired" and e.tick == t for e in g.world.log.tail(12))
+        fired += now
+        if her_seat.open_sample is not None and not her_seat.agent.released:
+            if now and fired >= 6 and not struck:
+                hers.reply(Reply(calls=(strikes,)))
+                struck = True
+            elif t % 7 == 0:
+                hers.reply(Reply(calls=(idle if lends is None else lends,)))
+                lends = None
+        if t % 11 == 0 and our_seat.open_sample is not None:
+            ours.reply(Reply(calls=(idle,)))
+    assert renard.agents[KEPT] is her_seat and renard.agents["captain"].visiting
+    told = hers.turns()
+    assert told["released"] and "taken in the prize" in json.dumps(told)
+    assert not ours.turns()["released"]
