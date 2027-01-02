@@ -1892,7 +1892,9 @@ def test_an_order_through_the_first_hulls_hand_runs_on_her_on_the_copy_and_the_w
     """Package 118, item 2 (the reader of 2026-11-19): the director's tools hold his first
     hull's handle, and the copy an order is tried on and judged on had no current hull of
     its own and read its followed one. With another hull followed, an order given through
-    the first hull's handle is tried, judged and performed on her, the copy as the world."""
+    the first hull's handle is tried, judged and performed on her, the copy as the world. Her
+    other five lost before it is "lost already" (carried fault 682; old, one of the six)."""
+    from freesail.world.boats import boats_she_has, lose_boat
     from tests.test_crews import hove_to_world
     from tests.test_crews import put as put_crewed
 
@@ -1910,4 +1912,6 @@ def test_an_order_through_the_first_hulls_hand_runs_on_her_on_the_copy_and_the_w
     said = D.direct(frigate, "aboard: the boat gone adrift [reason: test]", by="t")
     assert said.startswith("Done:"), said
     assert frigate.dealings.boat.lost
+    while boats_she_has(frigate.ship):
+        lose_boat(w, frigate, "cut adrift")
     assert "the boat is lost already" in D.dry_run(frigate, "aboard: the boat gone adrift")
