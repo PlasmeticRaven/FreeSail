@@ -24,6 +24,9 @@ applies_to: {class: lateen}
 preconditions:
   - {check: sail.state != set, reason: "The {sail} is set already.", done: true}
   - {check: sail.state != blown_out, reason: "The {sail} is blown out; a new one must be bent."}
+  # as set_square's: a setting that waited its turn behind the sail's own shift set it in the sail
+  # room, beside the one bent in its place (package 90, A8)
+  - {check: sail.state != unbent, reason: "The {sail} is unbent; bend a sail to the yard first."}
   # not sheeted on a parted sheet nor set with its yard's jeers parted (package 31b)
   - {check: "not wrecked(sheets_of(sail)) and not wrecked(halyard_of(sail))", reason: "{parted}"}
 requires:
