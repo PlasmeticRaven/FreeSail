@@ -56,4 +56,4 @@ Both answer alike, "Beat to quarters! Quarters: 20 gun crews manned ...", and no
 
 - `break off action`, `stop engaging` and `engage none` are not taken.
 - `disengage the boarders` answers "She is engaged with the corvette: say 'disengage' to leave off with her", which would not do what was meant.
-- `secure the guns` in the same fight: 27 rounds more go off while they are being secured, and the marines are left "at will". As on the trunk; perhaps 680's.
+- `secure the guns` in the same fight: 27 rounds more go off while they are being secured, and the marines are left "at will". Neither commit touches it; perhaps 680 does.
