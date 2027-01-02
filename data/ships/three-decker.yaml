@@ -2871,6 +2871,8 @@ armament:
       source: 'Winfield et al. 2023, Spanish Warships in the Age of Sail 1700-1860, pp. 406-410 (via the
         lead: VesselReferences-2026-11-Spanish.md §4, §16); Adye 1804 pp. 72 and 155, the English patterns
         of nearest weight (interim); Falconer 1780 (QUARTERS) and Douglas 1829 (art. 136), the crews'
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's establishment of 112 (Winfield et al. 2023 p. 407).
+      carriages: red
       guns:
       # The lower deck's thirty long 36-pounders, fifteen a side at Nos. 1 to 15 from forward, PB-039's ports; No. 16, the sixteenth pair aftmost cut at Cádiz in 1791, empty, unarmed in Spanish service (VR-Sp §4). A 36-pounder of the Spanish navy, 36 libras, filed as her navy named it (the owner's Dec 9: Plan-Package90.md §0), a Spanish gun's libras about 1.6 per cent over English pounds at the book's libra of 0.4608 kg (Winfield et al. 2023, pp. 41-46: VR-Sp §7), so the game's range and weight of broadside read it a little light; its weight the English 32's 55 cwt scaled by the shot (interim, JUDGEMENT: Con-D §5.3); fourteen men to the pair, between Falconer's thirteen for a 32 and fifteen for a 42 (judgement), who fight whichever side bears. Numbered by deck from forward, each deck from No. 1 (B7.d).
       - id: gun.lower.1.starboard
@@ -4149,6 +4151,8 @@ armament:
       source: 'Winfield et al. 2023, Spanish Warships in the Age of Sail 1700-1860, pp. 406-410 (via the
         lead: VesselReferences-2026-11-Spanish.md §4, §16); Adye 1804 pp. 72 and 155, the English patterns
         of nearest weight (interim); Falconer 1780 (QUARTERS) and Douglas 1829 (art. 136), the crews'
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's, as altered at Ferrol (Winfield et al. 2023 p. 407).
+      carriages: red
       # The soldiers the bill keeps in their division at the beat when she carries this fit (the 64's road, package 75, B1): her 225 but the 28 at this fit's obuses, carried as carronades, who take them first, the long guns taking none (the bill's rule, B7.b); the bill's 225 (above) is the default fit's. JUDGEMENT: the bill's rule on this fit's guns, the file bearing one company, the 1788 regulation's.
       marines: 197
       # The trimmers the bill tells off by station at the beat when she carries this fit (the razee's road, package 75, Phase 5): what her seamen leave when one side's long guns of this fit and the wheel are manned, the soldiers taking the obuses first, split by the frigate-36's shares as the bill's are, so that every crew of this fit is manned at the beat; the bill's (above) are the default fit's, whose guns want more seamen. JUDGEMENT: the bill's rule on this fit's guns, the file bearing one company.

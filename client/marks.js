@@ -15,8 +15,9 @@
  *   prism   a plan `pts` between `z` [foot, top], its foot spread by `batter` metres
  *   wall    a wall along `pts` (`closed` or not), `thick`, `teeth` its merlons
  *   bar     a square bar from `a` to `b`, `w` across
- *   crag    a rock of `size` [half length, half breadth], `form` and `seed`, dark to `wet`
- *   hill    ground raised about a thing, level to `edge` and falling to `reach`, uneven by `seed`
+ *   crag    a rock of `size` [half length, half breadth], `form` and `seed`, dark to `wet`; `even`
+ *           where a building stands on it
+ *   hill    ground raised about a thing: `level` so far each way, falling over `run`, ending at `shore`
  *   surf    broken water about `size`
  */
 (function (root) {
@@ -65,6 +66,7 @@
       ]);
     }
     function tri(a, b, c, col, na, nb, nc) {
+      if (na && ground && same(a, b, c)) return; // the rings drawn together at a shore
       if (!na) {
         var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
         na = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -74,6 +76,10 @@
       point(b, nb || na, col);
       point(c, nc || na, col);
       out.tris++;
+    }
+    function same(a, b, c) {
+      var near = function (p, q) { return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 1e-3; };
+      return near(a, b) || near(b, c) || near(a, c);
     }
     function quad(a, b, c, d, col) {
       tri(a, b, c, col);
@@ -187,16 +193,19 @@
     function crag(s, col) {
       var P = placed(s), rnd = run(s.seed || 1), a = s.size[0], b = s.size[1], lo = s.z[0], hi = s.z[1], tall = hi - lo;
       var n = s.n || 16, m = Math.max(3, Math.min(12, Math.round(n / 3))), form = FORMS[s.form] || FORMS.stack, wet = s.wet || 0;
-      var p1 = rnd() * TAU, p2 = rnd() * TAU, lean = [(rnd() - 0.5) * 0.25 * a, (rnd() - 0.5) * 0.25 * b];
+      // one that a building stands on (`even`) keeps near its size to its top, and is thrown the less
+      var rough = s.even ? 0.35 : 1;
+      if (s.even) form = function (t) { return [1 - 0.1 * t, 1 - 0.1 * t]; };
+      var p1 = rnd() * TAU, p2 = rnd() * TAU, lean = [(rnd() - 0.5) * 0.25 * a * rough, (rnd() - 0.5) * 0.25 * b * rough];
       var col0 = [], rings = [], i, k;
       for (i = 0; i < n; i++) {
         var t = (i / n) * TAU;
-        col0.push(1 + 0.14 * Math.sin(2 * t + p1) + 0.1 * Math.sin(3 * t + p2) + 0.22 * (rnd() - 0.5));
+        col0.push(1 + rough * (0.14 * Math.sin(2 * t + p1) + 0.1 * Math.sin(3 * t + p2) + 0.22 * (rnd() - 0.5)));
       }
       for (k = 0; k < m; k++) {
-        var up = k / m, f = form(up), ring = [], bed = 1 + 0.1 * (rnd() - 0.5);
+        var up = k / m, f = form(up), ring = [], bed = 1 + 0.1 * rough * (rnd() - 0.5);
         for (i = 0; i < n; i++) {
-          var th = ((i + 0.3 * (rnd() - 0.5)) / n) * TAU, r = col0[i] * bed * (1 + 0.16 * (rnd() - 0.5));
+          var th = ((i + 0.3 * (rnd() - 0.5)) / n) * TAU, r = col0[i] * bed * (1 + 0.16 * rough * (rnd() - 0.5));
           var z = k ? lo + tall * Math.min(up + (0.7 * (rnd() - 0.5)) / m, 0.97) : lo;
           ring.push(P(a * f[0] * r * Math.cos(th) + lean[0] * up, b * f[1] * r * Math.sin(th) + lean[1] * up, z));
         }
@@ -225,30 +234,40 @@
       for (i = 0; i < n; i++) face(rings[m - 1][i], rings[m - 1][(i + 1) % n], summit);
     }
 
-    /** Ground raised under a thing: level to `edge`, then falling unevenly, by spurs and hollows,
-     *  to the land about it at `reach`. Lit across its faces unbroken, as the coast's mesh is; in the
-     *  stand-in's colour flat, as the stand-in is. */
+    /** Ground raised under a thing: level each way as far as `level` says, its brow uneven beyond
+     *  that, then falling by spurs and hollows over `run` metres to the land about it; and where the
+     *  land ends first (`shore`, each way), ending there in a cliff. Lit across its slopes unbroken,
+     *  as the coast's mesh is, its cliffs each by its own face; in the stand-in's colour flat, as
+     *  the stand-in is. */
     function hill(s, col) {
-      var P = placed(s), rnd = run((s.seed || 1) + 331), n = s.n || 28, m = 8, lo = s.z[0], rise = s.z[1] - lo;
-      var flat = s.c === "land", ph = [rnd() * TAU, rnd() * TAU, rnd() * TAU, rnd() * TAU], grid = [], k, i;
-      for (k = 0; k <= m; k++) {
-        grid.push([]);
-        for (i = 0; i < n; i++) {
-          var t = (i / n) * TAU, u = k / m;
-          // a spur runs out farther and stands fuller than the hollow beside it
-          var spur = 0.5 * Math.sin(2 * t + ph[0]) + 0.3 * Math.sin(3 * t + ph[1]) + 0.2 * Math.sin(5 * t + ph[2]);
-          var r = s.edge + (s.reach - s.edge) * u * (1 + 0.34 * spur);
+      var P = placed(s), rnd = run((s.seed || 1) + 331), n = s.level.length, m = 8, lo = s.z[0], rise = s.z[1] - lo;
+      var flat = s.c === "land", ph = [rnd() * TAU, rnd() * TAU, rnd() * TAU, rnd() * TAU], grid = [], cut = [], k, i;
+      for (k = 0; k <= m + 1; k++) grid.push([]);
+      for (i = 0; i < n; i++) {
+        var t = (i / n) * TAU, end = s.shore ? s.shore[i] : Infinity;
+        // a spur runs out farther and stands fuller than the hollow beside it
+        var spur = 0.5 * Math.sin(2 * t + ph[0]) + 0.3 * Math.sin(3 * t + ph[1]) + 0.2 * Math.sin(5 * t + ph[2]);
+        var brow = s.level[i] * (1 + 0.1 * (1 + Math.sin(3 * t + ph[3]) * Math.cos(2 * t + ph[1])));
+        var out = s.run * (1 + 0.34 * spur);
+        cut.push(end < brow + out);
+        for (k = 0; k <= m + 1; k++) {
+          // the brow, the slope's rings, and last the foot, under the slope's end or the cliff's
+          var r = Math.min(brow + out * Math.min(k / m, 1), end), u = Math.max(r - brow, 0) / out;
           var down = Math.pow(u, 1.15 + 0.35 * spur), rough = 0.07 * Math.sin(4 * t + 5 * u + ph[3]) * Math.sin(Math.PI * u);
-          var z = k === m ? lo : lo + rise * Math.min(1, Math.max(0, 0.5 + 0.5 * Math.cos(Math.PI * down) + rough));
+          var z = k > m ? lo : lo + rise * Math.min(1, Math.max(0, 0.5 + 0.5 * Math.cos(Math.PI * down) + rough));
           grid[k].push(P(r * Math.cos(t), r * Math.sin(t), z));
         }
       }
       function normal(a, b) {
         if (flat) return [0, 0, 1];
         var q = grid[Math.min(a + 1, m)][b], w = grid[Math.max(a - 1, 0)][b], e = grid[a][(b + 1) % n], f = grid[a][(b + n - 1) % n];
-        var u = [q[0] - w[0], q[1] - w[1], q[2] - w[2]], v = [e[0] - f[0], e[1] - f[1], e[2] - f[2]];
-        var w3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        return w3[2] < 0 ? [-w3[0], -w3[1], -w3[2]] : w3; // the side toward the sky
+        var x = cross([q[0] - w[0], q[1] - w[1], q[2] - w[2]], [e[0] - f[0], e[1] - f[1], e[2] - f[2]]);
+        var l = Math.hypot(x[0], x[1], x[2]);
+        if (l < 1e-6) return [0, 0, 1]; // the rings drawn together at a shore
+        return x[2] < 0 ? [-x[0] / l, -x[1] / l, -x[2] / l] : [x[0] / l, x[1] / l, x[2] / l]; // the side toward the sky
+      }
+      function cross(u, v) {
+        return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       }
       var top = P(0, 0, s.z[1]);
       ground = true;
@@ -256,11 +275,17 @@
         var j = (i + 1) % n;
         tri(top, grid[0][i], grid[0][j], col, [0, 0, 1]);
         for (k = 0; k < m; k++) {
-          var A = grid[k][i], B = grid[k][j], C = grid[k + 1][j], D = grid[k + 1][i];
           var na = normal(k, i), nb = normal(k, j), nc = normal(k + 1, j), nd = normal(k + 1, i);
-          tri(A, B, C, col, na, nb, nc);
-          tri(A, C, D, col, na, nc, nd);
+          tri(grid[k][i], grid[k][j], grid[k + 1][j], col, na, nb, nc);
+          tri(grid[k][i], grid[k + 1][j], grid[k + 1][i], col, na, nc, nd);
         }
+        if (!cut[i] && !cut[j]) continue;
+        // the cliff, its face to the sea
+        var A = grid[m][i], B = grid[m][j], C = grid[m + 1][j], D = grid[m + 1][i], o = P(0, 0, 0);
+        var face = flat ? [0, 0, 1] : [B[1] - A[1], A[0] - B[0], 0];
+        if (!flat && face[0] * (A[0] - o[0]) + face[1] * (A[1] - o[1]) < 0) face = [-face[0], -face[1], 0];
+        tri(A, B, C, col, face);
+        tri(A, C, D, col, face);
       }
       ground = false;
     }

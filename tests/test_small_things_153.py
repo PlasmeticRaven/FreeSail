@@ -99,6 +99,35 @@ def test_an_intent_changed_is_put_to_the_captain_who_is_seated_and_wakes_him():
     assert "the rules-based captain will not follow it" not in said
 
 
+def test_of_an_intent_changed_every_word_he_reads_is_the_same_and_no_captain_says_it():
+    """The officer's reader: the reason of his turn said "your orders, changed", and the chat door
+    put "The captain tells you:" before the sentence, to the captain."""
+    from freesail.agents.model import Turn
+    from freesail.agents.repl import render_turn
+    from freesail.world.orders import ORDERS_CHANGED
+
+    w, b = _crewed()
+    h = _her_captain_seated(b.crew)
+    w.run(61)
+    _ordered(w, 'ship "X": intent bound for Plymouth')
+    w.run(5)
+    turn = next(
+        t for t in reversed(h.turns) if isinstance(t.content, dict) and t.content.get("word")
+    )
+    assert turn.content["reason"] == ORDERS_CHANGED
+    text = render_turn(turn)
+    assert "\nYour orders are changed: bound for Plymouth.\n" in text
+    assert "The captain tells you" not in text and "orders, changed" not in text
+    # to him in a boat of hers the same; to another station the captain's word is the captain's
+    for you, his in (
+        ("You: Captain Pope, captain of the X, in the cutter; the deck his", True),
+        ("You: Mr Hart, the officer of the watch, on deck; the deck yours", False),
+        ("You: the captain's clerk, below; the deck the officer's", False),
+    ):
+        text = render_turn(Turn(turn.role, {**turn.content, "you": you}))
+        assert ("The captain tells you" not in text) is his, you
+
+
 def test_the_captain_of_the_players_own_ship_is_told_so_too():
     """`captain: intent ...`, the same change, was as silent."""
     w, _b = _crewed()

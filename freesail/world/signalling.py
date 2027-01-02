@@ -199,12 +199,44 @@ def far_minute(brain: Any, p: Any) -> None:
                 _story(vessel, tick, item.text.rstrip("."))
     if light == "fog":
         _hear_fog_guns(brain, locker, books, tick, heard)
+    if light == "night":
+        _see_lights(brain, locker, books, tick, heard)
     _handle_log(brain, locker, tick, near=False)
     _judge_challenges(brain, locker, p, tick)
     _challenge_strangers(brain, locker, p, tick, near=False)
     _colours_by_doctrine(brain, locker, p, tick, near=False)
     _succession(brain, locker, tick, near=False)
     fog_signals_minute(brain, p, near=False)
+
+
+def _see_lights(brain: Any, locker: S.Locker, books: S.Books, tick: int, heard: set) -> None:
+    """By night the far body reads the signal of a ship whose lights she sees beyond a hull's loom,
+    as the near body's lookout does (carried faults 559 and 589): as far as a light carries
+    (`ships.light_seen`). Before it a consort sailed by her plan was deaf beyond a mile, and stood
+    on while the others hove to. The ship she is under the orders of is known by her title."""
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.ships import light_seen
+
+    vessel, root = brain.vessel, _root_world(brain)
+    conditions = getattr(root, "conditions", None)
+    vis_nm = float(conditions.visibility_nm) if conditions is not None else None
+    orders_of = str(getattr(vessel, "under_orders_of", "") or "")
+    for o in root.vessels.vessels:
+        sid, other = str(o.id), getattr(o, "signals", None)
+        if o is vessel or o.done or sid in heard or other is None or not other.flying:
+            continue
+        hoists = S.flying_to_read(o, other, tick)
+        _, distance = bearing_and_distance(vessel.position, o.position)
+        if not hoists or not light_seen(o, distance / units.NAUTICAL_MILE, vis_nm, root.vessels):
+            continue
+        words = "the commodore" if sid == orders_of else "a light"
+        seen = S.read_flying(
+            locker, books, sid, words, hoists, float(distance), "night", False, tick, str(vessel.id)
+        )
+        S.note_seen(locker, seen, tick)
+        for item in seen:
+            if item.read and item.kind != "signal.answered":
+                _story(vessel, tick, item.text.rstrip("."))
 
 
 def _hear_fog_guns(brain: Any, locker: S.Locker, books: S.Books, tick: int, heard: set) -> None:

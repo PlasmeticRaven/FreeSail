@@ -1622,6 +1622,18 @@ def _typed(door: str, d: Any, console: Any, out: Any, line: str) -> str:
     return str(out.getvalue()[before:])
 
 
+def _where_apart(ours: bytes, theirs: bytes) -> str:
+    """Where two saved states part, with the bytes before it, which name the field: GitHub's Windows
+    run of 1 January 2027 had one byte of one pair apart (carried fault 642), and said no more."""
+    pairs = enumerate(zip(ours, theirs, strict=False))
+    at = next((i for i, (x, y) in pairs if x != y), min(len(ours), len(theirs)))
+    about = slice(max(0, at - 120), at + 24)
+    return (
+        f"the saved state tells a Fly from no Fly at byte {at} of {len(ours)} and {len(theirs)}: "
+        f"{ours[about]!r} against {theirs[about]!r}"
+    )
+
+
 def _on_twin_seas_asleep(door: str, seat: str | None, how: str, line: str) -> list[tuple]:
     """The line given by the sleeping player on the sea with a Fly and on the same sea with her
     called by three other letters: the answer, what was written, whether he sleeps, where he is,
@@ -1655,7 +1667,7 @@ def test_a_sleeping_players_guess_is_not_carried_out(door, seat, how):
     for form in ASLEEP_ORDERS:
         ours, theirs = _on_twin_seas_asleep(door, seat, how, form.format("Fly"))
         assert ours[:5] == theirs[:5], form
-        assert ours[5] == theirs[5], f"the saved state tells a Fly from no Fly: {form}"
+        assert ours[5] == theirs[5], f"{form}: {_where_apart(ours[5], theirs[5])}"
         assert ours[4] == 0, (form, ours[1])
         assert ours[2] is bool(seat), (form, "who is awake after", ours[2])
 
