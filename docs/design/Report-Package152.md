@@ -829,6 +829,23 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **Joined with package 148's 651** (a seat on the player's own ship is hers whichever hull the player is in), in one place, `_stations_there`. Which ship's stations are looked through is 651's to say (`hull_of_seat`); who of them the seat is for is this package's (`holder_of_seat`).
 
+## A director's seat goes with the one who holds it (carried fault 667)
+
+**What was so.** A seat of the director's is found by its ship and its station. An officer under one who goes to another ship, on a visit or into a prize as her captain, left that station, and at the next minute's look the seat ended, *its station was released*, though nobody had released him. Two things came of it, both played:
+
+- **Where the harbour had started his door,** it stopped it: the model was cut off in the middle of its visit, or as prize master, with budget left.
+- **Where the door was started by hand** for the director's seat (the console has no harbour), he was asked on, on the owner's key, and nothing counted it. In eight hours he had 25 samples in the last seven and a half, and no budget ended it. The director's `unseat:` did not reach him. What would have ended it: his own word, the captain's or the owner's; his prize lost or retaken; his door closed; the game's end.
+
+**What is so now** (`world/seats.py`, `_gone_from_it`). The seat goes with him. He is counted on under it aboard the other ship, by samples or by hours; he is stood down there when it is spent; the director can give him up there; and the harbour leaves his door alone. A visitor whose door drops is found again by it, as he was. One who has gone into a prize has his old post no longer, so nobody else is admitted under his seat there, and when he is released, by a closed door too, the seat is over and is not the director's to start again: a session at his old station would be another's, with its count begun anew. While he has his seat the director gives no second one at his old station; `unseat:` first. The director is answered in the words a held seat had: *There is a director's seat at the officer of the watch of Sherbourne already (one model).*
+
+**An older game** is replayed as it was played: the admission has a mark (`follows`), and a seat admitted without it ends as it did. Such a game played on from a save has the mark from the moment a session takes the station again.
+
+**An older copy of the game** given a save with the mark passes over it and does not refuse the save (played, by d3588a45b's tree). Both ships' logs are as they were played. The director's log is not: the seat ends at the minute after its holder went, *its station was released*, and the loader says that one entry differs, and where. Played on in that copy, the officer in the prize then has no seat, so a door started by hand there is counted by nothing. That is 667 itself, as that copy had it: nothing new is lost, and nothing is mended for a copy that has not the mend. The lead ruled that it stays so (2 January 2027): a save that opens and tells the truth about one entry is better than one refused.
+
+**Found beside it** (numbered 671): a far ship's captain under a seat of samples, whose last sample falls in the second of the minute's look, in a replay by the acts. It was carried fault 658, which package 148 had mended already, and the trunk has; its mend serves here too, and mine is taken out. The test stays.
+
+**Tests:** `tests/test_taken_captains_seat.py`.
+
 ## Seated again on a visit (carried fault 426)
 
 A captain seated again at home has his ship from that moment (388). Seated again while he visits another ship he had nothing of her: as he came home her rules' captain stood in for him still, till his first order there. One who was never let go has her as he comes home, and now so has he. While he is away nothing is changed: he can order nothing of her from there, and her rules' captain sails her.

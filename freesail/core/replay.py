@@ -1354,7 +1354,8 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
             # on 9c6ef321e: a model seated there by hand in that second came before the order)
             h = seats.holder_of_seat(world, key, held[key])
             if h is not None and not h.agent.released and h.model_name == held[key].get("model"):
-                out.append(seats._where(key, held[key])[1])
+                # (the station he has now, where he has gone to another ship under his seat)
+                out.append(h.station.name if h.visiting else seats._where(key, held[key])[1])
         return out
     except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
         return []
@@ -1477,7 +1478,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.world.seats import admitted_again
 
         world.inputs.append(dict(entry))
-        admitted_again(world, entry["seat_admitted"])
+        admitted_again(world, entry["seat_admitted"], follows=bool(entry.get("follows")))
         return
     if "seats_unattended" in entry:
         # the game was read from a save here, and its seats of hours had no session at their
@@ -1493,7 +1494,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.world.seats import attended_again
 
         world.inputs.append(dict(entry))
-        attended_again(world, str(entry["seat_attended"]))
+        attended_again(world, str(entry["seat_attended"]), follows=bool(entry.get("follows")))
         return
     if "seat_spent" in entry:
         # a seat whose budget was spent, ended by the desk when its station had had its last
