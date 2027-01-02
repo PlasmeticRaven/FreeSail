@@ -62,12 +62,18 @@ def test_692_his_first_ship_founders_with_him_in_her_boat_and_he_is_landed(looki
         w.run(600)
         if gone(first):
             break
-    assert gone(first) and not first.dealings.boat.away
+    assert gone(first)
     found = [e.text for e in first.log if e.kind == "boat.no_ship"]
-    assert found == [
-        "The launch found no Amazon: she has gone down. She pulled back, and lies at the quay "
-        "at Falmouth."
-    ]
+    if looking == "at his own ship":
+        # her boat lands him, pulls back and finds no ship, and then she goes (piece (a))
+        assert not first.dealings.boat.away and found == [
+            "The launch found no Amazon: she has gone down. She pulled back, and lies at the "
+            "quay at Falmouth."
+        ]
+    else:
+        # looked away from, she goes the minute after he is landed, and her launch at the quay
+        # never pulls back: listed, player B's should, and not mended here
+        assert not found
     _landed_and_his_own_man(w, him)
     if looking == "at his own ship":  # (looking at another, his words go to her deck)
         aboard = w.submit("come aboard")

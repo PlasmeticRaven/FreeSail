@@ -778,16 +778,19 @@ hull (`where` "boat"), so `crews._he_is_in_her` said no, and she was given up at
 minute with her boat and him in it: three hours on he was "in the boat, pulling for the shore"
 and every order of his refused; his second ship the same; the trunk too. Three things, all in
 `freesail/world/crews.py`: (1) `_he_is_in_her` is true of a man in her boat on an errand
-(`Dealings._of_the_boat`), as of a man aboard her; (2) while her boat is on an errand she is
-not left (`_left`, whatever hull is followed: before, only where she was the hull followed) and
-her vessel's end is held off as it is with him aboard her, for his first ship too (done, she
-had no second of her own and her boat stood still): the boat lands him, pulls back, finds no
-ship by the ships session's rule and is left at the quay, and THEN she goes; (3) one name for
-it, `_her_boat_is_on_an_errand` (away, and not manned as a hull of her own: she is a boat of no
-ship, 584). Tests, `tests/test_in_her_boat_when_she_founders.py`: his first ship and his second,
+(`Dealings._of_the_boat`), as of a man aboard her; (2) her vessel's end is held off while he is
+in her boat as it is with him aboard her, and for his first ship too (done, she had no second
+of her own and her boat stood still on its errand): her boat lands him, and she goes the
+minute after; (3) one name, `_her_boat_is_on_an_errand` (away, and not manned as a hull of her
+own: she is a boat of no ship, 584). FIRST BUILT WIDER, and narrowed: "not left while her boat
+is on ANY errand, whatever hull is followed" held a ship whose boat lay alongside another for
+ten minutes under the sea with her log running, and the focused run caught it (truth 7-998,
+`..._his_own_ship_lost_in_both_and_he_aboard_another_goes_on`, two cases). Tests, `tests/test_in_her_boat_when_she_founders.py`: his first ship and his second,
 looking at his own ship and at another: landed on the quay, the player's person, in the
 registry, `where am I` and `go to the tavern` answered; the mend out, the two looked-away fail.
-LEFT, and listed: his second ship, sunk with him ashore from her while SHE is the hull
+LEFT, and listed: looked away from, she goes the minute after he is landed and her launch at
+the quay never pulls back (player B's should; where she is the hull followed it does, piece
+(a)); his second ship, sunk with him ashore from her while SHE is the hull
 followed, is kept (player B's should; a ship followed goes for the game's first ship only);
 looking at another ship his words from the quay go to that ship's deck. Her end in the scenes
 is by the test's hand: no replay of them.

@@ -889,13 +889,16 @@ def _left(world: World, first: Any) -> bool:
     and what her second still does for the game is `World._second`'s to say."""
     if _he_is_in_her(world, first):
         return False
+    if not first.is_followed:
+        return True
     # (her boat away on the shore's errand comes back to where she lay first, and is a boat of
     # no ship there with her men ashore, by the ships session's rule, `Dealings._boat_back`:
     # given up before that, the men in her boat were discharged with the ship as if they had
-    # gone down in her, and the boat never came back; whatever hull is followed, fault 692)
-    if _her_boat_is_on_an_errand(first):
-        return False
-    return not first.is_followed or _he_is_ashore(world)
+    # gone down in her. ONLY WHERE SHE IS THE HULL FOLLOWED: looked away from, she goes as soon
+    # as he is out of her boat, as a ship whose boat is away to another ship always did
+    # (`People._in_her_boat_at_her_end`); held for every errand, a ship with her boat alongside
+    # another lingered ten minutes under the sea, which truth 7-998 caught.)
+    return _he_is_ashore(world) and not _her_boat_is_on_an_errand(first)
 
 
 def _her_boat_is_on_an_errand(crew: Any) -> bool:
@@ -1004,11 +1007,10 @@ def release_done(world: World) -> None:
             crew is not None
             and v.done
             and crew.ship.extra.get("foundered")
-            and (_he_is_in_her(world, crew) or _her_boat_is_on_an_errand(crew))
+            and _he_is_in_her(world, crew)
         ):
             # (his first ship too, fault 692: done, she had no second of her own, and her boat
-            # with him in it stood still on its errand for good; and while her boat is away
-            # still, which lands him, pulls back, and finds no ship)
+            # with him in it stood still on its errand for good)
             # (A SHIP THAT HAS FOUNDERED, and no other end: a vessel done for another reason
             # with him in her is given up as before, and a replay that loses the ship he was
             # in stops the load by that, truth 7-998.)
