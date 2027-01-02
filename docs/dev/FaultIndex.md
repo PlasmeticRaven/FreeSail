@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 113 | 91 | 49 | 36 | 137 |  | 426 |
+| OPEN | 115 | 91 | 49 | 37 | 142 |  | 434 |
 | IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
 | MENDED | 83 | 2 | 2 | 2 | 5 | 100 | 194 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 243 | 100 | 53 | 40 | 144 | 115 | 695 |
+| **All** | 245 | 100 | 53 | 41 | 149 | 115 | 703 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -732,6 +732,14 @@
 | 693 | a model in the frigate's cabin cannot look abeam, where a player can (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 694 | from the frigate's sick berth with her guns run out a model's picture through every glass is black (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 695 | by the guide's own console line a polacre gathers sternway for over an hour and `steer`, `tack ship`, `wear ship` do not get her out (the tartane and a xebec likewise) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 696 | a ship passing from near to far and back loses a blown-out sail, keeps reefs under "plain sail", and loses `heave to` | OPEN | not placed | later |  | entry says (the outside reviewer's Report 7; its checks run by the lead, 2 January 2027) |
+| 697 | the Windows test launcher's short result can carry the home folder's name in one spelling | OPEN | not placed | beside the gates |  | entry says (the outside reviewer's Report 8; its check run by the lead) |
+| 698 | a letter on another deck: that it is, who keeps it, where, and to a visitor its opening words, told across | OPEN | not placed | 8b |  | entry says (the outside reviewer's Report 12; not run by the lead) |
+| 699 | a station awaiting its turn at the save is not called when the save opens by the acts: it answers 27 minutes late | OPEN | the doors' builders | 8b |  | entry says (the outside reviewer's Report 12; not run by the lead) |
+| 700 | `send the boat ashore for Mr Pearce` accepted, and the boat fetches prices | OPEN | package 151 | later |  | entry says (the outside reviewer's Report 12; not run by the lead) |
+| 701 | the captor told nothing when her prize comes in; prisoners kept in her reading after landing; two names for one court | OPEN | not placed | later |  | entry says (the outside reviewer's Report 12; not run by the lead) |
+| 702 | no ordinary order shows a flag of truce | OPEN | the owner's ruling first | later |  | entry says (the outside reviewer's Report 12, a should) |
+| 703 | the guide's first passage ends in two console orders the page refuses | OPEN | not placed | later |  | entry says (the outside reviewer's Report 12) |
 
 ## List 1: open, with nobody
 
