@@ -1,9 +1,9 @@
 """The standing rigging and the tops drawn whole (package 135, the frigate's trial;
 docs/design/Plan-Package135-Frigate.md, step 1; `client/rigging.js`, `ShipGL.draped`).
 
-- **Her channels**: in the frigate's file, by the generator; the deadeyes on each as many as
-  her draught shows; refused in words where a file gives a channel it could not mean; given to a
-  ship saved before them.
+- **Her channels**: in her file, by the generator, where her own draught gives them; the deadeyes on
+  each of the frigate's as many as her draught shows; refused in words where a file gives a channel
+  it could not mean; given to a ship saved before them.
 - **A ship with no channel** is drawn from the very skeleton she was.
 - **Her braced sails lie over the lee rigging**: no shroud and no backstay goes through a square
   sail, at any brace, on either tack, drawing or aback; each sail's corners where they were.
@@ -57,16 +57,12 @@ def _files():
     return sorted(p for p in SHIPS.glob("*.yaml"))
 
 
-def test_the_frigates_file_gives_channels_and_each_has_her_draughts_deadeyes():
-    given = {}
-    for path in _files():
-        for s in load_spec(path).spars:
-            if s.channel is not None:
-                given[path.name, s.id] = s.channel
-    # another ship whose file gives them gives all three, and has a test of her own
-    assert {(name, f"{m}.mast") for name, _ in given for m in DEADEYES} == set(given)
+def test_each_channel_of_the_frigates_has_her_draughts_deadeyes():
+    """Hers; the razee's are held by `test_razee_view.py`."""
+    given = {s.id: s.channel for s in load_spec(SHIPS / FRIGATE).spars if s.channel is not None}
+    assert set(given) == {f"{m}.mast" for m in DEADEYES}
     for mast, n in DEADEYES.items():
-        c = given[FRIGATE, f"{mast}.mast"]
+        c = given[f"{mast}.mast"]
         assert (c.shrouds, c.shrouds + c.backstays) == (SHROUDS[mast], n), mast
 
 
@@ -105,15 +101,16 @@ def test_a_ship_saved_before_her_channels_has_them_from_her_file():
 @needs_node
 @pytest.mark.parametrize("path", [p.name for p in _files()])
 def test_a_ship_with_no_channel_is_drawn_from_the_skeleton_she_was(tmp_path, path):
+    ship = load_ship(SHIPS / path)
     got = _node(
         tmp_path,
-        _state(load_ship(SHIPS / path), 60.0),
+        _state(ship, 60.0),
         "const s = P.buildSkeleton(d.graph, d.snap), r = R.rigged(d.graph, d.snap, s, true);"
         "return {same: r === s, as_many: r.figures.length === s.figures.length,"
         " order: r.figures.every((f, i) => f.id === s.figures[i].id)};",
     )
-    bare = not any(s.channel for s in load_spec(SHIPS / path).spars)
-    assert got == {"same": bare, "as_many": True, "order": True}
+    none = all(s.channel is None for s in ship.spec.spars)
+    assert got == {"same": none, "as_many": True, "order": True}
 
 
 COUNTED = """

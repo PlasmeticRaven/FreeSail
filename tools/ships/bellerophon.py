@@ -512,6 +512,10 @@ STERN_LIGHTS_FT = [(14.5, 17.7, 8, 12.0), (21.7, 24.6, 8, 10.6)]
 # 11.6 ft abaft AP and 3.3 ft high, the poop carried out over it; a skylight on the poop over the
 # coach; the rudder's head 4.2 ft above the upper deck; the stove's height. Its rooms stand within
 # a foot of the *Elephant*'s, which are taken, as built.
+# Where her two upper decks end aft: `DECKS_FT` gives each to 2 ft before AP, where it was measured;
+# her wardroom's deck runs on to her stern and her captain's to the screen bulkhead. The line is
+# carried on at its own slope (judgement: ZAZ1359 has them rise a little faster there).
+DECKS_AFT_FT = {"upper": -5.93, "quarterdeck": -5.49}
 WALLS_FT = {"upper": (23.97, 129.3), "quarterdeck": (24.07,)}
 WALLS_NOTE = (
     "The walls across her: on the upper deck the wardroom's and the one under the forecastle, "
@@ -541,7 +545,9 @@ UNDER_FORECASTLE_FT = {
     "cabins": (129.3, 135.7, 12.5),  # the boatswain's to larboard, the carpenter's to starboard
     "stove": (129.3, 136.4, 3.2, 4.65),  # its height off ZAZ1359
     "funnel": 134.5,
-    "sheet_bitts": (145.6, 152.1),  # the posts about the fore mast
+    # the topsail-sheet bitts about the fore mast, a pair of posts abaft it and one before: where
+    # each stands, and how far off the middle line
+    "sheet_bitts": ((147.2, 3.5), (151.1, 2.6)),
     "beakhead": 163.1,
     # on no sheet of hers: canvas to starboard from the carpenter's cabin to the bows, by the
     # fire, with two ports to light it (judgement: under the forecastle forward, where ships of the
@@ -1181,6 +1187,10 @@ def hull_block():
     section = [[z_m(h + mid_keel), (hb + PLANK_FT) * FT] for h, hb in SECTION_FT]
     decks = {word: [pt(x, z) for x, z in pts] for word, pts in DECKS_FT.items()}
     decks["roundhouse"] = [pt(x, z - POOP_ROUND_UP_FT) for x, z in POOP_MIDDLE_LINE_FT]
+    # carried aft as far as they go, on their own slopes, for what is drawn within her (package 135)
+    for word, end_ft in DECKS_AFT_FT.items():
+        (x0, z0), (x1, z1) = DECKS_FT[word][:2]
+        decks[word].insert(0, pt(end_ft, z0 + (z0 - z1) * (x0 - end_ft) / (x1 - x0)))
     triples, measured = port_triples()
     ports = {word: [[x_m(x), z_m(s), hb * FT] for x, s, hb in t] for word, t in triples.items()}
     sizes = {word: [w * FT, d * FT] for word, (w, d) in PORT_SIZE_FT.items()}
@@ -1310,7 +1320,9 @@ PROFILE_NOTES = {
     "(task 5), from the stern timbers to its breast beam at 36.75 ft, less Steel's 10-in round-up "
     "of a 74's roundhouse beams (Steel 1805, the tables of dimensions, OCR l. 39678: rule). The "
     "period called it the poop (Bel-D §3.5). ZAZ1359's green beam carrying it to 39.0 ft is "
-    "recorded, not taken (judgement).",
+    "recorded, not taken (judgement). The upper deck is carried on its own slope to her "
+    "stern and the quarterdeck to the screen bulkhead, 5.93 and 5.49 ft abaft AP (ZAZ1247's "
+    "reverse), for what is drawn within her.",
     "profile.port_size_m": "Width by depth: the lower 3 ft 4 3/4 in by 2 ft 8 1/2 in, the upper 2 "
     "ft 9 in by 2 ft 7 1/2 in, the quarterdeck 2 ft 7 in by 2 ft 4 in (measured, Bel §3.3); the "
     "forecastle's and the poop's as the quarterdeck's (judgement, as the 64's), no port being "

@@ -1,6 +1,9 @@
 """The two-deckers in the richer view (package 135; docs/design/Show-Package135-TwoDeckers.md):
 the 74 *Bellerophon* of `seventy-four.yaml`.
 
+- **Nothing that sails or fights her has moved**: her file with what is only drawn taken out has the
+  sum it had; her decks, carried aft to her stern, are read by the casualties and by her guns as
+  they were.
 - **Her channels** are in her file, by the generator, each where her class's draught has it
   (ZAZ1357): over the upper deck's ports, its shrouds as many as her file's gangs are; her backstays
   by Steel's table for a 74. Her chains end on her channel wale and cross no port of either deck.
@@ -16,22 +19,67 @@ the 74 *Bellerophon* of `seventy-four.yaml`.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
+import json
 import sys
 from types import SimpleNamespace
 
 import pytest
+import yaml
 from test_inside import _guns
 from test_rigging import COUNTED, THROUGH, _node, needs_node, rig_page  # noqa: F401
 from test_ship_gl_depth import SHIPS, _sails_set, _state
 
+from freesail.api.viewer_guns import deck_slope
+from freesail.combat.places import covered_decks
 from freesail.core import replay
 from freesail.ship.loader import load_ship, load_spec
 from freesail.ship.parts import SailState
+from freesail.ship.profile import deck_at
+from freesail.ship.schema import DRAWN_WITHIN
 
 SEVENTY_FOUR = "seventy-four.yaml"
 # shrouds and backstays a side, by mast
 GANGS = {"fore": (10, 3), "main": (10, 4), "mizzen": (7, 2)}
+
+
+# of her file before package 135 drew her so, by `_sailed_and_fought`
+KEPT_SUM = "8365201e6d248e02d20da389b82744b329727cbfd3297b8ea6b01b72913e7835"
+# her decks as they were then, which are held by themselves
+DECKS = {
+    "lower": [[-24.99, 1.47], [0.0, 0.95], [24.69, 1.6]],
+    "upper": [[-24.99, 3.65], [0.0, 3.16], [24.69, 3.8]],
+    "quarterdeck": [[-24.99, 5.78], [-7.32, 5.32], [-1.52, 5.17]],
+}
+
+
+def _sailed_and_fought(doc: dict) -> str:
+    """The sum of a ship's file with what is only drawn left out."""
+    for key in DRAWN_WITHIN:
+        doc["hull"].pop(key, None)
+    doc["hull"]["profile"].pop("decks_m")
+    for spar in doc["spars"]:
+        spar.pop("channel", None)
+    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+
+
+def test_nothing_that_sails_or_fights_her_has_moved():
+    doc = yaml.safe_load((SHIPS / SEVENTY_FOUR).read_text("utf-8"))
+    decks = dict(doc["hull"]["profile"]["decks_m"])
+    assert _sailed_and_fought(doc) == KEPT_SUM
+    for word, was in DECKS.items():
+        assert decks[word][-3:] == was and len(decks[word]) == (3 if word == "lower" else 4), word
+    spec = load_spec(SHIPS / SEVENTY_FOUR)
+    before = SimpleNamespace(decks_m=tuple({**decks, **DECKS}.items()))
+    assert covered_decks(SimpleNamespace(spec=spec)) == {"lower", "upper"}
+    guns = [gun for fit in spec.armament.fits.values() for gun in fit.guns]
+    assert len(guns) > 200
+    for gun in guns:
+        assert deck_at(spec.hull.profile, gun.x_m) == deck_at(before, gun.x_m), gun.id
+        for word in decks:
+            now = deck_slope(spec.hull.profile, word, gun.x_m)
+            assert now == deck_slope(before, word, gun.x_m), (gun.id, word)
 
 
 def _channels(spec):
