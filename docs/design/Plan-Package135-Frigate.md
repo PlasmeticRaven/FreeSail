@@ -435,6 +435,15 @@ to say): a window of another kind, which is not built.
 | `client/below.js`, `BERTHS` | whose each cabin is | her file's own list |
 | `client/rigging.js` | the ropes' sizes are the file's, but some parts are judged on her: the cross-trees, the eyes over the masthead, the lower yards' height under the top | looked at on each rig, and a figure given where it is wrong |
 
+**What the cabin placed by its own walls would take:** one commit in one file. Some thirty-five
+places along her and across her are written there as numbers; each becomes its distance from the
+wall, the stern or the partition it stands by, and a thing for which a smaller cabin has no room
+is left out, which is the only new rule. It is less than this part B was, and most of it is runs.
+**The frigate's pictures would stay to the pixel:** each of the thirty-five, worked out so, is the
+very number that goes to the card today. Her rooms' faces against what they are now, and her
+pictures, would hold it. That it also fits another ship can be shown only on one, and wants the
+razee's sheets.
+
 **In what order, if it is wanted:** the cabin placed by its own walls first, since every later
 ship leans on it. Then the razee, which is the nearest to her: her raised decks, one tier of
 lights and one gallery a side are in her file already. Then the 64 and the 74 together, for their
