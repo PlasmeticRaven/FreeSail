@@ -8,7 +8,7 @@ He says `go ashore`, and she founders with him in her launch.
 | | The player looks at the Raven | The player stays with her |
 |---|---|---|
 | **His first ship** | landed within two minutes; she goes the minute after | landed; she goes once the launch has found no Amazon |
-| **His second, the Juno** | landed within a minute and a half; she goes the minute after | landed; she is kept (should 2) |
+| **His second, the Juno** | landed within three and a half minutes; she goes the minute after | landed; she is kept (should 2) |
 
 On d79acd3c0, looking away, he was in the boat for good.
 
