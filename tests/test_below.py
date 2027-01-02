@@ -1,7 +1,7 @@
 """Her gunroom, her galley and her sick berth (package 135, the frigate's trial, step 4, part B;
 docs/design/Plan-Package135-Frigate.md; `client/below.js`, `ShipGL`'s `roomsOf`).
 
-- **Her file** gives them (`gunroom_m`, `galley_m`), the frigate's alone, with their sources; one
+- **Her file** gives them (`gunroom_m`, `galley_m`), with their sources; one
   that could not be is refused in words, and a ship saved before them has them from her file.
 - **What is in them** lies within her, and where her sheets have it: four cabins a side of the
   gunroom with a door to each, and under the forecastle the stove between the guns.
@@ -31,7 +31,7 @@ import numpy as np
 import pytest
 import yaml
 from test_inside import _guns
-from test_rigging import FRIGATE, _files, _node, needs_node
+from test_rigging import FRIGATE, _node, needs_node
 from test_rooms import look  # noqa: F401 - the fixture that draws her from a place aboard
 from test_ship_gl_depth import CLIENT, SHIPS, _sails_set
 
@@ -61,10 +61,8 @@ def _below(tmp_path, body: str, guns: str = "secured", **extra) -> Any:
         ("galley_m", GALLEY_KEYS, ("ZAZ2564", "ZAZ2561")),
     ],
 )
-def test_the_frigates_file_alone_gives_them_with_their_sources(name, keys, sheets):
-    given = {p.name: getattr(load_spec(p).hull, name) for p in _files()}
-    assert {ship for ship, room in given.items() if room} == {FRIGATE}
-    room = dict(given[FRIGATE])
+def test_the_frigates_file_gives_them_with_their_sources(name, keys, sheets):
+    room = dict(getattr(load_spec(SHIPS / FRIGATE).hull, name))
     assert list(room) == list(keys)
     assert all(len(room[k]) == len(words) for k, words in keys.items())
     text = (SHIPS / FRIGATE).read_text("utf-8")

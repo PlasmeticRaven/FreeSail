@@ -3,7 +3,7 @@ docs/design/Plan-Package135-Frigate.md, step 2; `client/inside.js`, `ShipGL`'s `
 
 - **Her walls** are her own file's (`bulkheads_m`): the frigate's one, between her second and third
   ports from aft by her plan; refused in words where they could not stand; given to a ship saved
-  before them; and no other ship's.
+  before them.
 - **The made-up walls** at her decks' ends are left out of the WebGL view, and of that alone.
 - **An open port** is a hole in her side where there is something true behind it (the owner, V-g79):
   on her quarterdeck, her forecastle and her waist the open air, on her gun deck the deck within;
@@ -12,7 +12,8 @@ docs/design/Plan-Package135-Frigate.md, step 2; `client/inside.js`, `ShipGL`'s `
 - **The sky's light** in her own shadows, by what of the sky each place sees (`skyPass`): darkest
   under her decks, the open deck's what it was, its maps drawn anew only when something solid of
   her has moved, and the whole of it off with the view's `skyLight`.
-- **Any other ship** is drawn from the very skeleton she was, and lit as she was.
+- **A ship whose file says nothing of her walls** is drawn from the very skeleton she was, and lit
+  as she was.
 """
 
 from __future__ import annotations
@@ -31,9 +32,7 @@ from freesail.ship.schema import ShipFileError
 
 
 def test_the_frigates_one_wall_stands_between_her_second_and_third_ports():
-    given = {p.name: load_spec(p).hull.bulkheads_m for p in _files()}
-    assert {k for k, v in given.items() if v is not None} == {FRIGATE}
-    ((deck, (x,)),) = given[FRIGATE]
+    ((deck, (x,)),) = load_spec(SHIPS / FRIGATE).hull.bulkheads_m
     ports = dict(load_spec(SHIPS / FRIGATE).hull.profile.ports_m)[deck]
     second, third = sorted(p[0] for p in ports)[1:3]
     assert deck == "upper" and second + 0.5 < x < third - 0.5
@@ -115,9 +114,15 @@ def test_a_port_shut_is_no_hole(tmp_path):
 
 @needs_node
 @pytest.mark.parametrize("path", [p.name for p in _files() if p.name != FRIGATE])
-def test_any_other_ship_is_drawn_from_the_skeleton_she_was(tmp_path, path):
-    data = _guns(_state(load_ship(SHIPS / path), 60.0), "run_out")
-    assert _node(tmp_path, data, OPENED) == {"same": True}
+def test_any_ship_whose_file_says_nothing_of_her_walls_is_drawn_from_the_skeleton_she_was(
+    tmp_path, path
+):
+    ship = load_ship(SHIPS / path)
+    got = _node(tmp_path, _guns(_state(ship, 60.0), "run_out"), OPENED)
+    if ship.spec.hull.bulkheads_m is None:
+        assert got == {"same": True}
+    else:
+        assert got["order"] and got["holes"]
 
 
 CUT = r"""(a) => {
