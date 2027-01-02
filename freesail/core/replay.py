@@ -869,6 +869,36 @@ def replay(
                 world.station_acts.append(dict(act))  # the record, kept for a save of it
             j += 1
 
+    def give_to_its_release(station: str, ship: str) -> None:
+        # a station stood down by the World itself as it works a tick (her ship taken: carried
+        # fault 504): what it wrote and said as it went, and its release, are given there, where
+        # the play had them, and not after the tick
+        due = []
+        for k in range(j, len(station_acts)):
+            act = station_acts[k]
+            if int(act["tick"]) > world.clock.tick or int(act.get("after_inputs") or 0) > i:
+                return  # no release of it is due here
+            if k in given or act.get("station") != station or str(act.get("ship") or "") != ship:
+                continue
+            due.append(k)
+            if (act.get("state") or {}).get("agent.state") == "released":
+                break
+        else:
+            return
+        for k in due:
+            acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
+            given.add(k)
+
+    def tick() -> None:
+        if not station_acts:
+            world.tick()
+            return
+        world.__dict__["_to_its_release"] = give_to_its_release
+        try:
+            world.tick()
+        finally:
+            world.__dict__.pop("_to_its_release", None)
+
     def give_placed() -> None:
         # the replies delivered and the doors' acts made from outside the loop in play, due
         # here (of this tick, after as many inputs as are given), each in its number's order
@@ -941,13 +971,41 @@ def replay(
                     m.ship,
                 )
 
+    def give_in_the_tick(hull: Any, name: str) -> None:
+        # a station the World stands down inside its own tick (`acts.stood_down_in_the_tick`):
+        # its acts of this tick, to its release, given now and kept in their own place in
+        # the record
+        hid = acts_mod.hull_id_of(hull)
+        k = j
+        while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+            act = station_acts[k]
+            if (
+                k not in given
+                and act.get("station") == name
+                and str(act.get("ship") or "") == hid
+                and int(act.get("after_inputs") or 0) <= i
+            ):
+                acts_mod.give(world, act, driven_station, old_notes, k)
+                given.add(k)
+                if (act.get("state") or {}).get("agent.state") == "released":
+                    break
+            k += 1
+
     def run(stop: int, going_on: bool = False) -> None:
+        before = getattr(acts_mod._IN_THE_TICK, "give", None)
+        acts_mod._IN_THE_TICK.give = give_in_the_tick if station_acts else None
+        try:
+            _run(stop, going_on)
+        finally:
+            acts_mod._IN_THE_TICK.give = before
+
+    def _run(stop: int, going_on: bool = False) -> None:
         # `going_on`: the replay stood at the end of a tick already (a copy run on from it)
         nonlocal i
         if going_on:
             if world.clock.tick >= stop:
                 return
-            world.tick()
+            tick()
         while True:
             # between two ticks, before this tick's inputs: a station's acts from outside
             # the loop are made here and after an input, where a door made them in play,
@@ -992,7 +1050,7 @@ def replay(
             if world.clock.tick >= stop:
                 break
             try:
-                world.tick()
+                tick()
             except Exception as e:
                 raise ReplayStopped(world) from e
             if on_tick is not None and on_tick(world):

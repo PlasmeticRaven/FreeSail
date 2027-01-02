@@ -180,6 +180,9 @@ _CHARGES = {
     "double": Charge.DOUBLE,
     "double shot": Charge.DOUBLE,
     "two round shot": Charge.DOUBLE,
+    "double shotted": Charge.DOUBLE,
+    "double-shotted": Charge.DOUBLE,
+    "double round shot": Charge.DOUBLE,
     "blank": Charge.BLANK,
     "a blank": Charge.BLANK,
     "blank cartridge": Charge.BLANK,
@@ -444,7 +447,7 @@ def _execute(ship: Any, order: Order) -> Result:
     if verb == "engage":
         return _engage(ship, battery, said)
     if verb == "load":
-        return _load(ship, battery, said)
+        return _load(ship, battery, _charge_said(order.verb_phrase, said))
     if verb == "run out the guns":
         return _run_out(ship, battery, True)
     if verb == "run in the guns":
@@ -479,8 +482,8 @@ def check(ship: Any, order: Order) -> None:
     """A standing order's action read whole (`orders.read_whole`): the words after the
     verb that must make sense now, with nothing done."""
     said = " ".join(str(order.object or "").split()).strip(" .")
-    if order.verb == "load" and said:
-        _charge_of(said)
+    if order.verb == "load" and (said or "double" in order.verb_phrase):
+        _charge_of(_charge_said(order.verb_phrase, said))
     elif order.verb == "aim at" and said:
         _aim_of(said)
     elif order.verb == "engage" and said:
@@ -714,6 +717,21 @@ def _mark(ship: Any, words: str, given: bool = True) -> tuple[str, str]:
     raise OrderError(lookout.sail_refusal(words, float(ship.heading), world))
 
 
+def names_nobody(words: str) -> bool:
+    """Whether the words of an order to engage name no sail of their own: "her", or none."""
+    return not words.strip() or words.lower().strip() in _HER
+
+
+def her_is(ship: Any, words: str) -> bool:
+    """Whether "her" is the sail that other words name, as the guns would be laid by each."""
+    if names_nobody(words):
+        return True
+    try:
+        return _mark(ship, "")[0] == _mark(ship, words)[0]
+    except OrderError:
+        return False
+
+
 def _enemy_to_engage(world: Any, items: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The order's 'her' (the lead's last list of 2026-11-14, item 1): the nearest sail in sight
     (`items` are the lookout's, nearest first) that her captain holds an enemy (by her colours at
@@ -760,6 +778,22 @@ def _name_of(world: Any, item: dict[str, Any]) -> str:
 
 
 # -- the standing intentions ---------------------------------------------------------------
+
+
+def _charge_said(verb_phrase: str, said: str) -> str:
+    """The words of the charge, where the order's own verb names it (package 149): 'double shot
+    the guns' and 'load double' are double shot, and were read as a bare 'load', round shot."""
+    if "double" not in verb_phrase.lower().replace("-", " ").split():
+        return said
+    rest = said.lower().strip()
+    for lead in ("shot the guns", "the guns", "with"):
+        rest = rest.removeprefix(lead).strip()
+    if not rest or _CHARGES.get(rest) in (Charge.ROUND, Charge.DOUBLE):
+        return "double"
+    raise OrderError(
+        f"Double shot is two round shot to a gun: say 'double shot the guns', or 'load with "
+        f"{rest}' for that alone."
+    )
 
 
 def _charge_of(said: str) -> Charge:

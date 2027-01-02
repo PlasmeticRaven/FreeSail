@@ -223,7 +223,55 @@ def _one_sail_meant(world: Any, words: str) -> Any:
     )
 
 
-def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], list[Any]] | None:
+def _no_such_ship(world: Any, name: str) -> None:
+    """A BOAT SENT TO A SHIP THAT IS NOT THERE IS REFUSED, never sent to the quay (players A
+    and B, 1 January 2027: `send the boat to the Juno for Mr Pope` after the Juno was gone, and
+    `to the nearest frigate`, `to the other frigate`, were taken and the launch went to the
+    quay "for the prices", with him in her). The words are a port's, or the shore's errand's,
+    where they name a port she deals with; anything else named a ship, and none answers."""
+    low = " ".join(name.lower().split()).removeprefix("the ")
+    ports = getattr(getattr(world, "dealings", None), "ports", None) or {}
+    for pid, port in ports.items():
+        if low in (str(pid).lower(), str(getattr(port, "name", "")).lower()):
+            return
+    raise OrderError(
+        f"No ship in sight or on this sea answers to '{name}'; the boat is not sent. "
+        "('send the boat ashore' sends her to the quay.)"
+    )
+
+
+def _another_goes(world: Any, ports: Any, phrase: str) -> None:
+    """`send the cutter ashore` where it is the launch that goes, for one boat stands for all in
+    the errands of the script (the owner, 5 December 2026): the log says so, and how the one
+    named is had. It was said nowhere, and the launch came back from it."""
+    from freesail.core.events import Severity
+    from freesail.world import boats
+
+    m = re.match(r"send (?:the|a) (.+?)(?: ashore\b.*| (?:to|for|with)\b.*)?$", phrase.lower())
+    goes = ports.boat_spec()
+    if m is None or m[1] in ("boat", "boats") or goes is None:
+        return
+    named = boats.boat_named(world.own, m[1])
+    if named is goes:
+        return
+    name = f"{goes.name[:1].upper()}{goes.name[1:]}"
+    how = (
+        f"She carries no {m[1]}."
+        if named is None
+        else f"'go to {named.name}' takes {named.name} out manned."
+        if getattr(named, "file", None)
+        else ""
+    )
+    world.record(
+        Severity.ROUTINE,
+        "boat.stands",
+        f"{name} goes: she stands for all her boats in an errand. {how}".strip(),
+    )
+
+
+def _boat_to_ship(
+    world: Any, phrase: str, rest: str
+) -> tuple[Any, list[Any], list[Any], dict[str, Any]] | None:
     """`send the boat to the <ship> [with <persons>] [for <persons>]` (package 82): the
     hull named, the persons of this company she carries and the persons of hers she is
     sent for; None when the words name no ship on the sea (the shore's errands then)."""
@@ -238,6 +286,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
     name = m.group("ship").strip()
     if a_marks_name(world, name):
         return None
+    said = " ".join(f"{phrase} {rest}".lower().split())
+    ashore = said.startswith(("send the boat ashore", "send a boat ashore"))
     known = sail_known_as(world, name)
     if known is None:
         known = _one_sail_meant(world, name)
@@ -248,6 +298,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
         target = hull_named(world, str(known.id) if known is not None else name, make=False)
     except WorldOrderError as e:
         if "no hull of her own yet" not in str(e):
+            if not ashore:
+                _no_such_ship(world, name)  # (`ashore` is the shore's, whatever follows)
             return None
         from freesail import units
         from freesail.world.geo import bearing_and_distance, distance_words
@@ -256,6 +308,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
         vessel = vessel_sent_to(world, name)
         here = getattr(world, "position", None)
         if vessel is None or here is None:
+            if not ashore:
+                _no_such_ship(world, name)  # (`ashore` is the shore's, whatever follows)
             return None
         metres = bearing_and_distance(here, vessel.position)[1]
         if metres / units.NAUTICAL_MILE > BOAT_BETWEEN_NM:
@@ -283,7 +337,15 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
     carrying: list[Any] = []
     fetching: list[Any] = []
     before = (m.group("before") or "").strip() if m.group("with") else ""
+    hands: dict[str, Any] = {}
+    carry_words = []
     for words in (before, m.group("carry") or ""):
+        left, said_of = _hands_said(words, fetch=False)
+        hands.update(said_of)
+        carry_words.append(left)
+    fetch_words, said_of = _hands_said(m.group("fetch") or "", fetch=True)
+    hands.update(said_of)
+    for words in carry_words:
         for who in _names(words):
             # a visitor aboard by his name first (package 82, item 2: the seat's person
             # sent home in the host's boat), then the company's own
@@ -307,7 +369,7 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
                 carrying.append(p)
     her_people = getattr(target, "people", None)
     sender = str(getattr(getattr(world, "own", None), "id", "") or "")
-    for who in _names(m.group("fetch") or ""):
+    for who in _names(fetch_words):
         # WHOSE first: one of the SENDER's own people who is aboard her, by his name or his post
         # (carried fault 411: sent for "the surgeon" or "Mr Kemp", her boat took the other
         # ship's own); then her company, then her other visitors, as before
@@ -323,7 +385,7 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
             )
         if p not in fetching:
             fetching.append(p)
-    return target, carrying, fetching
+    return target, carrying, fetching, hands
 
 
 def _of_this_hull(world: Any, person: Any) -> bool:
@@ -368,6 +430,179 @@ def _ship_of(world: Any, person: Any) -> str:
     return "another ship"
 
 
+_HER_HANDS = ("her hands", "their hands", "all her hands", "the hands", "all the hands")
+_OUR_HANDS = ("our hands", "my hands", "our men", "our people")
+_HER_PEOPLE = ("her people", "all her people", "her company", "her people and her hands")
+
+
+def _hands_said(words: str, fetch: bool) -> tuple[str, dict[str, Any]]:
+    """The HANDS among the words of `send the boat to the <ship> with ...` or `... for ...`
+    (package 151, S-B; carried fault 516), taken out of the list of names: (the names left,
+    what was said of hands). With: a count ("forty hands": LENT to her) or "her hands" (hers in
+    our watches, sent HOME). For: a count or "her hands" (taken OFF her), "her people" (her
+    named people too) or "our hands" (ours lent to her, home again)."""
+    from freesail.orders import numbers
+
+    names: list[str] = []
+    said: dict[str, Any] = {}
+    for part in _names(words):
+        low = " ".join(part.lower().split())
+        if low in _HER_PEOPLE and fetch:
+            said["take"] = ("hers", -1, True)
+            continue
+        if low in _OUR_HANDS and fetch:
+            said["take"] = ("ours", -1, False)
+            continue
+        if low in _HER_HANDS:
+            said["take" if fetch else "home"] = ("hers", -1, False) if fetch else True
+            continue
+        ws = low.replace("-", " ").split()
+        got = numbers.read(ws, 0)
+        if (
+            got is not None
+            and got[1] > 0
+            and " ".join(ws[got[1] :])
+            in (
+                "hands",
+                "hand",
+                "men",
+                "seamen",
+                "of her hands",
+                "of our hands",
+            )
+        ):
+            n = int(got[0])
+            if fetch:
+                kind = "ours" if ws[-2:] == ["our", "hands"] else "hers"
+                said["take"] = (kind, n, False)
+            else:
+                said["lend"] = said.get("lend", 0) + n
+            continue
+        names.append(part)
+    return ", ".join(names), said
+
+
+def _may_take_hands(world: Any, target: Any, take: tuple[Any, ...], her: str) -> None:
+    """WHOSE WORD TAKES HANDS OUT OF ANOTHER SHIP (the lead's ruling of 31 December 2026, the
+    owner told): her own captain's always, by her boat, which is an order given aboard HER and
+    not this one. OURS, by our boat, only where she is ours to man; or her captain is the
+    rules' and she is of our side and under our orders or in company with us (the game knows
+    no seniority between two captains; the set is what it knows); or she is making water beyond
+    her pumps. A ship whose captain a model or the player holds gives her hands by HIS word
+    alone: he is told what is asked, and nothing is taken. Never from a neutral or an enemy:
+    their people come aboard as prisoners, by another road. Our own hands, lent, are ours to
+    call home. Refused in words, the boat not sent."""
+    from freesail.core.events import Severity
+    from freesail.world.transfer import _his_to_man
+
+    kind = take[0]
+    if kind == "ours":
+        return
+    vessel = getattr(target, "vessel", None)
+    own = getattr(world, "own", None)
+    from freesail.world.hulls import world_of as root_of
+
+    root = root_of(world)
+    ours = str(getattr(getattr(own, "ship", None), "name", "") or "ship")
+    if _his_to_man(root, target):
+        return
+    nation = str(getattr(vessel, "nation", "") or "")
+    mine = str(getattr(getattr(own, "vessel", None), "nation", "") or _own_nation(world))
+    if not nation or nation != mine:
+        raise OrderError(
+            f"The {her} is not of our side: her hands are her own. An enemy's people come aboard "
+            "as prisoners, by another road; the boat is not sent."
+        )
+    if vessel is not None and vessel.captain_seated():
+        wanted = _take_words(take)
+        target.record(
+            Severity.NOTABLE,
+            "company.asked",
+            f"The {ours} asks for {wanted} by her boat. They are yours to give: 'send the boat "
+            f"to the {ours} with <so many> hands' lends them, in your own boat.",
+            data={"from": str(getattr(own, "id", "")), "asked": wanted},
+        )
+        raise OrderError(
+            f"The {her}'s captain holds his own station: her hands are his to give, and he is "
+            "asked. They come by his word, in his boat; ours is not sent for them."
+        )
+    if _in_company(root, own, vessel) or _beyond_her_pumps(target):
+        return
+    raise OrderError(
+        f"The {her} is not under our orders nor in company with us, and is in no distress: her "
+        "hands are her captain's to lend, by his own boat. The boat is not sent."
+    )
+
+
+def _of_our_side(world: Any, target: Any, said: str) -> None:
+    """A loan of hands is to a ship of our own side: refused to any other, in words."""
+    from freesail.world.boats import _called_hull
+
+    vessel = getattr(target, "vessel", None)
+    own = getattr(world, "own", None)
+    nation = str(getattr(vessel, "nation", "") or "")
+    mine = str(getattr(getattr(own, "vessel", None), "nation", "") or _own_nation(world))
+    if not nation or nation != mine:
+        raise OrderError(
+            f"The {_called_hull(world, world, target, said)} is not of our side: no hands of "
+            "ours are lent to her. The boat is not sent."
+        )
+
+
+def _take_words(take: tuple[Any, ...]) -> str:
+    from freesail.world.dealings import _take_words as words
+
+    return words(take)
+
+
+def _own_nation(world: Any) -> str:
+    scenario = getattr(world, "scenario", None)
+    return str(getattr(scenario, "nation", "") or getattr(world, "nation", "") or "")
+
+
+def _in_company(root: Any, own: Any, vessel: Any) -> bool:
+    """Whether she is under our orders, or of the same set as we are."""
+    sets = getattr(root, "squadrons", None)
+    me = str(getattr(getattr(own, "vessel", None), "id", "") or getattr(own, "id", "") or "")
+    if vessel is None or not me:
+        return False
+    if str(getattr(vessel, "under_orders_of", "") or "") == me:
+        return True
+    if sets is None:
+        return False
+    hers, mine = sets.of(str(vessel.id)), sets.of(me)
+    return hers is not None and hers is mine
+
+
+def _beyond_her_pumps(hull: Any) -> bool:
+    """Whether the water is gaining on her beyond what her pumps free (`world.water`)."""
+    extra = getattr(getattr(hull, "ship", None), "extra", None) or {}
+    if extra.get("foundered"):
+        return True
+    water = getattr(hull, "water", None)
+    state = getattr(water, "state", None)
+    st = state() if callable(state) else state
+    return st is not None and getattr(st, "pumps_lost_tick", None) is not None
+
+
+def _boat_sent_by_name(ship: Any, order: Any) -> Any:
+    """The boat of hers that `send the <boat> ...` names ("send the long-boat ashore"), or None
+    where the order says only "the boat"; refused in words for a boat she does not carry."""
+    from types import SimpleNamespace
+
+    from freesail.world.boats import boat_named
+
+    low = " ".join(str(order.said or order.text or "").lower().split())
+    m = re.match(r"send (?:the |a )?(?P<boat>[a-z' -]+?) (?:ashore|to|with|for|in)\b", low)
+    key = m.group("boat").strip() if m else ""
+    if not key or key == "boat":
+        return None
+    named = boat_named(SimpleNamespace(ship=ship), key)
+    if named is None:
+        raise OrderError(f"She carries no {key}; the boat is not sent.")
+    return named
+
+
 def _names(words: str) -> list[str]:
     out: list[str] = []
     for name in re.split(r"\s*,\s*|\s+and\s+", " ".join(str(words).split()).strip(" .")):
@@ -410,6 +645,12 @@ def execute(ship: Any, order: Order) -> Result:
                 text += f" ('{wants}' not carried out: {e})"
         return "port.pilot_answered", text, {"verb": verb, "level": 1} | data
     if verb == "send the boat":
+        named = _boat_sent_by_name(ship, order)
+        if named is not None:
+            # A BOAT NAMED IS THE ONE NAMED (carried fault 631; player A: `send the long-boat
+            # ashore` sent the jolly boat): her record takes the boat named, for the order
+            # given in this second (`Dealings.boat_spec`)
+            ports.__dict__["_boat_named"] = (named.id, int(world_of(ship).clock.tick))
         phrase = order.verb_phrase
         words = rest
         for lead in ("with the", "with", "for"):
@@ -420,16 +661,32 @@ def execute(ship: Any, order: Order) -> Result:
         if to_ship is not None:
             # package 82: the boat to another ship lying within a boat's pull, with the
             # persons named and for the persons named
-            target, carrying, fetching = to_ship
-            text, data = ports.send_boat_to(
-                target, carrying, fetching, said=sail_words(phrase, rest)
-            )
+            target, carrying, fetching, hands = to_ship
+            said = sail_words(phrase, rest)
+            if hands.get("take"):
+                # hands taken off her, or ours called home (package 151, S-B): whose word it
+                # is to take them is judged here, before any boat goes
+                from freesail.world.boats import _called_hull
+
+                w = world_of(ship)
+                kind, n, people = hands["take"]
+                _may_take_hands(w, target, hands["take"], _called_hull(w, w, target, said))
+                text, data = ports.take_off(target, kind, n, people, carrying, fetching, said=said)
+            elif hands.get("lend"):
+                _of_our_side(world_of(ship), target, said)
+                text, data = ports.lend_hands(target, hands["lend"], carrying, fetching, said=said)
+            elif hands.get("home"):
+                text, data = ports.send_hands_home(target, carrying, fetching, said=said)
+            else:
+                text, data = ports.send_boat_to(target, carrying, fetching, said=said)
+            _another_goes(world_of(ship), ports, phrase)
             return (
                 "evolution.started",
                 text,
                 {"verb": verb, "level": 1, "subjects": ["the boat"]} | data,
             )
         text, data = ports.send_boat(words)
+        _another_goes(world_of(ship), ports, phrase)
         return (
             "evolution.started",
             text,

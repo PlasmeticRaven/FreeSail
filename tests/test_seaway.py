@@ -319,7 +319,7 @@ HER_HEEL = """() => {
     return render.apply(this, arguments);
   };
   try { A.take(s); A.drawShip(); } finally { G.render = render; }
-  const speed = (s.ship.speed_through_water || 0) * 1852 / 3600;
+  const speed = s.ship.speed_through_water || 0;
   const sw = G.seawayOf(s.seaway, s.ship.heading, speed);
   return {given: given, heel: s.ship.heel, roll: G.seawayAt(sw, s.tick).roll};
 }"""

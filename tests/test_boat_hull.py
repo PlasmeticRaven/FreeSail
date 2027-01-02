@@ -73,11 +73,17 @@ def test_go_to_the_boat_mans_her_as_a_hull_and_the_drivers_follow_the_player():
     # the ship's grammar in the boat is refused naming what she has not
     e = w.submit("set the royals")
     assert e.kind == "order.rejected" and "no such part as the royals" in e.text
-    # a second boat: the barge has no file of her own
+    # a second boat: the barge, on her own file as every boat is (1 January 2027; old: refused,
+    # "has no file of her own to be a vessel by", as a boat of a game saved before it is still)
     e = w.submit("go to the barge")
     assert e.kind == "order.rejected" and "already" in e.text
     w.submit("come alongside")
     _run_until(w, lambda: not B.is_boat(w.own), 10)
+    assert w.submit("go to the barge").kind == "person.aboard"
+    assert w.own.ship.name == "the Amazon's barge" and w.own.ship.spec.oars.number == 10
+    w.submit("come alongside")
+    _run_until(w, lambda: not B.is_boat(w.own), 10)
+    next(b for b in w.ship.spec.boats if b.id == "barge").file = None
     e = w.submit("go to the barge")
     assert e.kind == "order.rejected" and "has no file of her own to be a vessel by" in e.text
     # the ship's orders are refused in words at the ship

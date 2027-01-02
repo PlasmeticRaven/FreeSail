@@ -381,3 +381,30 @@ The trunk at `f96d78994` under the join at `027e2b891`. Git stopped in one file,
 `tests/test_sail_by_name.py::test_the_guns_are_not_laid_on_a_neutral_for_the_enemy_shut_in_behind_the_land` holds it, for the guns and the boarders, and is red without the lines. No new sentence is said.
 
 **Runs,** on the joined tree, Python 3.11, the slow ones in: a sail by her name, the sail keys, ships in sight, the fight, the signal guns, the ship changed, sight, the lookout, the lead's guards, and the four pinned days that package 154 moved, at the pins they had: **564 passed, none failed.** Not run: the other eight pinned days, truth 77, the whole suite, Windows, and any test in a browser.
+
+---
+
+# The third join: the trunk at its thirteenth merge, with the boats and the night signals
+
+The trunk at `44a10808d` under the second join, `3ff21339b`. Git stopped in five files.
+
+## 1. What of the sighting is replaced, and what is left
+
+- **Replaced by `sight.sees`, one rule:** whether a ship sees a ship, which the lookout's look, the far captains' look and a ship put into the world each reckoned for themselves; and whether a ship's light is seen by night, which the lookout's look and, since carried fault 589, a far consort each asked of `ships.light_seen`. That function is gone.
+- **Left as it was:** the horizon's own sum (`geo.horizon_nm`), which the rule reads; what is heard in a fog; and the chart's marks, land and lights (`Chart.in_sight`), which ask nothing of the land between (fault 647, the owner's to say).
+
+## 2. Where the two met
+
+- **A light by night (`ships.py`, `signalling.py`).** The far consort's look for a signal's lights (589) asked a distance and the weather. It asks `Vessels.look_for` now: her hull first, then her light as far as a lantern carries, and the land hides either. So a consort behind a head reads no night signal, sailed whole or by her plan; in the open both read it as far as before. `ships.light_has` is the light's part of the question, and the lookout's look asks it too.
+- **A ship shut in, and then her light (`lookout.py`), where git showed nothing.** By 588 what is seen of a ship after she is lost is not known for hers. By package 154 a ship shut in is not lost for half an hour, so her light, opening by night with her hull too far to be seen, would have had her sail's key. She is lost from that look: the lookout has a light and no more. A sail let go after the half hour is marked lost too. A ship whose hull opens is known again as before.
+- **The captor of a struck ship (`captains.py`).** The boats' side has him fill away first where he lies hove to and she is beyond a boat's pull; this side has him go by what he has of her. Both, so that he fills away for one he cannot see also.
+- **The coxswain (`boats.py`).** He looks for the ship he pulls for, and goes alongside her only as he sees her; and another ship's people are taken aboard though the boat's own ship is gone. Git had merged a use of `minute` where the other side had taken the name away: every boat with a mark would have stopped the game. It is put back.
+- **The tests of the night signals:** both sides' kept.
+
+## 3. Tests added
+
+In `tests/test_signal_guns.py`: a consort sailed by her plan reads no night signal through a headland, and reads it in the open; a light that opens of a ship shut in is not known for hers. In `tests/test_sight.py`: the captor fills away first. Each is red without its lines. No new sentence is said.
+
+## 4. Runs
+
+On the joined tree, Python 3.11, the slow ones in: the night signals and the signals, sight, one water, the lookout, ships in sight, a sail by her name, the sail keys, the ship changed, the boats, the fight, the far fight, the prizes, the primer, the lead's guards, the twelve pinned days and truth 77: **2372 passed, none failed**, and no pin moved by the join. Not run: the whole suite, Windows, and any test in a browser.

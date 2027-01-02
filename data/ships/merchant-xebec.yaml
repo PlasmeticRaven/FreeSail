@@ -752,12 +752,12 @@ pumps:
   hands: 2
 # The boats (package 35, spec M5 §23): their lengths by Luce 1866's rule ('Boats', 'Rules for Size of Boats for Ships-of-War': the launch 2.6 times the square root of the ship's length, the cutters 0.9 of it), the allowance after Steel 1794 vol. II and Falconer 1780 (BOAT, PINNACE, YAWL), the oars a thwart to three feet, the tons by Luce's weight rule for the boat herself; see tools/gen_ships.py.
 boats:
-# Her one boat, a yawl of 16 ft, the house's yawl's file (JUDGEMENT; Xeb-D §14, the tartane's road). Griped on deck at the start, as every ship's boat is (the owner's B-1), hoisted out by order and in again.
+# Her one boat, a long-boat of 18 ft, as the bilander's (JUDGEMENT; Xeb-D §14 has a yawl of 16 ft, which could not carry her kedge). Griped on deck at the start, as every ship's boat is (the owner's B-1), hoisted out by order and in again.
 - id: boat
-  kind: yawl
+  kind: launch
   name: the boat
-  length_ft: 16.0
-  oars: 4
-  crew: 5
-  tons: 0.1
-  file: data/ships/boat-yawl-16.yaml
+  length_ft: 18.0
+  oars: 6
+  crew: 7
+  tons: 0.4
+  file: data/ships/boat-launch-18.yaml

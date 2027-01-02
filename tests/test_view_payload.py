@@ -809,7 +809,8 @@ def test_the_coast_route_serves_metres_from_her_and_nothing_of_the_globe():
     assert got.status_code == 200
     served = got.json()
     assert served == viewer_coast.coast_view(world)
-    assert set(served) == {"tick", "rings"} and served["rings"]
+    # and the marks in sight, as solids with no name (package 155; tests/test_marks_in_sight.py)
+    assert set(served) == {"tick", "rings", "marks"} and served["rings"]
     for ring in served["rings"]:
         assert set(ring) == {"half_m", "cell_m", "mid_m", "n", "kinds", "heights_dm"}
         cells = [r[1] for r in viewer_coast.RINGS]
