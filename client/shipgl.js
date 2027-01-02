@@ -561,13 +561,18 @@
    *  heights each piece is a trapezium whose corners lie on the outline at those heights, laid
    *  as two triangles, on its inboard diagonal. {pts, tris}, or null where the outline seen square from abeam is not a
    *  plain one (a strip carried round the quarter to the middle line), for the ear-clip. */
-  function ruledTriangles(pts) {
+  function ruledTriangles(pts, round) {
     var n = pts.length;
     if (n > 3 && Math.abs(pts[0][0] - pts[n - 1][0]) + Math.abs(pts[0][1] - pts[n - 1][1]) + Math.abs(pts[0][2] - pts[n - 1][2]) < 1e-9) n -= 1;
     if (n < 3) return null;
-    var flat = [];
+    var flat = [], athwart = [];
     for (var i = 0; i < n; i++) flat.push([pts[i][0], pts[i][2]]);
-    if (!simple(flat)) return null;
+    // the strip carried round: an edge that runs square athwart her is a point from abeam
+    if (round) for (i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      if (Math.abs(flat[i][0] - flat[j][0]) + Math.abs(flat[i][1] - flat[j][1]) < 1e-6) athwart.push(i);
+    }
+    if (!simple(flat.filter(function (p, k) { return athwart.indexOf(k) < 0; }))) return null;
     var levels = flat
       .map(function (p) {
         return p[1];
@@ -621,8 +626,34 @@
         });
       }
     }
+    // and the piece that lies level under each edge that runs athwart, to the outline across from it
+    athwart.forEach(function (e) {
+      var z = flat[e][1], over = null;
+      for (var f = 0; f < n; f++) {
+        var a = pts[f], b = pts[(f + 1) % n];
+        if (Math.abs(b[2] - a[2]) < 1e-9 || Math.min(a[2], b[2]) > z + 1e-9 || Math.max(a[2], b[2]) < z - 1e-9) continue;
+        var t = (z - a[2]) / (b[2] - a[2]), x = a[0] + (b[0] - a[0]) * t, far = Math.abs(x - flat[e][0]);
+        if (far > 1e-6 && (!over || far < over.far)) over = { far: far, at: [x, a[1] + (b[1] - a[1]) * t, z] };
+      }
+      if (over) tris.push([out.push(pts[e]) - 1, out.push(pts[(e + 1) % n]) - 1, out.push(over.at) - 1]);
+    });
     return tris.length ? { pts: out, tris: tris } : null;
   }
+
+  /** A strip carried round her quarter to the middle line along the foot of her transom, as
+   *  `ruledTriangles` lays any other, where that is a square metre less than its ear-clip: the ear-clip
+   *  had laid chords across the side's round there, which stood within her and crossed the rooms she
+   *  has behind it (up to 0.43 m into the 74's wardroom, right across the 64's stern). Null else. */
+  function roundOf(pts) {
+    var kept = roundKept && roundKept.get(pts);
+    if (kept !== undefined) return kept;
+    var laid = ruledTriangles(pts, true);
+    if (laid && areaOf(pts, trianglesOf(pts)) - areaOf(laid.pts, laid.tris) < 1) laid = null;
+    if (laid) laid.clipped = true;
+    if (roundKept) roundKept.set(pts, laid);
+    return laid;
+  }
+  var roundKept = typeof WeakMap === "function" ? new WeakMap() : null;
 
   // a figure laid by `ruledTriangles`: her side's strips, and the wales and bands on them
   function ruled(f) {
@@ -641,8 +672,9 @@
    *  hair, and the sky showed through her side in single pixels. A triangle with another strip's
    *  corner on its edge is cut there to the corner across from it: the same plane, the
    *  same edge, and the very same point on both sides of the seam. A strip whose outline is not a
-   *  plain one is ear-clipped, and meets its neighbours alike (`clipped`: lit flat, as it was). */
-  function seamed(figs, idx) {
+   *  plain one is ear-clipped, and meets its neighbours alike (`clipped`: lit flat, as it was); or, where
+   *  a wardroom lies behind her side (`round`), laid round her quarter as `roundOf` has it. */
+  function seamed(figs, idx, round) {
     var out = {}, families = {};
     idx.forEach(function (fi) {
       var f = figs[fi];
@@ -652,14 +684,14 @@
     });
     Object.keys(families).forEach(function (name) {
       var strips = families[name], first = figs[strips[0]].pts, kept = seamsKept && seamsKept.get(first);
-      var same = kept && kept.from.length === strips.length && strips.every(function (fi, k) {
+      var same = kept && kept.round === !!round && kept.from.length === strips.length && strips.every(function (fi, k) {
         return kept.from[k] === figs[fi].pts;
       });
       if (!same) {
         var from = strips.map(function (fi) {
           return figs[fi].pts;
         });
-        kept = { from: from, plates: seamsOf(from) };
+        kept = { from: from, round: !!round, plates: seamsOf(from, round) };
         if (seamsKept) seamsKept.set(first, kept);
       }
       strips.forEach(function (fi, k) {
@@ -671,10 +703,11 @@
   // a family's plates, kept while its strips are the same, as each strip's own triangles are
   var seamsKept = typeof WeakMap === "function" ? new WeakMap() : null;
 
-  /** The strips of one family, each an outline's points, as triangles that meet (`seamed`). */
-  function seamsOf(strips) {
+  /** The strips of one family, each an outline's points, as triangles that meet (`seamed`);
+   *  `round`: those carried round her quarter laid by `roundOf` where they need it. */
+  function seamsOf(strips, round) {
     var laidAs = strips.map(function (pts) {
-      return ruledOf(pts) || { pts: pts, tris: trianglesOf(pts), clipped: true };
+      return ruledOf(pts) || (round && roundOf(pts)) || { pts: pts, tris: trianglesOf(pts), clipped: true };
     });
     var corners = [].concat.apply([], laidAs.map(function (r) {
       return r.pts;
@@ -1547,7 +1580,7 @@
     var stops = null; // her masts as the sails meet them (`sparStops`), when a sail is laid
     // her hull's light (step 3; V-g46, nudge 205): each figure flat by its own normal, the
     // pilot's, unless `opts.hull` is "smooth", step 1's light across her stations
-    var plates = seamed(figs, idx);
+    var plates = seamed(figs, idx, !!(skeleton.rooms && skeleton.rooms.under));
     var normalAt = opts.hull === "smooth" ? ruledNormals(figs, idx, plates) : null;
     // the press, on unless `opts.aback` is false (a tester's `&aback=0`): with it off, her sails
     // are laid as step 1 laid them, the backed tint with them, as the pilot's were without it
