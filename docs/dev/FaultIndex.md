@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 113 | 91 | 51 | 36 | 136 |  | 427 |
+| OPEN | 114 | 91 | 51 | 36 | 136 |  | 428 |
 | IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
 | MENDED | 64 | 2 |  | 2 | 4 | 100 | 172 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 225 | 100 | 53 | 40 | 142 | 115 | 675 |
+| **All** | 226 | 100 | 53 | 40 | 142 | 115 | 676 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -712,6 +712,7 @@
 | 673 | a course shaped while she is in stays is given the leeway of the tack she is leaving | OPEN | package 134 (bundle 2) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 674 | when `come_to_anchor` stands back for better water nobody braces her yards: she lies aback and drifts ashore | OPEN | package 134 (bundle 2; after a look on the join's code) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 675 | a course shaped when she has paid off, which the helm alone can lay, is not asked for water: she stands on to the rock (Falmouth, the owner's road out) | OPEN | the chart session (in the join of the three, or first above it) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 676 | he commands a second ship and the player follows his first: the save follows the first by checkpoint and the second by transcript and acts, and the game parts | OPEN | package 151 (after its stack) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
