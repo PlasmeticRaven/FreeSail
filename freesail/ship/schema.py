@@ -2124,6 +2124,10 @@ CABIN_KEYS: dict[str, tuple[str, ...]] = {
     "gallery_foot": ("z",),
     # where the lockers under her stern windows begin, where that is not her deck's after end
     "lockers": ("x",),
+    # an open gallery across her stern abaft the cabin, as ships of the line of before about 1800
+    # had: where the bulkhead before it stands, which has the cabin's windows, and the height of the
+    # gallery's rail
+    "stern_gallery": ("x", "z"),
     # under a flush deck, the skylight in it: its ends, its half breadth, and its coaming's height
     "skylight": ("x_aft", "x_fore", "half_breadth", "height"),
 }

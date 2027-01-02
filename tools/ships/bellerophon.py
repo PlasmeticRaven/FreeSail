@@ -578,9 +578,10 @@ CABIN_NOTE = (
     "Her captain's rooms on the quarterdeck, under the poop: the great cabin's wall, the coach "
     "before it from side to side of her, a pair of doors a side in each (the Elephant's "
     "quarterdeck as built, 1786, of her class: the reverse of ZAZ1247, which names them). Her "
-    "windows are her stern's upper row and the upper tier of her galleries, as form.stern has "
-    "them; where the lockers under them begin is judgement. Read and cited, Crown copyright. Drawn "
-    "only."
+    "windows are her stern's upper row, as form.stern has them, set in the screen bulkhead before "
+    "an open stern gallery (both there and on ZAZ1359, which has the rail 3.3 ft high), and the "
+    "upper tier of her quarter galleries; where the lockers begin is judgement. Read and cited, "
+    "Crown copyright. Drawn only."
 )
 WARDROOM_NOTE = (
     "Her wardroom, the officers' mess, on the upper deck under her captain's rooms: its wall with "
@@ -589,10 +590,10 @@ WARDROOM_NOTE = (
     "them), and the cover of the rudder's head (ZAZ1359). No cabin is drawn in it on the sheet. "
     "Where the lockers begin is judgement. Read and cited, Crown copyright. Drawn only."
 )
-# Where the lockers under each row of her stern windows begin, feet from AP: some two feet before
-# her stern at the height of the seat (judgement; no sheet draws a locker). Her quarterdeck's line
-# is taken on to them.
-LOCKERS_FT = {"cabin": -7.2, "wardroom": -5.2}
+# Where the lockers under each row of her stern windows begin: the cabin's 1.8 ft before the screen
+# bulkhead, the wardroom's at 5.2 ft abaft AP, some two feet before her stern at the height of the
+# seat (judgement; no sheet draws a locker).
+LOCKERS_FT = {"cabin": 1.8, "wardroom": -5.2}
 
 
 def aft_rooms():
@@ -602,10 +603,16 @@ def aft_rooms():
     slope = (deck[0][1] - deck[1][1]) / (deck[1][0] - deck[0][0])
     head_x, head_half, head_high = ward["rudder_head"]
     under_it = z_m(deck[0][1] + slope * (deck[0][0] - head_x))
+    # the stern gallery's rail, over her quarterdeck where that ends at the screen bulkhead
+    quarterdeck = DECKS_FT["quarterdeck"]
+    rises = (quarterdeck[0][1] - quarterdeck[1][1]) / (quarterdeck[1][0] - quarterdeck[0][0])
+    at_screen = quarterdeck[0][1] + rises * (quarterdeck[0][0] - cap["screen"])
+    rail = z_m(at_screen + cap["gallery_rail"][1])
     cabin = {
         "wall": [x_m(cap["wall"])],
         "doors": [cap["doors"][0] * FT, cap["doors"][1] * FT],
-        "lockers": [x_m(LOCKERS_FT["cabin"])],
+        "lockers": [x_m(cap["screen"] + LOCKERS_FT["cabin"])],
+        "stern_gallery": [x_m(cap["screen"]), rail],
     }
     wardroom = {
         "wall": [x_m(ward["wall"])],

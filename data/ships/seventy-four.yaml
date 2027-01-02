@@ -67,7 +67,7 @@ hull:
     - 13.81
     quarterdeck:
     - -18.27
-  # Her captain's rooms on the quarterdeck, under the poop: the great cabin's wall, the coach before it from side to side of her, a pair of doors a side in each (the Elephant's quarterdeck as built, 1786, of her class: the reverse of ZAZ1247, which names them). Her windows are her stern's upper row and the upper tier of her galleries, as form.stern has them; where the lockers under them begin is judgement. Read and cited, Crown copyright. Drawn only.
+  # Her captain's rooms on the quarterdeck, under the poop: the great cabin's wall, the coach before it from side to side of her, a pair of doors a side in each (the Elephant's quarterdeck as built, 1786, of her class: the reverse of ZAZ1247, which names them). Her windows are her stern's upper row, as form.stern has them, set in the screen bulkhead before an open stern gallery (both there and on ZAZ1359, which has the rail 3.3 ft high), and the upper tier of her quarter galleries; where the lockers begin is judgement. Read and cited, Crown copyright. Drawn only.
   cabin_m:
     deck: quarterdeck
     wall:
@@ -76,7 +76,10 @@ hull:
     - 1.83
     - 1.25
     lockers:
-    - -27.8
+    - -26.73
+    stern_gallery:
+    - -27.28
+    - 6.85
   # On her upper deck under the forecastle, before the wall there: the stove and its chimney, the boatswain's cabin to larboard and the carpenter's to starboard, and the posts of the topsail-sheet bitts about the fore mast (the Elephant's upper deck as built, 1786, of her class: the reverse of ZAZ1247, which names them; the stove's height off ZAZ1359); and the sick berth's canvas, on no sheet of hers, where ships of the line had it from about 1798 (judgement). Her riding bitts, her manger and her bowsprit's heel are on her lower deck. Read and cited, Crown copyright. Drawn only.
   galley_m:
     stove:

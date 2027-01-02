@@ -60,6 +60,8 @@
   var OUT_M = 0.1;
   // what a room gives back of its own light, by the room: the cabin, a gallery, the rooms before it
   var BACK = { cabin: 0.46, gallery: 0.5, fore: 0.26, gun_deck: 0.18 };
+  // how far apart the balusters of a stern gallery stand (judgement)
+  var BALUSTER_M = 0.24;
   // what of a room a gun takes, run in and secured: to each side of its port, and in from her side
   // (judgement)
   var GUN_M = [0.5, 2.9];
@@ -75,7 +77,7 @@
     panel: "the cabin's side", dado: "the cabin's side", rail: "the cabin's side", head: "the deck over, from beneath", beam: "a deck beam",
     boards: "the deck", light_square: "a painted floor cloth", dark_square: "a painted floor cloth", door: "a door", locker: "a locker under the stern windows",
     seat: "a locker under the stern windows", wood: "furniture", leather: "furniture", chart: "a chart", lamp: "a lamp", cover: "the cover of the rudder's head", skylight: "her skylight",
-    linen: "the captain's cot", pantry: "the officers' pantry", captains_pantry: "the captain's pantry", mess: "the wardroom's table", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern", rails: "a rail of hers",
+    linen: "the captain's cot", walk: "her stern gallery", breast: "her stern gallery's rail", pantry: "the officers' pantry", captains_pantry: "the captain's pantry", mess: "the wardroom's table", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern", rails: "a rail of hers",
   };
 
   function at(points, x) {
@@ -165,7 +167,8 @@
       side: side,
       // the stern's line at a height, its outside and the lining; with no windows in it, a bulkhead
       // abaft the lockers
-      stern: function (z) { return band < 0 ? Math.max(at(line, z), end - SEAT_M - LINING_M) : at(line, z); },
+      // (or the bulkhead before her open stern gallery, which has the windows)
+      stern: function (z) { return C.stern_gallery ? C.stern_gallery[0] : band < 0 ? Math.max(at(line, z), end - SEAT_M - LINING_M) : at(line, z); },
       // where the lining of her side stands: within the side, and aft where the stern closes it; a little
       // deeper on a deck above her upper, whose side the view lays in large pieces at her quarter, up to
       // 14.3 cm within its own line (the razee's)
@@ -186,6 +189,7 @@
     S.eye = tenth(S.deck(S.end) + 1.6);
     S.high = tenth(S.head(S.end));
     S.sternLights = band < 0 ? [] : Galleries.sternLights(stern.lights_m[band]);
+    S.walk = C.stern_gallery ? { rail: C.stern_gallery[1], stern: function (z) { return at(line, z); } } : null;
     S.sky = C.skylight ? skyOf(C.skylight, function (x) { return at(over, x); }) : null;
     S.galleryLights = Q ? Q.lights : [];
     // a door's height, where the deck over leaves it that
@@ -283,6 +287,7 @@
       holes.push({ sign: sign, quad: [[S.way[0], S.way[2]], [S.way[1], S.way[2]], [S.way[1], S.way[3]], [S.way[0], S.way[3]]] });
     });
     if (S.sky) skylight(shell, holes, panes, S.sky);
+    if (S.walk) sternGallery(shell, holes, S);
     // the doors of the fore bulkhead as they are seen from the gun deck, shut
     if (!cleared) [-1, 1].forEach(function (sign) {
       var g = [sign * S.doors[0] - S.doors[1] / 2, sign * S.doors[0] + S.doors[1] / 2], z0 = S.deck(S.fore) + 0.01;
@@ -294,6 +299,35 @@
     // the captain's pantry, built out from the wardroom's wall about the mizen
     if (S.pantries && !cleared) box(shell, [S.fore, S.pantries[1]], [-S.pantries[2], S.pantries[2]], [S.deck(S.pantries[1]) - 0.05, S.head(S.fore)], "panel", WHAT.captains_pantry, "-x-z+z");
     return { key: key, shape: S, cleared: !!cleared, shell: shell, holes: holes, panes: panes, windows: windowsOf(S), made: null, graph: graph };
+  }
+
+  /** Her open stern gallery from without: her stern cut away from its floor to the deck over, as broad as her
+   *  row of windows and a little more; the bulkhead before it, with the cabin's windows in it; its floor, its
+   *  ends and what is over it; and the rail with its balusters along her stern (the *Elephant*'s quarterdeck,
+   *  ZAZ1247's reverse, and ZAZ1359, for the gallery and the rail's height; the balusters are judgement). */
+  function sternGallery(shell, holes, S) {
+    var W = S.walk, x = S.stern(0), wide = S.sternLights[S.sternLights.length - 1][1] + 0.22, z0 = S.deck(S.end) + 0.04, z1 = S.head(S.end) - 0.04, k;
+    holes.push({ across: true, quad: [[-wide, z0], [wide, z0], [wide, z1], [-wide, z1]] });
+    sheet(shell, [-wide, wide], [z0, z1], S.sternLights, function (y, z) { return [x, y, z]; }, [-1, 0, 0], "panel", WHAT.walk, 0.8);
+    [[z0, 1, "boards"], [z1, -1, "deckhead"]].forEach(function (e) {
+      sheet(shell, [0, 1], [-wide, wide], [], function (t, y) { return [lerp(W.stern(e[0]), x, t), y, e[0]]; }, [0, 0, e[1]], e[2], WHAT.walk, 0.8);
+    });
+    [1, -1].forEach(function (s) {
+      sheet(shell, [0, 1], [z0, z1], [], function (t, z) { return [lerp(W.stern(z), x, t), s * wide, z]; }, [0, -s, 0], "panel", WHAT.walk, 0.8);
+    });
+    // the rail, and the balusters under it, as they stand on her stern's own slope
+    var at = function (z) { return W.stern(z) + 0.02; }, many = Math.round((2 * wide) / BALUSTER_M);
+    box(shell, [at(W.rail), at(W.rail) + 0.12], [-wide, wide], [W.rail - 0.07, W.rail], "moulding", WHAT.breast, "-y+y");
+    box(shell, [at(z0), at(z0) + 0.1], [-wide, wide], [z0, z0 + 0.05], "moulding", WHAT.breast, "-y+y-z");
+    for (k = 1; k < many; k++) {
+      var y = -wide + (2 * wide * k) / many, a = at(z0 + 0.05), b = at(W.rail - 0.07), h = 0.022;
+      [[-h, -1, 0], [h, 1, 0]].forEach(function (e) {
+        shell.push({ pts: [[a, y + e[0], z0 + 0.05], [a + 0.05, y + e[0], z0 + 0.05], [b + 0.05, y + e[0], W.rail - 0.07], [b, y + e[0], W.rail - 0.07]], n: [0, e[1], 0], cls: "moulding", what: WHAT.breast });
+      });
+      [[0, -1], [0.05, 1]].forEach(function (e) {
+        shell.push({ pts: [[a + e[0], y - h, z0 + 0.05], [a + e[0], y + h, z0 + 0.05], [b + e[0], y + h, W.rail - 0.07], [b + e[0], y - h, W.rail - 0.07]], n: [e[1], 0, 0], cls: "moulding", what: WHAT.breast });
+      });
+    }
   }
 
   /** Her skylight `K` from without: its coaming and its two gables, the bars of its lids and their glass,

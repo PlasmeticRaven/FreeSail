@@ -17,7 +17,8 @@ the 74 *Bellerophon* of `seventy-four.yaml`.
   the sick berth's cots between her guns; not the riding bitts nor the manger, which are a deck
   below; all of it within her side, and lit through the door and by her ports.
 - **Her captain's rooms** are on her quarterdeck under the poop, and **her wardroom** under them on
-  the upper deck, each with its own row of her stern's windows and its own tier of her galleries;
+  the upper deck, each with its own row of her stern's windows, his before an open stern gallery
+  with its rail, and its own tier of her quarter galleries;
   all of each within her; nothing set where a gun stands; the officers sent to their mess are in it,
   by the game's own word and place for it.
 - **Her rooms' figures**, off the decks of the *Elephant*, lie within her: her walls across on their
@@ -172,7 +173,7 @@ def test_no_shroud_of_hers_goes_through_a_braced_sail(rig_page, tack, aback):  #
 
 OPENED = """
   const I = require(d.inside), sk = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, sk);
-  const over = o.inside.faces.filter(f => f.cls === 'deckhead');
+  const over = o.inside.faces.filter(f => f.cls === 'deckhead' && !/gallery/.test(f.what));
   const at = f => { const x = f.pts.map(p => p[0]);
     return [Math.min(...x), Math.max(...x), f.pts[0][2]]; };
   const walls = o.inside.faces.filter(f => f.cls === 'wall').map(f => [f.pts[0][0], f.n[0]]);
@@ -286,7 +287,8 @@ ROOMS = """
     m.faces.forEach(f => { n[f.cls] = (n[f.cls] || 0) + 1; f.pts.forEach(p => {
       const [x, y, z] = p, a = Math.abs(y), side = S.side(Math.max(x, S.stern(z) + 0.05), z);
       const box = a < G.out && x > G.x[0] - 0.6 && x < G.x[1];
-      if (!p.every(isFinite) || (a > side + 0.03 && !box) || x < S.stern(z) - 0.01
+      const aft = (box && S.walk ? S.walk : S).stern(z); // her quarter galleries run aft past it
+      if (!p.every(isFinite) || (a > side + 0.03 && !box) || x < aft - 0.01
         || x > S.fore + 0.01 || z > S.head(x) + 0.04 || z < S.deck(Math.max(x, S.end)) - 0.6)
         out.push([f.what, p.map(v => +v.toFixed(2))]); }); });
     const hits = R.stands.filter(t => !S.guns.includes(t) && S.guns.some(g =>
@@ -314,8 +316,10 @@ def test_her_captains_rooms_and_her_wardroom_lie_within_her(tmp_path, cleared):
     data = {**_guns(_sails_set(SEVENTY_FOUR, True), "secured"), "cleared": cleared}
     got = _node(tmp_path, data, ROOMS)
     assert got["ids"] == ["cabin", "wardroom", "forecastle"]
-    # eight lights across her stern in each row, three to a gallery in each tier, and none blind
-    assert got["across"] == 16 and got["panes"] == 16 + 2 * 2 * 3 and got["blind"] == 0
+    # eight lights across her stern in each row, the upper set in the bulkhead before her open
+    # stern gallery, which is one cut in her stern; three to a quarter gallery in each tier; and
+    # none blind
+    assert got["across"] == 16 + 1 and got["panes"] == 16 + 2 * 2 * 3 and got["blind"] == 0
     for room, deck, row, guns in (("cabin", "quarterdeck", 1, 4), ("wardroom", "upper", 0, 4)):
         r = got[room]
         assert r["out"] == [] and r["lit"], room
@@ -329,6 +333,31 @@ def test_her_captains_rooms_and_her_wardroom_lie_within_her(tmp_path, cleared):
     assert got["cabin"]["named"] == "in her great cabin"
     assert got["wardroom"]["named"] == "in her wardroom"
     assert cleared or got["wardroom"]["table"] > got["cabin"]["table"], "a chair to each officer"
+
+
+WALK = """
+  const I = require(d.inside), o = I.opened(d.graph, P.buildSkeleton(d.graph, d.snap));
+  const at = w => o.inside.faces.filter(f => f.what === w).map(f => f.pts).flat();
+  const ends = (L, i) => [Math.min(...L.map(p => p[i])), Math.max(...L.map(p => p[i]))];
+  const walk = at('her stern gallery'), rail = at("her stern gallery's rail");
+  return {walk: [0, 1, 2].map(i => ends(walk, i)), rail: [0, 1, 2].map(i => ends(rail, i))};
+"""
+
+
+@needs_node
+def test_her_stern_gallery_lies_between_the_bulkhead_and_her_stern(tmp_path):
+    hull = load_spec(SHIPS / SEVENTY_FOUR).hull
+    (screen, top), decks = dict(hull.cabin_m)["stern_gallery"], dict(hull.profile.decks_m)
+    got = _node(tmp_path, _guns(_sails_set(SEVENTY_FOUR, True), "secured"), WALK)
+    (aft, fore), (larboard, starboard), (floor, over) = got["walk"]
+    stern = min(x for x, z in hull.profile.stern_m if 5.5 < z < 7.9)
+    assert fore == pytest.approx(screen) and stern <= aft < screen - 1.0
+    assert -larboard == pytest.approx(starboard) and 3.0 < starboard < 4.0
+    deck = decks["quarterdeck"][0][1]
+    assert deck < floor < deck + 0.1 and over < decks["roundhouse"][0][1]
+    # its rail by her stern, a yard and a foot over the floor (ZAZ1359)
+    assert got["rail"][2][1] == top == pytest.approx(floor + 1.0, abs=0.05)
+    assert got["rail"][0][1] < screen - 0.5
 
 
 def test_the_officers_mess_is_her_wardroom_by_the_games_own_place():

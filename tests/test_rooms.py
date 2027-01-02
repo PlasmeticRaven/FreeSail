@@ -45,10 +45,13 @@ def _rooms(tmp_path, body: str, guns: str = "secured", **extra) -> Any:
 
 # -- her file ------------------------------------------------------------------------------------
 
+# what of a cabin's keys the frigate has not: her lockers begin at her deck's end
+NOT_HERS = ("lockers", "stern_gallery", "skylight")
+
 
 def test_the_frigates_file_gives_her_rooms_with_their_source():
     rooms = dict(load_spec(SHIPS / FRIGATE).hull.cabin_m)
-    assert list(rooms) == [k for k in CABIN_KEYS if k not in ("lockers", "skylight")]
+    assert list(rooms) == [k for k in CABIN_KEYS if k not in NOT_HERS]
     assert all(len(rooms[k]) == len(CABIN_KEYS[k]) for k in rooms)
     # the coach to larboard with the mizzen, the bed place to starboard (ZAZ2564)
     assert (
