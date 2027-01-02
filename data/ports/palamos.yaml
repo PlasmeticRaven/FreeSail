@@ -54,6 +54,11 @@ shore:
   name: the mole of Palamos
   lat_deg: 41.8470
   lon_deg: 3.1290
+landing:                         # tools/landing_places.py
+  lat_deg: 41.84560
+  lon_deg: 3.12687
+  by: [[41.84542, 3.12638]]
+  words: "the nearest the boat comes to the town's mark, 1.3 cables from it: a pull of 0.3 miles in 2 legs"
 
 pilot:
   station: palamos-road

@@ -48,6 +48,10 @@ shore:
   name: the landing at the little port of Favignana
   lat_deg: 37.9290
   lon_deg: 12.3270
+landing:                         # tools/landing_places.py
+  lat_deg: 37.92946
+  lon_deg: 12.32713
+  words: "the nearest the boat comes to the town's mark, 0.3 cables from it: a pull of 1.9 miles in a straight line"
 
 pilot:
   station: favignana-road

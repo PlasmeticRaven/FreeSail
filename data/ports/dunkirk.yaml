@@ -58,6 +58,10 @@ shore:
   name: the quay at Dunkirk
   lat_deg: 51.0390
   lon_deg: 2.3720
+landing:                         # tools/landing_places.py
+  lat_deg: 51.05330
+  lon_deg: 2.35696
+  words: "the nearest the boat comes to the town's mark, 10.3 cables from it: a pull of 0.6 miles in a straight line; the sand dries 2 cables out"
 
 pilot:
   station: dunkirk-road

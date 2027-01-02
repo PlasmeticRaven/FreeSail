@@ -44,6 +44,11 @@ shore:
   name: the landing at Ceuta
   lat_deg: 35.8900
   lon_deg: -5.3170
+landing:                         # tools/landing_places.py
+  lat_deg: 35.89108
+  lon_deg: -5.31411
+  by: [[35.89126, -5.31367]]
+  words: "the nearest the boat comes to the town's mark, 1.5 cables from it: a pull of 0.4 miles in 2 legs"
 
 pilot:
   station: ceuta-road

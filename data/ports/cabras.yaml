@@ -55,6 +55,11 @@ shore:
   name: the landing by the patch of yellow sand
   lat_deg: 28.4990
   lon_deg: -13.8600
+landing:                         # tools/landing_places.py
+  lat_deg: 28.49353
+  lon_deg: -13.85693
+  by: [[28.49245, -13.85570]]
+  words: "the nearest the boat comes to the town's mark, 3.7 cables from it: a pull of 0.3 miles in 2 legs"
 
 pilot:
   station: porto-de-cabras

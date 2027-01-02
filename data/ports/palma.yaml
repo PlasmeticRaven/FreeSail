@@ -50,6 +50,11 @@ shore:
   name: the mole of Palma
   lat_deg: 39.5655
   lon_deg: 2.6435
+landing:                         # tools/landing_places.py
+  lat_deg: 39.56476
+  lon_deg: 2.64304
+  by: [[39.55792, 2.63790]]
+  words: "the nearest the boat comes to the town's mark, 0.5 cables from it: a pull of 0.6 miles in 2 legs"
 
 pilot:
   station: palma-road

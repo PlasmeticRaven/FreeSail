@@ -42,6 +42,10 @@ shore:
   name: the landing at Miggiaro
   lat_deg: 36.0255
   lon_deg: 14.2985
+landing:                         # tools/landing_places.py
+  lat_deg: 36.02372
+  lon_deg: 14.30117
+  words: "the nearest the boat comes to the town's mark, 1.7 cables from it: a pull of 0.1 miles in a straight line"
 
 pilot:
   station: mgarr

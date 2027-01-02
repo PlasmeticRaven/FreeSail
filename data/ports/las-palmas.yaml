@@ -53,6 +53,10 @@ shore:
   name: the landing in the bight of La Luz
   lat_deg: 28.1420
   lon_deg: -15.4250
+landing:                         # tools/landing_places.py
+  lat_deg: 28.14236
+  lon_deg: -15.42643
+  words: "the nearest the boat comes to the town's mark, 0.8 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: puerto-de-la-luz

@@ -49,6 +49,10 @@ shore:
   name: the pier under the chapel by the castle
   lat_deg: 36.8320
   lon_deg: 11.9416
+landing:                         # tools/landing_places.py
+  lat_deg: 36.83272
+  lon_deg: 11.94047
+  words: "the nearest the boat comes to the town's mark, 0.7 cables from it: a pull of 0.9 miles in a straight line"
 
 pilot:
   station: pantelleria-road
