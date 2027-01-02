@@ -34,7 +34,6 @@ from freesail.agents.fake import HANDOVER_ASKED, Fake  # noqa: E402
 from freesail.agents.model import DATA, Reply, ToolCall  # noqa: E402
 from freesail.agents.tools import parameters_schema, tool_names  # noqa: E402
 from freesail.core.events import Severity  # noqa: E402
-from tests.systems import as_pinned  # noqa: E402
 
 COURSES = sorted((ROOT / "data" / "regatta").glob("*.yaml"))
 GGUF = "Made-Up-Model-7B-Q4_K_M.gguf"
@@ -2223,13 +2222,6 @@ def _grounded(n: int) -> Any:
     return lambda row: len(row["groundings"]) == n
 
 
-def _grounded_by_system(*, linux: int, windows: int) -> Any:
-    """A count of groundings that is each system's own, pinned exactly for each and
-    written one beside the other (`tests/systems.py`, the lead's rule of 10 December; a
-    third system is held to the span of the two)."""
-    return lambda row: as_pinned(len(row["groundings"]), linux=linux, windows=windows)
-
-
 # The lead's ruling of 12 December 2026 (A2): a COUNT or a STATE is pinned exact (groundings,
 # hits, struck or not, brought up or not, which end ended the run); a FIGURE (a share, a
 # distance, tons, a tick after more than an hour of sailing) is held to a band about its
@@ -2338,9 +2330,11 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("landfall-haze", "rules"): _pins(
         lambda r: r["ended_by"].startswith("at anchor"),
-        # a tick after more than an hour, baseline 12900 (3 h 35 m): to two minutes, a long
-        # run's last digits being the machine's; which end ended it stays exact (above)
-        _tick(lambda r: r["ended_tick"], 12900),
+        # a tick after more than an hour, baseline 13680 (3 h 48 m; 12360 before carried faults 602
+        # and 614 and 12900 before 569, as the merchant's day in thick weather, which is the same
+        # day): to two minutes, a long run's last digits being the machine's; which end ended it
+        # stays exact (above)
+        _tick(lambda r: r["ended_tick"], 13680),
         _grounded(0),
     ),
     ("lee-shore", "rules"): _pins(
@@ -2351,24 +2345,22 @@ PINS: dict[tuple[str, str], Any] = {
         _figure("her nearest to Ushant", "least_nm", 3.07, 2),
     ),
     ("long-passage", "rules"): _pins(
-        # a figure, baseline 8.9 miles to go after about 186 hours (band 8.7 to 9.1): a long
-        # run's last digits are the machine's; not finished and grounded thrice stay exact
-        # (8.7 on Linux since package 90's X-9, in the band)
+        # States, the same on both systems (the lead's ruling of 1 January 2027, for carried fault
+        # 500; laid with carried fault 569, which moves her week): she does not arrive, and she has
+        # taken the ground. She strikes coming in to the Tagus, under São Julião, within a cable of
+        # the track's own line; beyond the mark there that line has three metres at the datum and
+        # half of it forty metres to one side: carried fault 566, the chart's. (Since carried fault
+        # 567 she is by that mark, and strikes three miles farther in, set down on the shore as she
+        # gets under way from an anchor, at 645551 on Linux.) UNTIL IT IS MENDED
+        # THIS ROW HOLDS ALMOST NOTHING: a passage much worse than this one would pass it. With the
+        # track laid in water it goes red of itself, and is to be tightened to: finished, and never
+        # aground, on both systems and at the three salts of `tools/last_place.py`, which sails her
+        # as on machines that differ in the last digit of a sine. OLD: 8.9 miles to go, in a band,
+        # and her groundings counted for each system, one and one (three on Linux before package
+        # 90's X-9): a week of sailing is each machine's own in its last digits (carried faults 74
+        # and 77), and both figures followed one.
         lambda r: not r["finished"],
-        _row_figure("miles_to_go", 8.9, 1),
-        # Package 128, step 3: grounded thrice on Linux, once on Windows (the first at
-        # 641,349, 178 h 09 m), as whole-suite run 50209785101 read it there: the one test
-        # red on Windows in that run, the first time this passage was sailed on Windows
-        # (the slow tier runs there by the week and when asked). The same run passed the
-        # two lines above on Windows as they stand: not finished, and her miles to go
-        # within the band. A week of sailing is each machine's own in its last digits
-        # (carried fault 77), and here a count follows them. One reading on Windows.
-        # Package 90, X-9: once on Linux too, for three. A tack ordered with the wind abaft
-        # her beam luffs her up first (at 632,282), it ends three seconds later, and the two
-        # runs part from there. She first strikes at 640,564 for 640,585, both at five knots
-        # and a half, in one fathom for two, and bilges there (646,278) where she came off and
-        # struck twice more. Windows' one is from before X-9; it is not sailed there since.
-        _grounded_by_system(linux=1, windows=1),
+        lambda r: len(r["groundings"]) > 0,
     ),
     ("stranger-consort", "rules"): _pins(
         _limit,
@@ -2415,8 +2407,13 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("errand", "fake"): _pins(
         _limit,
-        # a figure, baseline 0.77 (band 0.75 to 0.79): a long run's last digits are the machine's
-        _figure("the first day within the ground", "share", 0.77, 2),
+        # a figure, baseline 0.86 (band 0.84 to 0.88; 0.77 before carried fault 599): a long run's
+        # last digits are the machine's. The one course he orders, for Plymouth Sound at 36000, has
+        # no room to wear: she is put about for it at once, where it was let go and he tacked her
+        # eight minutes later for the land. Either way his drill orders nothing after two boards,
+        # and she stands on as it leaves her: to sea then, past Ushant; now in with the land, and
+        # aground by Looe from 75494
+        _figure("the first day within the ground", "share", 0.86, 2),
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
     ("fight-equal", "fake"): _pins(

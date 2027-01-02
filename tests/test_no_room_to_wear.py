@@ -1,0 +1,166 @@
+"""Carried fault 599: a course she has no room to wear for is held for her, and not let go.
+
+With the land or a danger within two miles under her lee the helm does not wear her for a course
+(`navigation.no_room_to_wear`; truth 7-341). It kept her full and by on the tack she was on, and let
+the course go: a schooner weighing from Carrick Road with the wind north, given one course down the
+harbour, stood on to the west and took the ground. Now the course is held till she has the way to
+stay, and she is put about for it by the head."""
+
+from __future__ import annotations
+
+import io
+import math
+from datetime import datetime
+from typing import Any
+
+import pytest
+
+from freesail import units
+from freesail.api.session import make_world
+from freesail.core import replay
+from freesail.core.world import Scenario
+from freesail.evolutions import scripts
+from freesail.orders import navigation as N
+
+LAND = "the land a mile under her lee"
+BY_THE_STERN = "shape a course for 48 05 n 6 20 w"  # she heads NNW, the wind west: this lies SE
+
+
+@pytest.fixture(scope="module")
+def under_sail() -> bytes:
+    """A frigate under plain sail in the open sea, close-hauled on the larboard tack."""
+    w = make_world(
+        7,
+        "data/ships/frigate-36.yaml",
+        Scenario(
+            start_time=datetime(1805, 6, 14, 8, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=15.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 48.3, "lon_deg": -6.7},
+            ship_heading_deg=340.0,
+        ),
+    )
+    w.submit("set plain sail")
+    w.submit("keep her full and by")
+    w.run(1200)
+    return replay.checkpoint_bytes(w)
+
+
+def kept(under_sail: bytes, knots: float) -> Any:
+    w = replay._Unpickler(io.BytesIO(under_sail)).load()
+    replay._rebind(w)
+    w.ship.dyn.u = w.ship.dyn.speed = units.knots_to_ms(knots)
+    return w
+
+
+def shaped(under_sail: bytes, knots: float) -> tuple[Any, Any]:
+    """She is given a course that lies by the stern, at `knots`: the world, and the reply."""
+    w = kept(under_sail, knots)
+    return w, w.submit(BY_THE_STERN)
+
+
+def doing(w: Any) -> list[str]:
+    return [i.evo.id for i in w.ship.extra["evolutions"].instances]
+
+
+def test_a_course_she_has_no_room_to_wear_for_is_held_and_given_by_the_head(
+    under_sail, monkeypatch
+):
+    monkeypatch.setattr(N, "no_room_to_wear", lambda _ship: LAND)
+    w, reply = shaped(under_sail, 2.0)
+    assert f"there is no room to wear with {LAND}" in reply.text, reply.text
+    assert "to claw off until she has, then put about" in reply.text, reply.text
+    assert w.ship.extra[N.COURSE_PENDING][N.HELD_NO_ROOM]
+    began = w.clock.tick
+    while not doing(w) and w.clock.tick < began + 900:
+        w.run(1)
+    given = [e for e in w.log.all() if e.kind == "helm.course_given"]
+    assert doing(w) == ["tack"] and len(given) == 1, (doing(w), given)
+    w.run(900)
+    course = given[0].data["course_deg"]
+    assert abs(units.wrap_pi(w.ship.dyn.heading - math.radians(course))) < math.radians(6.0)
+
+
+def test_with_the_way_to_stay_she_is_put_about_for_it_at_once(under_sail, monkeypatch):
+    monkeypatch.setattr(N, "no_room_to_wear", lambda _ship: LAND)
+    w, reply = shaped(under_sail, 5.0)
+    assert f"{LAND}: she is put about by the head for it" in reply.text, reply.text
+    assert doing(w) == ["tack"]
+
+
+def test_when_the_land_is_dropped_she_is_worn_for_it(under_sail, monkeypatch):
+    """Held for want of room, she has neither the way to stay nor, for three minutes, the room."""
+    land = [LAND]
+    monkeypatch.setattr(N, "no_room_to_wear", lambda _ship: land[0])
+    w, _ = shaped(under_sail, 2.0)
+    for second in range(2 * int(N.STAY_WAIT_S) + 5):
+        if second == int(N.STAY_WAIT_S) + 10:
+            assert not doing(w) and N.COURSE_PENDING in w.ship.extra
+            land[0] = ""
+        w.ship.dyn.u = w.ship.dyn.speed = units.knots_to_ms(2.0)
+        w.run(1)
+    assert doing(w) == ["wear"]
+
+
+def test_where_a_tack_is_no_way_round_for_her_she_claws_off_as_before(under_sail, monkeypatch):
+    """A hull like to miss stays (carried fault 217), and a tack already missed."""
+    monkeypatch.setattr(N, "no_room_to_wear", lambda _ship: LAND)
+    w = kept(under_sail, 5.0)
+    course = math.radians(135.0)
+    assert N.judge_course(w.ship, course, helm_order=False).branch == "tack"
+    assert N.judge_course(w.ship, course, helm_order=False, stay_kn=math.inf).branch == (
+        "full_and_by"
+    )
+    monkeypatch.setattr(scripts, "like_to_miss_stays", lambda _ship: True)
+    assert N.judge_course(w.ship, course, helm_order=False).branch == "full_and_by"
+
+
+@pytest.mark.parametrize(("water", "tacked"), [("by the wind too", 1), ("the chart's", 0)])
+def test_a_schooner_weighs_from_carrick_road_and_is_not_carried_on_to_the_shore(
+    water, tacked, monkeypatch
+):
+    """The wind north, one course given as her anchor comes home: S by E, down the harbour. She
+    has paid off to the westward, with the shore half a mile under her lee. OLD: the course was
+    let go, and she stood on to the west and took the ground at 1,987 seconds. Given again, as
+    her captain gives it, while the tack for it waits for her people to have the anchor up, it is
+    that tack's: a second would bring her back on to the land.
+
+    Joined with carried fault 650 the chart is asked first: by the wind she would be on the shoal
+    in half a mile, and she is given SSE, the nearest course to it with two miles of water, lays it
+    by the helm when her anchor is up, and is out with no tack. So the scene is sailed twice: where
+    there is water for her by the wind, as it was, and by the chart's own."""
+    if water == "by the wind too":
+        monkeypatch.setattr(N, "_water_for_her", lambda ship, by_the_wind, course: None)
+    w = make_world(
+        7,
+        "data/ships/topsail-schooner.yaml",
+        Scenario(
+            start_time=datetime(1805, 6, 12, 11, 0),
+            wind_from_deg=0.0,
+            wind_speed_kn=12.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 50.1631, "lon_deg": -5.0345},
+            region="channel-west",
+            ports=["falmouth"],
+            ship_heading_deg=0.0,
+        ),
+    )
+    w.run(10)
+    w.submit("let go the best bower")
+    w.run(300)
+    w.submit("get under way on the starboard tack and steer s by e")
+    while w.at_anchor and w.clock.tick < 2400:
+        w.run(10)
+    w.run(60)
+    w.submit("shape a course for 50 08.54 n 5 01.50 w")
+    while N.tack_waiting(w.ship) is None and w.clock.tick < 1800:
+        w.run(10)
+    w.submit("shape a course for 50 08.54 n 5 01.50 w")
+    while w.clock.tick < 4200 and not w.ship.extra.get("aground"):
+        w.run(20)
+    kinds = [e.kind for e in w.log.all()]
+    assert kinds.count("ship.tacked") == tacked and "ship.aground" not in kinds
+    assert w.position.lat_deg < 50.1424  # by the mark, and standing out

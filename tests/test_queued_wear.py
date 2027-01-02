@@ -16,6 +16,7 @@ import pytest
 from freesail import units
 from freesail.api.session import ship_factory
 from freesail.core import replay as replay_mod
+from freesail.evolutions import scripts
 from freesail.evolutions.scripts import CourseToSteer
 from freesail.orders import navigation
 from freesail.orders.navigation import course_laid_meanwhile
@@ -569,16 +570,39 @@ def test_to_moor_under_way_is_refused_and_belays_nothing():
 
 def test_a_course_refused_for_want_of_room_to_wear_belays_nothing(monkeypatch):
     """Clear water by the wind, and a shore under her lee: she claws off on the tack she has, and
-    the wear for the course before it, which waits, is hers still."""
+    the wear for the course before it, which waits, is hers still. OLD: the frigate as she is.
+    Joined with carried fault 599 the course is refused only a ship like to miss stays, and she
+    is made one here; any other has it held for her (the next test)."""
     w = _weighed("steer SE by S")
     monkeypatch.setattr(navigation, "no_room_to_wear", lambda ship: "the land a mile under her lee")
     monkeypatch.setattr(navigation, "_water_for_her", lambda ship, by_the_wind, course: None)
+    monkeypatch.setattr(scripts, "like_to_miss_stays", lambda ship: True)
     answer = w.submit("shape a course for Ushant")
     assert "there is no room to wear with the land a mile under her lee" in answer.text
     w.run(1)
     assert len(_goings_about(w)) == 1 and not _belayed(w)
     w.run(1200)
     assert _steering(w) == 146
+
+
+def test_a_course_held_for_want_of_room_to_wear_is_hers_and_the_wear_before_it_is_belayed(
+    monkeypatch,
+):
+    """The same, and a tack would serve her: the course is held for her till she has the way to
+    stay (carried fault 599), so it is the last she was given, and the wear for the one before it
+    is not hers any longer (571)."""
+    w = _weighed("steer SE by S")
+    monkeypatch.setattr(navigation, "no_room_to_wear", lambda ship: "the land a mile under her lee")
+    monkeypatch.setattr(navigation, "_water_for_her", lambda ship, by_the_wind, course: None)
+    shaped = w.submit("shape a course for Ushant")
+    assert "until she has, then put about" in shaped.text
+    w.run(1)
+    assert not _goings_about(w) and len(_belayed(w)) == 1
+    given = math.radians(w.ship.extra[navigation.COURSE_PENDING]["course_deg"])
+    while w.clock.tick < 3600 and not events(w, "ship.tacked"):
+        w.run(10)  # (no farther: this harbour has not the water the scene says)
+    assert events(w, "ship.tacked") and navigation.COURSE_PENDING not in w.ship.extra
+    assert abs(units.wrap_pi(math.radians(_steering(w)) - given)) < math.radians(1.0)
 
 
 def test_lying_to_she_is_given_no_course_by_a_wear_whose_turn_has_come():

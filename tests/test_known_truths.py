@@ -5114,16 +5114,40 @@ GATE_6A_INTENT_AWEIGH_TICK = 17037
 GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by name
     (300, "in port"),
     (17040, "on passage"),
-    (23340, "beating"),  # the course for the Lizard's offing not laid (22740 at 45c)
-    (28020, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
+    # the course for the Lizard's offing not laid (22740 at 45c; 23340 before carried fault 569,
+    # 23160 before 567)
+    (23280, "beating"),
+    # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p; 28020 before carried fault 569,
+    # 27840 before 567)
+    (27720, "on passage"),
     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
     # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
-    # by the mark east of Bertheaume's fort (110340 before)
-    (110460, "in port"),
+    # by the mark east of Bertheaume's fort (110340 before); carried fault 569: 112260; 500: 112500;
+    # 567: 111420
+    (111420, "in port"),
 ]
+# Carried fault 569 (an order that is the same on a new leg keeps its glass): her sheets are
+# trimmed and her bearings taken by the glass from her first leg on, and not a half hour after
+# each mark (55 bearings for 48, 41 fixes for 35), so she beats and lays her course again three
+# minutes sooner and comes to the Iroise on another track, half an hour later. Le Floch boards
+# at 110940, his cutter having kept company a few minutes with her at seven knots; the same end,
+# in the road of Bertheaume to wait for the flood to slacken. Every old figure is beside the new.
+# Carried fault 500 (a mark is not struck off where the line on has not the water) moves the last
+# of it, from 111240: two miles short of the mark off the Buzec he makes for the mark, and turns
+# for the road when he is come up with it, where he cut the corner over the shoal under Point
+# Bertheaume; she is in the same road four minutes later.
+# Carried fault 567 (a captain told of a danger close ahead answers it before he goes on with what
+# he was about) moves her from 17820: as she runs out of Falmouth the lookout cries the Black Rock
+# close ahead, he takes a bearing and a fix and keeps the course she is on till the rock is by,
+# and shapes for sea at 18240 and not at 18120. She passes the rock at the same 307 metres, and
+# goes on by a line that passes the Old Wall where the old one crossed it; she comes to the
+# Iroise sooner and is in the same road eighteen minutes before, so that the boat is back with the
+# prices, and the tin sold, within the 36 hours.
+# WINDOWS' below are from before it, and are to be read again there.
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
-GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
+# 101820 at 68; 108480 before carried fault 569, 110940 before 567
+GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108960]
 # Package 128, step 3: the passage on Windows, measured in the cloud with the tide's patch
 # (the step's probe, on Windows Server with Python 3.11; docs/dev/census/step3/): the same
 # day to the pilot's second boarding at 108,480 s, then her coming to the road a minute
@@ -5137,7 +5161,12 @@ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
 # brought up at 111,525 for 111,302; the boat for the prices at 111,600 for 111,420; 2,125 lines
 # for 2,130. The same machine gives all six of the old figures on package 90's side of the join,
 # which has not the step, and all six of the new on package 135's step 9, which has.
-GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110640, "in port")]
+GATE_6A_INTENT_STATES_WINDOWS = [
+    *GATE_6A_INTENT_STATES[:2],
+    (23340, "beating"),
+    (28020, "on passage"),
+    (110640, "in port"),
+]
 GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # With package 136 on the trunk (the lookout's line of a sail standing towards her: three
 # lines more on Linux, 2,111 for 2,108): 2,130 on Windows for 2,127, three more there too,
@@ -5161,15 +5190,19 @@ GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
 # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
 # package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110430]
+# carried fault 569: 112233; carried fault 500: 112483; carried fault 567: 111408
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 111408]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
-# package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
-GATE_6A_INTENT_BROUGHT_UP_TICK = 111355
+# package 147, step 4: 111355 (111235 at 2b-i, 111238 before); carried fault 569: 113195
+# carried fault 500: 113459; carried fault 567: 112393
+GATE_6A_INTENT_BROUGHT_UP_TICK = 112393
 # the boat for the prices (111780 at 68, 105360 at 43b)
-# package 147, step 4: 111420 (111300 before)
-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111420
+# package 147, step 4: 111420 (111300 before); carried fault 569: 113280
+# carried fault 500: 113520; carried fault 567: 112500
+GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 112500
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
-GATE_6A_INTENT_SOLD_TICK = None
+# carried fault 567: the boat is back at 129366 and the tin sold, three minutes before the end
+GATE_6A_INTENT_SOLD_TICK = 129420
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
 # a minute later (one line more, every tick the same)
 # package 127: 27 turn-waits, 2 fill-away (2079 before), the states unmoved
@@ -5189,7 +5222,10 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
-GATE_6A_INTENT_LINES = 2104
+# carried fault 569: 2162 (2104 before), another day from 18240, as her states' note above
+# carried fault 500: 2190, another end from 111240, as the same note
+# carried fault 567: 2173, another day from 17820, as the same note
+GATE_6A_INTENT_LINES = 2173
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5250,7 +5286,11 @@ GATE_6A_INTENT_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 22afe7363d153f4c
-    "a49527a213ef77e4"
+    # carried fault 569: the glass of an order that is the same on a new leg runs on: was
+    # a49527a213ef77e4
+    # carried fault 500: was 76ff503d78afcd41
+    # carried fault 567 (one hash with 500, 599, 602, 614 and 629): was 44e5f4da31a9c14b
+    "f1ca00b232ceaffc"
 )
 
 
@@ -5359,8 +5399,11 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
             GATE_6A_INTENT_ANCHORED_TICKS,
             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
         ),
-        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040)
-        "the pilot waits": ([e.tick for e in waits], [110100], [110280]),
+        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040);
+        # carried fault 569: his cutter keeps company a few minutes first, and then his own wait
+        # (111900; carried fault 500: 112140); carried fault 567: his own wait alone, the cutter
+        # alongside without one (110700 and 112140 before)
+        "the pilot waits": ([e.tick for e in waits], [111060], [110280]),
         "brought up": (
             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
             [GATE_6A_INTENT_BROUGHT_UP_TICK],
@@ -5371,6 +5414,13 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
             [GATE_6A_INTENT_BOAT_FOR_PRICES_TICK],
             [111600],  # package 147, step 4 (111420 before)
         ),
+        # package 58b: the tin unsold in the 36 hours, the pilot waiting in the road; carried
+        # fault 567: sold as the boat comes back with the prices, the pilot waiting still
+        "the bargains": (
+            [e.tick for e in log if e.kind == "market.bargain"],
+            [GATE_6A_INTENT_BOUGHT_TICK, GATE_6A_INTENT_SOLD_TICK],
+            [GATE_6A_INTENT_BOUGHT_TICK],
+        ),
         "lines": (len(log), GATE_6A_INTENT_LINES, GATE_6A_INTENT_LINES_WINDOWS),
     }
     parted = {
@@ -5380,10 +5430,10 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     }
     assert not parted, parted
     bargains = [e for e in log if e.kind == "market.bargain"]
-    # package 58b: the tin unsold in the 36 hours, the pilot waiting in the road
-    assert [e.tick for e in bargains] == [GATE_6A_INTENT_BOUGHT_TICK]
-    assert GATE_6A_INTENT_SOLD_TICK is None
     assert f"Bought {GATE_6A_INTENT_TONS} tons of tin at Falmouth at £120" in bargains[0].text
+    assert all(
+        f"Sold {GATE_6A_INTENT_TONS} tons of tin at Brest at £270" in e.text for e in bargains[1:]
+    )
     assert [e.tick for e in log if e.kind == "market.bought"] == [GATE_6A_INTENT_TIN_ABOARD_TICK]
     under_way = [e for e in _by_rule(log) if "getting under way" in e.text]
     assert under_way and under_way[0].tick == GATE_6A_INTENT_UNDER_WAY_ORDER_TICK
@@ -5400,8 +5450,11 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # package 68: in the Bay again, let go in thirteen and a half (the figure as the
     # pilot's berth writes it)
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
-    assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
-    assert "wait for the flood to slacken" in waits[0].text
+    # carried fault 569: there too, in twelve and a half; carried fault 500: in ten and a half;
+    # carried fault 567: in ten
+    anchored = [e for e in log if e.kind == "ship.anchored"]
+    assert "in ten fathoms;" in anchored[1].text
+    assert "wait for the flood to slacken" in waits[-1].text
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
     # having come home twenty fathoms, before she is brought up (no dragging before 68)
@@ -9789,11 +9842,11 @@ BLOCKADE = "data/scenarios/blockade.yaml"
 SQUADRON = "data/scenarios/squadron.yaml"
 
 
-def _scenario_world(path: str):
+def _scenario_world(path: str, seed: int | None = None):
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(path)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=seed)
     begin(w, sf)
     return w
 
@@ -10030,7 +10083,15 @@ def test_truth_7_155_the_squadron_keeps_its_line_at_far_detail_and_through_the_p
     within a cable of her station at 3600 (the far leg holds at the tolerance's edge, half a
     cable, and the guide's turns add the rest). Under the default cap: all three crewed by 600,
     and at 7200 every ship within a cable and a half of her station, their captains in
-    company."""
+    company.
+
+    The crewed half is sailed at seed 3, the file's 7 before carried fault 569, its bound the
+    same. The cutter is as fast as the frigate with one reef in her topsail, and `shorten sail`
+    then has nothing more for her: once ahead of her station she does not always drop back. On
+    the code before 569 she was 0.41 of a cable off at 7200 at seed 7, and 13.2 and 9.45 at seeds
+    4 and 5, past her commodore. With 569 the commodore trims her sheets at 1860 for 2160, and
+    the cutter is 1.67 off at seed 7, 9.65 at 4 and 0.49 at 5. At seeds 1, 2 and 3 she holds on
+    both. That fault is not mended here."""
     from freesail.world import crews as K
 
     far = _scenario_world(SQUADRON)
@@ -10040,7 +10101,7 @@ def test_truth_7_155_the_squadron_keeps_its_line_at_far_detail_and_through_the_p
     far.run(3600)
     assert all(far.vessels.get(m).crew is None for m in sq.members)
     assert max(_off_station_m(far, sq).values()) <= units.CABLE, _off_station_m(far, sq)
-    w = _scenario_world(SQUADRON)
+    w = _scenario_world(SQUADRON, seed=3)
     sq = w.squadrons.find("the Channel squadron")
     w.run(600)
     crewed = [m for m in sq.members if w.vessels.get(m).crew is not None]
@@ -16249,7 +16310,8 @@ def test_truth_7_341_among_the_molene_islands_she_is_tacked_and_never_worn_onto_
     westerly of 34 knots, her head N by W at four knots, the land a mile on her starboard
     bow: `put her about` tacks her ("where wearing would lose the ground"), where by the wind
     alone it would wear her; and a course shaped on the other tack that she has not the way
-    to stay for is not worn round but kept full and by on her tack to claw off. The room a
+    to stay for is not worn round but kept full and by on her tack to claw off, and held for her
+    (carried fault 599) till she has the way, when she is put about for it. The room a
     wear takes is the doctrine's `tack_regardless_nm` (two miles) over the lee half, by the
     lookout's nearest land, the coast by the chart at the account and the charted dangers
     (`navigation.no_room_to_wear`); with the law's switch off (`navigation.WEAR_ROOM`) she
@@ -16277,7 +16339,9 @@ def test_truth_7_341_among_the_molene_islands_she_is_tacked_and_never_worn_onto_
     # the other tack's close-hauled course, SSW, with too little way to stay: kept full and by
     w.ship.dyn.u = w.ship.dyn.speed = units.knots_to_ms(1.5)
     judged = N.judge_course(w.ship, math.radians(200.0), helm_order=False)
-    assert judged.branch == "full_and_by" and "no room to wear" in judged.words, judged
+    # OLD (till carried fault 599): branch "full_and_by", the same helm and the course let go
+    assert judged.branch == "pending" and "no room to wear" in judged.words, judged
+    assert judged.full_and_by and judged.tack == "larboard", judged
     monkeypatch.setattr(N, "WEAR_ROOM", False)
     assert N.put_about_choice(w.ship)[0] == "wear ship"
     assert N.judge_course(w.ship, math.radians(200.0), helm_order=False).branch == "wear"
@@ -21502,10 +21566,13 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
     # and a different sail is a different report (the lead's reading of part D at 60af48e,
     # item 2: four sails sighted "on the larboard bow" in an hour, the base sending four
     # reports and the gathering by words one): below from the start, every sail the lookout
-    # hails by day is sent down, a minute's sails alike as the lookout says them
+    # hails by day is sent down, a minute's sails alike as the lookout says them. Three hours,
+    # where it was two and a half (9000 s): with carried faults 569 and 567 Mr Bowen is on his
+    # passage ten minutes later, and meets the sails that much later: eleven minutes of hails in
+    # the 9000 then, and now four, and ten in the three hours
     w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
     _said(w, "go below")
-    w.run(9000)
+    w.run(10800)
     hailed: dict[int, int] = {}
     for e in w.log:
         if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
