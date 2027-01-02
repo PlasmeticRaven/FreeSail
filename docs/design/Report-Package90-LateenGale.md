@@ -4,7 +4,7 @@ On `claude/pkg-90-lateen-gale`. The newest section is the last.
 
 ## Built (2027-01-01, 19:10 UTC; what ran, 2027-01-02, 01:25 UTC)
 
-**Not named yet: its checks are running.** It stands above the trunk's sixteenth merge (`aa2c68df7`), which has the sweeps. Git stops only at the tuning notes, and both sides' sections are kept whole. Both A8 and the sweeps change `evolutions/runner.py`, `evolutions/scripts.py`, `orders/verbs.py` and `tests/test_xebec.py`, and those join by themselves. Its step above the thirteenth merge, `13d1fa424`, has passed every check.
+**Named: `91861ba661e3fc716b9e20a2d7a6abcb14d1c0fe`, on `claude/pkg-90-lateen-gale`.** It stands above the trunk's sixteenth merge (`aa2c68df7`), which has the sweeps. The commits above it are of this report alone. Git stops only at the tuning notes, and both sides' sections are kept whole. Both A8 and the sweeps change `evolutions/runner.py`, `evolutions/scripts.py`, `orders/verbs.py` and `tests/test_xebec.py`, and those join by themselves. What ran on it, and what did not, is under "What ran".
 
 ### What a player has
 
@@ -61,9 +61,13 @@ It takes four to six minutes with four at a time on four cores. A game is its se
 | The mends' three slow files, the captains' trials and the trim's order, slow ones too | `13d1fa424` | 122 passed |
 | GitHub's fast tests, whole, on Linux | `13d1fa424` | green: 16,611 passed, 370 skipped, 1 expected failure |
 | The 72 rough games | `13d1fa424`, and the code of the merge with the sixteenth | 66 clean, every game the same as above |
-| Every lateen file and `test_trials_144.py`, slow ones too | the merge with the sixteenth | running |
-| The sweeps' file, the anchor's two, the mends' files, the captains' trials and the stores in `extra`, slow ones too | the same | not yet |
-| GitHub's fast tests, whole, on Linux | the same | running |
+| **Every lateen file and `test_trials_144.py`, slow ones too** | the named hash's code | 1,889 passed, and no pinned day moved |
+| **The sweeps' file, the anchor's two and the stores in `extra`, slow ones too** | the named hash | 268 passed |
+| **The mends' files and the captains' trials, slow ones too** | the named hash | 124 passed |
+| **GitHub's fast tests, whole, on Linux** | the named hash | green: 16,737 passed, 370 skipped, 1 expected failure |
+| **Lint and format** | the named hash | clean |
+
+**Not run by me:** the lead's 27 long days, the slow tests of files not named here, and anything on Windows.
 
 ### For a reader's eye
 
