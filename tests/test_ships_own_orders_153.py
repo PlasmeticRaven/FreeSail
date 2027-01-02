@@ -65,6 +65,14 @@ def test_truth_7_1171_a_course_given_as_she_fills_is_the_course_she_fills_to():
         w.run(2)
         e = w.submit("steer south", actor=actor)
         assert e.kind == "order.rejected" and HOVE_TO in e.text, e.text
+    # an older game's orders are replayed as they were answered, until the second it ends at
+    w = _hove_to()
+    w.submit("fill away")
+    w.run(2)
+    w.nations_names_from = int(w.clock.tick) + 2
+    assert HOVE_TO in w.submit("steer south").text
+    w.run(2)
+    assert HOVE_TO not in w.submit("steer south").text
     # points want a course to be reckoned from, and the refusal says what to say
     w = _hove_to()
     assert "say the course itself" in _filled(w, "come up one point")

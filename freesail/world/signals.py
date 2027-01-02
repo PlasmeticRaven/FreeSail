@@ -1894,7 +1894,12 @@ def far_order_words(world: Any, vessel: Any, text: str) -> tuple[str, str, dict[
         )
     if low in ("answer the signal", "hoist the answering pendant", "hoist the answering pennant"):
         last = next(
-            (e for e in reversed(locker.log) if e.get("kind") in ("signal.read", "signal.seen")),
+            (
+                e
+                for e in reversed(locker.log)
+                # a stranger's light may be an answer: nothing in it to answer
+                if e.get("kind") in ("signal.read", "signal.seen") and e.get("book") != "answer"
+            ),
             None,
         )
         if last is None:

@@ -186,3 +186,37 @@ def test_a_game_of_this_build_replays_with_its_own_names():
     again = replay.replay(data, ship_factory)
     assert _captain_of_x(again) == _captain_of_x(w)
     assert [e.text for e in again.log] == [e.text for e in w.log]
+
+
+@pytest.mark.parametrize(
+    ("kind", "nation"),
+    [
+        ("merchant brig", "Britain"),
+        ("corvette", "Britain"),
+        ("corvette", "France"),
+        ("frigate", "France"),
+        ("frigate", "Spain"),
+    ],
+)
+def test_no_two_of_a_renamed_ships_named_people_have_one_surname(kind, nation):
+    """A brig's master and her carpenter were both Mr Pope, so that `say as Mr Pope` was always the
+    master, and her people taken off by the boat could not be told by their names."""
+    _w, x = _met(kind, nation, "bound for Falmouth")
+    names = [p.name.split()[-1] for p in x.crew.people.all]
+    assert len(names) > 4 and len(set(names)) == len(names), names
+
+
+def test_one_whose_surname_another_has_changes_names_with_a_hand():
+    from freesail.world.people import no_two_of_a_name
+
+    w, x = _met("merchant brig", "Britain", "bound for Falmouth")
+    crew, spec = x.crew.ship.extra["crew"], x.crew.ship.spec.crew
+    no_two_of_a_name(crew, spec)
+    was = {s.id: s.name for s in crew.sailors}
+    posts = list(crew.posts.values())
+    posts[1].name = "Jas. " + posts[0].name.split()[-1]
+    was[posts[1].id] = posts[1].name
+    no_two_of_a_name(crew, spec)
+    moved = [s for s in crew.sailors if was[s.id] != s.name]
+    assert len(moved) == 2 and posts[1] in moved and posts[0] not in moved
+    assert sorted(s.name for s in crew.sailors) == sorted(was.values())

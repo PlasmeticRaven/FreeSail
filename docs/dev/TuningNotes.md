@@ -50902,3 +50902,138 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+
+## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
+
+**Who is hurt** (`freesail/combat/places.py`, `freesail/combat/hits.py`). The number hurt, the killed share and the quarterdeck's share are as they were. Which person it is, is drawn by lot on a stream of its own (`casualties`), among those who are where the shot struck; the quarterdeck's one draw a man stays on the health's stream. The musketry's draw for the quarterdeck's share, which is made only while one of its people stands, is on the lot's stream too, and no longer on the gunnery's: so the gunnery's stream does not run on by who of them has fallen (7-1077), and it parts from the trunk's at the first musket ball that strikes. New figures, each one constant:
+
+| Figure | Value | From |
+|---|---|---|
+| `places.COVERED_SHARE`, `COVERED_HEADROOM_M` | 0.5; 1.6 m | JUDGEMENT: the frigate's upper deck is seven tenths covered; no file of today turns on the headroom |
+| `hits.LOT_REACH_M`, `LOT_FLOOR` | 5 m; 0.02 | JUDGEMENT: under two of a frigate's gun intervals; Douglas 1829 p. 125 on splinters |
+| `hits.LOT_TOPMEN` | 2.0 | JUDGEMENT: the topmen, for a hit aloft |
+| `hits.LOT_BELOW_FLUSH_ABOVE_WATER` | 1.0 | JUDGEMENT, the lead's ruling of 21 December |
+| `hits.LOT_BELOW_FLUSH_UNDER_WATER` | 4.0 | JUDGEMENT |
+| The posts' places | `places._POSTS` and its head | Falconer 1780 QUARTERS; Luce 1884 pp. 801 to 802; Beatty 1807 pp. 36 to 37 (the purser and the chaplain in the cockpit of the *Victory*: one first rate on one day, JUDGEMENT for the smaller ships); JUDGEMENT for the second master, the sailmaker and the master-at-arms |
+
+`QUARTERDECK_SHARE`'s yardstick ("a good third of the recorded actions; James's returns") has no source: the six volumes of James in `docs/references` were searched by word and no tally found. It is marked JUDGEMENT.
+
+**Double shot** (`freesail/combat/shot.py`, `guns.py`). Two balls, each with its own chance and fall:
+
+| Figure | Value | From |
+|---|---|---|
+| `DOUBLE_REACH_SHARE` | 0.8 of point blank and random shot | Douglas 1829 Table VIII p. 294, half the charge against the whole: 0.75 to 0.89, mean 0.82 |
+| `DOUBLE_STRIKING_SHARE` | 0.7 of the chance to dismount a gun or carry away a spar | the velocity, 1 to the root of 2: Douglas 1829 pp. 65 to 66 |
+| `DOUBLE_TOGETHER_LONG`, `_CARRONADE` | 1.0; 0.5 of the double's point blank, in 1/(1 + (R/D)^2) | JUDGEMENT, set to the services' limits of 200 to 300 yards (US Ordnance Instructions 1860 art. 295; Douglas 1855 art. 226); the carronade's Douglas 1829 pp. 240 to 241 against p. 177 |
+| `DOUBLE_SHOT_PHASE` | 1.5 of the shot's phase | JUDGEMENT: no source found gives a time |
+
+Break-even with round shot, in yards (a mark of 44 m, beam-on, a steady platform): long 18-pounder 259, 32-pounder 288, 24-pounder 273, 12-pounder 240, 9-pounder 225, 6-pounder 206, 3-pounder 172; carronades 42-pounder 135, 32-pounder 124, 24-pounder 113, 18-pounder 102, 12-pounder 86.
+
+**The count, old beside new** (two frigates at two cables for thirty minutes, sixty seeds; a cutter and a privateer schooner at one cable, sixty; batteries ticked at a fixed range, nobody striking): the frigates' hurt a fight 202 to 233, their rounds 430 to 472; the cutter's and the schooner's 27 to 33, their rounds 163 to 217. Shot for shot the numbers are the trunk's. The rise is the guns': the hurt no longer all come out of the crews nearest the strike, so that a frigate ends the half hour with 5.7 crews under half their number and not 10.7; and a shot through her side no longer kills the quarterdeck's crews, so that her 32-pounder carronades fire 83 rounds and not 55, her 18-pounders 128 and not 145 (ten ships' means), and the heavier shot hurts the more. The captain was hurt in 81 of 120 ships' fights and is in 44, killed in 29 and in 14.
+
+**The pins that moved, old beside new.** Who falls decides which gun goes short, so a fight parts from the trunk's at the first gun served by other hands; each pin below moved by that and by nothing else.
+
+| Truth | Before | After |
+|---|---|---|
+| 7-133, 7-148, 7-161, 7-183, the first action | seed 7: the privateer strikes at tick 6180 | seed 7: nobody strikes by 17:00; the truths play seed 1: 6780 (7860 before) |
+| 7-148's bound on the strike | 6600 | 7200 |
+| 7-634, seed 6: the mend ordered after the tackles were rove | 3252 s (the test waited 3600) | 3732 s (it waits until the order, two hours at most) |
+| 7-905 f, the first action: asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
+| 7-908 g, rounds and losses, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
+
+Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within three hours at three of the six on either tree: 1, 2 and 7 before, 1, 2 and 5 after.
+
+**Found and left** (outside the package): a long gun within about an eighth of its point blank (46 m for an 18-pounder) is reckoned "high", because the quoin's most depression carries a fifth of point blank and `Battery._discharge` calls a reach over half as far again as the range high; so round shot aimed at the hull at pistol shot goes mostly into the rigging, before and after this package.
+
+**The pins measured again on the joined tree (26 December 2026).** The trunk of 26 December (7316786) beside this package joined to it. Every figure is 22 December's on both trees, so none is put back and none is moved further.
+
+| Truth | The trunk, 26 December | Joined |
+|---|---|---|
+| The first action, seed 7 | strikes at 6180 | nobody strikes by 17:00 |
+| The same, seed 1 (what 7-133, 7-148, 7-161 and 7-183 play now) | 7860, 138 rounds | 6780, 147 rounds |
+| Seeds 2, 3, 4 and 5 | 1560; none; none; none | 1560; none; none; 2580 |
+| 7-634, the mend ordered after the tackles were rove | 3252 s | 3732 s |
+| 7-905 f, asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
+| 7-908 g, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
+| 7-923, the trial `fight-equal` under the rules captain (seed 7): hits taken in six hours. Missed on 22 December, found by the cloud's whole run | 20 | 27 |
+| The count: two frigates, hurt and rounds a fight | 202.1; 429.9 | 233.2; 472.2 |
+| The count: the cutter and the schooner | 26.8; 163.4 | 33.0; 217.5 |
+| The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
+
+The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.
+## Carried fault 578: a far ship in a light air (1 January 2027)
+
+`POLAR_WINDS_KN` (`freesail/world/ships.py`), the winds a far ship's rows are drawn at, was 8, 15 and
+25 knots, and is 0.5, 2, 4, 6, 8, 15 and 25. In less than eight knots she made what she makes in eight,
+three to five knots in a flat calm. Every row is the balance of her sails and her hull, as the old
+ones are, and no row of eight knots or over is changed. Half a knot is the least air the game has
+(`Wind.MIN_SPEED`). The floor of one knot is taken from what she makes.
+
+The mean of the 21 ships, knots, wind on the beam: old / new / the same ship sailed near.
+
+| Wind | 0 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| Her way | 4.14 / 0.26 / 0.08 | 4.14 / 1.04 / 1.02 | 4.14 / 2.09 / 2.07 | 4.14 / 3.12 / 3.09 | 4.14 / 4.14 / 4.10 |
+
+Every ship and every point of sailing: docs/design/Report-Fault578-LightAirs.md.
+
+**No pinned day moves.** The known truths whole, with the slow ones, and every slow test with another
+ship in it were run with a count of each time a far ship's speed is asked in under eight knots of
+wind: twenty tests ask it, two of them this fault's own, and all pass as they stood.
+
+**Two pins move.** One is a list of the winds. `tests/test_bilander.py`,
+`test_her_polar_as_measured_and_tuned_...`, holds the angle she beats at in every wind her rows are
+drawn at: old, 60 degrees in each of three winds; new, 60 degrees in each of seven. Her rows at 8, 15
+and 25 knots, which the rest of the test holds, are as they were.
+
+The other is the floor of a knot, which is gone. In `tests/test_brains.py`,
+`test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail`, a merchant schooner is
+given a tenth of her way, in 14 knots of wind, so that a brig-sloop comes up with her. She made one
+knot, the floor, and makes 0.53 to 0.59 now. He engages her at tick 1,680 (old 1,860), takes
+possession at 1,920 (2,100), is on passage at 2,160 (2,340), turns to the frigate at 2,220 (2,400)
+and goes on his way at 2,280 (2,460). The same story, three minutes sooner; the test stops at 2,400,
+so its last state moves from his turning to the frigate to his going on.
+
+## A ship aground towed off by her boat (carried fault 630, the owner's wish of 1 January 2027)
+
+A man at an oar gives some 50 newtons at no way (Rankine 1859, art. 83), a launch of ten oars half a
+kilonewton; sand holds a frigate by fifteen for each centimetre of water she lacks. So the boat waits
+till the ground bears nothing of her, a foot of tide before she would be called afloat where she
+lies, and draws her then. What else it does, each rule from a bank where it did harm:
+
+- **Never to less water by the datum than where she lay** as the boat took hold, but for two inches
+  (`LIP_M`, 0.05 m, some four minutes of the flood: no bottom is level, and held to the very figure
+  she was never drawn at all on the plainest bank), nor more than 0.1 m (`DIP_M`) less than the best
+  she has had since. So whatever the tide does she is not left by it for her boat. (A cutter was
+  drawn up a bank as fast as the tide made on it, and lay there five hours.)
+- **The way is chosen by a cable's soundings** (`Ground.water_to`), and by where the stream, the wind
+  and the boat would take her for the ten minutes after she floats (`_carried`), with half a foot to
+  a foot and a half to spare however her head lies. Where no way is clear she is not drawn, and
+  where there is no better water about her the order is refused.
+- **The line is led from her stern** where the way lies abaft her beam, which it does for most ships
+  that ran on going ahead: from the stem her head was swung round as she floated and her stern went on
+  the bank again.
+- **For ten minutes after she floats her people sound every half minute** and point for the best
+  water, or lie on their oars and let the stream take her by (`way_clear`): held on the old bearing
+  she was kept crabbing along the bank.
+- **The stream is taken off the boat's pull** as the wind is, by the hull's own resistance: a knot on
+  her side is some fifty launches' pull. She is drawn at 0.25 m/s by half a kilonewton, and by less as
+  the square root of it. With a kedge laid out, what of the boat's pull lies along its cable helps it.
+
+Alone and with the boat from the same spot, the flood making:
+
+| | Places | Sooner | The same | Later | Not off | Refused |
+|---|---|---|---|---|---|---|
+| The play reader's on Falmouth bank, as it was (a51a9d7ca; cutter, frigate; two knots of wind or less) | 51 | 40 | 0 | 4, by 15 to 41 minutes | 7 | |
+| The play reader's second draw, Falmouth bank and Plymouth, now | 216 | 116, the middle one by 17 minutes | 73 | 0 | 0 | 5 |
+| Forty of the ships session's (and the brig; airs of nothing and three knots, four headings), off and ten minutes clear | 40 | 21, the middle one by 17 minutes | 7 | 2, by 2 and 13 minutes | 0 | 10 |
+
+Of the 216, 21 more float in neither case within the 200 minutes, and one is got off by the boat alone.
+Ships took the ground again 458 times with the boat for 422 without it. Of those 216, 51 were refused
+at first for the last figure of a sum (`HAIR_M`): better water by less than nothing. The forty were
+taken before that hair, and most of their ten refused are likely the same.
+
+The one later by thirteen minutes was off twelve minutes sooner than alone, and five minutes after
+was set by a stream of a knot and a quarter on the next lip: nobody made sail or let go an anchor in
+these trials. An anchor ready, or a sail, is the captain's part, and the primer says so.

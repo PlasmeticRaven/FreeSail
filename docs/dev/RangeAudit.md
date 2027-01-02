@@ -184,6 +184,7 @@ The classes:
 | dressing-dates | `signals/*/dressing.yaml` | `fashions.#.dates` | calendar-read | `flags.fashion_for` by the running year; with no row for the year, the nearest earlier | - |
 | days-years | `signals/*/days.yaml` | `days.#.years`, `days.#.date` | calendar-read | `flags.days_on` by the running day (`flags.dressing_tick`) | a king dead or a government fallen in play: his day is kept, or dropped, by the record's years regardless (nothing in play does either yet) |
 | signals-words | `signals/*/*.yaml` | `*source`, `*sources.#`, `*source.*`, `*note`, `*notes`, `*notes.#` ... | words | a source | - |
+| hail-service | `captains/hail.yaml` | `service.*.#.until` | calendar-read | `hail._service_row` by the running day: whose service a man of war says she is on | - |
 | lights-years | `charts/features/*.yaml` | `features.#.lit.from`, `features.#.lit.until` | calendar-read | `chart.Feature.lit_in` by the running year (the lookout, the browser's map) | - |
 | feature-names | `charts/features/*.yaml` | `features.#.id` | a name carrying a year | a feature's id, a name only | - |
 | feature-words | `charts/features/*.yaml` | `features.#.says`, `features.#.lit.character`, `features.#.modern`, `features.#.fix`, `features.#.view`, `features.#.name` ... | words | a mark's words: `says` is served only for the shore and a point of interest, a light's `character` and `modern` to nobody | - |

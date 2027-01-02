@@ -70,6 +70,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shlex
 import sys
 import time
@@ -145,6 +146,21 @@ STATIONS = STATION_FACTORIES
 # ---------------------------------------------------------------------------
 
 
+def _word_lines(d: dict[str, Any]) -> list[str]:
+    """A sample's word as the captain's; but a captain whose orders are changed is told so with no
+    speaker before it, for no captain said it (carried fault 518; the owner's word)."""
+    from freesail.world.orders import ORDERS_CHANGED_SAID
+
+    # at his own station, or in a boat of hers ("You: Captain Pope, captain of the Nancy, in ...")
+    his = re.escape(R.LINE_HEAD) + r"(?:the captain[,;.]|[^,;]+, captain(?: of [^,;]+)?[,;])"
+    lines = str(d["word"]).split("\n")
+    changed = [x for x in lines if x.startswith(ORDERS_CHANGED_SAID)]
+    if not changed or re.match(his, str(d.get("you") or "")) is None:
+        return [f"The captain tells you: {d['word']}"]
+    others = "\n".join(x for x in lines if x not in changed)
+    return [*([f"The captain tells you: {others}"] if others else []), *changed]
+
+
 def render_turn(turn: Turn) -> str:
     """One turn as text for the stream. The operator brief is marked as such; a data
     turn is marked as data from the game; a model turn as the reply given."""
@@ -181,7 +197,7 @@ def render_turn(turn: Turn) -> str:
     if d.get("question"):
         out.append(f"The captain asks: {d['question']}?")
     if d.get("word"):
-        out.append(f"The captain tells you: {d['word']}")
+        out.extend(_word_lines(d))
     # what was said within hearing, and the person's needs (packages 41 and 54): carried by
     # the sample's data and, until package 66, left out of the text a door renders
     for said in d.get("heard") or []:

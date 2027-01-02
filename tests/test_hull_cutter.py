@@ -480,7 +480,11 @@ def test_a_diff_of_her_physics_keys_against_git_shows_none(doc):
         return {key: value for key, value in gun.items() if key not in GUN_DRAWN_KEYS}
 
     for name, fit in filed["armament"]["fits"].items():
-        mine = doc["armament"]["fits"][name]
+        # the owner's V-g80, old beside new: how the set's carriages are finished, one word the
+        # views read alone: the Admiralty's red, the other's none; taken out here only
+        mine = dict(doc["armament"]["fits"][name])
+        red = {"carronades": "red"}.get(name)
+        assert (fit.get("carriages"), mine.pop("carriages", None)) == (None, red), name
         assert list(mine) == list(fit), name
         for key in fit:
             if key == "guns":

@@ -92,6 +92,7 @@ def attach_crew(world: World) -> World:
     if getattr(ship, "spec", None) is not None and ship.spec.crew is not None:
         from freesail.crew import muster
         from freesail.crew.routine import Routine
+        from freesail.world.people import no_two_of_a_name, post_watches
 
         # The muster is a function of the seed, like everything else (spec M3 §2.4).
         stream = world.rng.stream("muster")
@@ -106,11 +107,10 @@ def attach_crew(world: World) -> World:
             named = muster(hers, twin, ship_name=ship.name).sailors
             for one, same in zip(ship.extra["crew"].sailors, named, strict=True):
                 one.name = same.name
+            no_two_of_a_name(ship.extra["crew"], ship.spec.crew)
         # a merchantman's master and mate: the watch each heads, from her people file (package 75,
         # the lead's ruling 11 of 2026-11-13; `crew.hands.post_watch`), set only where the file
         # gives one, so that every other crew is mustered and pickled as before
-        from freesail.world.people import post_watches
-
         heads = post_watches(ship.spec.source)
         if heads:
             ship.extra["crew"].post_watches = heads

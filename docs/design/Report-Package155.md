@@ -75,8 +75,16 @@ The dearest single model is held under 6,000 faces by a test. Not measured: a re
 1. Rocks and ledges are not drawn by night, even close aboard, since the lookout sees none; buildings are.
 2. True size: nothing is made larger than it is. A light by night is the exception, a point to the eye at any distance: it is drawn as a small star, larger the nearer she is within its range.
 3. Of a cluster, only the head at the entry's own place is the chart's. The others are drawn close about it, within the entry's extent and never over 120 m from it, because their places are not in the data.
-4. Where the land is drawn lower than a building stands, a rise is made under it: uneven, with spurs and hollows, in the colour of the land about it (the built land's where any lies within 300 m, else the stand-in's, and flat as that is). 92 buildings of the whole chart stand on one, near to; 83 of them where no height is built about them. I kept the rise, and did not carry the mark lower, because the height a mark is seen at is what a pilot knows it by. The rise is level as far as the farthest corner of what stands on it (the view's reader on 9853d001: Dover's end towers stood on air past its shoulder, and nineteen more reached past by less).
+4. Where the land is drawn lower than a building stands, a rise is made under it: uneven, with spurs and hollows, in the colour of the land about it (the built land's where any lies within 300 m, else the stand-in's, and flat as that is). 92 buildings of the whole chart stand on one, near to; 83 of them where no height is built about them. I kept the rise, and did not carry the mark lower, because the height a mark is seen at is what a pilot knows it by. The rise is level under all that stands on it, by the thing's own plan and not a circle about it (the view's reader on 9853d001: Dover's end towers stood on air). **It ends where the drawn land ends, in a cliff** (`_ground_the_rise`). Until then 30 of the 92 ran out partly over what the chart has as sea, the Needles light's over 72 parts in the hundred of its ground.
 5. A rock of one game is the same rock in every game.
+
+### A mark whose own foot is in water the coast draws as sea
+
+- **Its place is on land and the water is near** (the Needles light, whose nearest water is some 33 m off): the rise ends at the shore and the light stands on the cliff's top, at its own place.
+- **Its place is on land and a part of it reaches past the shore** (close to: Ischia, Scylla, the Acho, Porto Longone, Fort Chambray): the rise goes on under that part and no farther, in a cliff. That is the one raised ground left over water.
+- **Its very place is in water**, 48 of 284 close to: a rock of its own under it (the Eddystone, the Casquets, the sea forts), or a low plain rock, its walls down to the water; or, where its height is more than such a building can be, a rock as high as it wants, made as broad as it is. Farther off the coast is drawn in coarser cells, and more places fall so: Scylla at half a mile. Such a rock runs out past the building by some four to six parts in ten, and is not cut at any shore, there being none.
+
+The 48, for the chart session: the Eddystone, the Longships, the Casquets, Castle Cornet, Brehon, Barfleur, the Owers and the Goodwin light vessels, San Anton, Monte Real, São Miguel o Anjo, Carvoeiro, the Bugio and its light, the convent of St Vincent and its light, San García, the mole light of Malaga, Espalmador, the Golden Farm, the lighthouse battery of Algiers, Port Vendres light, Fort Brescou, the Tour de Bouc, Marseilles light, Balaguier, Eguillette, the Grosse Tour, Bregançon, Ste Marguerite, St Hospice, Leghorn light, Meloria, Forte Falcone, Aleria, Ajaccio, Mortella, Fornali, Longo Sardo, the Castel dell' Ovo, St Elmo of Malta, Fort Manoel, the citadel and the light of Messina, the Faro light, Torre Cavallo, the Colombaia and its light. Many truly stand on rocks or shores less than the chart's cell.
 
 ## 5. For the chart session
 
@@ -130,3 +138,11 @@ On the successor, Linux, none failed:
 | The other `test_ship_gl` files and the seaway; fast only | 217 |
 
 Not run on it: the slow tests of that last row, the deck's places, the whole suite, pace, the browser plans, Windows.
+
+### Above 9f57a258: the rises and the water
+
+Three things: a rise ends at the drawn shore; it is level by the building's own plan, its brow uneven beyond that; and the rock that a thing stands on high, where no land is drawn, is as broad as the thing (Scylla's castle hung past its own at half a mile, the same fault as Dover's in another place). Pictures `shore-1` to `shore-6`, and `deck-19` again. Serving a mark with a rise takes the server at most 26 ms close to, and a mark 0.7 ms in the middle of them; 284 timed.
+
+`test_no_rise_is_raised_over_water` puts every building of the chart at its own place on the coast as drawn near to; with the shore left out it fails in each of its four parts. It tries the near coast alone, not the coarser cells farther off.
+
+On it, Linux, none failed, 430: the marks, the coast, the payload, the look that changes nothing and the checkpoint rulings, fast and slow (113); the picture, the painter and the scene, fast and slow (100); the other `test_ship_gl` files and the seaway, fast only (217). Not run: the slow tests of those last, the deck's places, the whole suite, pace, the browser plans, Windows.
