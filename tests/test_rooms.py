@@ -258,7 +258,15 @@ LOOK = """(a) => {
     how.deck = {at: v.at || Rooms.start(o.rooms), turn: v.turn * rad, rise: (v.rise || 0) * rad,
       fov: (v.fov || 64) * rad};
     const r = G.render(cv, v.bare ? none : o, 0, v.heel || 0, how);
-    return r ? cv.toDataURL() : String(G.failed(cv)); });
+    if (!r) return String(G.failed(cv));
+    if (!a.kinds) return cv.toDataURL();
+    // what of her is seen, by its kind, from the pass of the figures' numbers
+    const ids = G.passes(cv).ids, kinds = {};
+    for (let i = 0; i < ids.length; i += 4) {
+      const f = o.figures[ids[i] + 256 * ids[i + 1] + 65536 * ids[i + 2] - 1];
+      if (f) kinds[f.kind] = (kinds[f.kind] || 0) + 1;
+    }
+    return kinds; });
 }"""
 
 
@@ -279,9 +287,9 @@ def look():
 
         def seen(*views: dict, pg: Any = pg, errors: Any = errors, **extra: Any) -> list:
             data = {**hers, "brig": brig, "sun": DAY_SUN, "views": list(views), **extra}
-            out = [decode(u)[..., :3].astype(float) for u in pg.evaluate(LOOK, data)]
+            got = pg.evaluate(LOOK, data)
             assert not errors, errors
-            return out
+            return got if extra.get("kinds") else [decode(u)[..., :3].astype(float) for u in got]
 
         yield seen
 
@@ -306,6 +314,22 @@ def test_through_the_glass_is_what_the_deck_sees_and_nothing_is_left_out(look):
     assert (np.abs(within - empty).max(axis=2) > 12)[brig & glass].mean() > 0.99
 
 
+def test_none_of_her_cloth_or_cordage_hangs_in_the_rooms(look):
+    """Her spanker's foot is drawn down through the quarterdeck, over the coach: seen from within,
+    there is none of it, nor of any line, but for a speck of its clew out past the stern windows;
+    her guns are there. From the deck over them her sails are seen as they were."""
+    within = [
+        {"at": [-15.0, -2.0, 3.4], "turn": turn, "rise": rise, "fov": 80}
+        for turn, rise in ((180.0, 0.0), (0.0, 0.0), (90.0, 20.0), (-90.0, 30.0))
+    ]
+    *below, above = look(
+        *within, {"at": [-12.0, 0.0, 5.6], "turn": 180.0, "rise": 20.0}, kinds=True
+    )
+    assert set().union(*below) <= {"spar", "gun", "hull", "sail"}
+    assert sum(k.get("sail", 0) for k in below) < 10 and sum(k.get("gun", 0) for k in below) > 1000
+    assert above["sail"] > 1000
+
+
 def test_by_day_the_light_comes_in_at_her_stern_and_by_night_there_is_the_lamp(look):
     night = [0.3, -0.4, -0.87]
     day, dark, unlit = look(
@@ -325,18 +349,21 @@ def test_from_without_one_sees_in_near_her_and_by_night_her_windows_have_the_lam
     dark marks; told to draw no rooms, or from far off, they are shut and dark; by night they are
     the lamp's colour, and shut and dark again on a ship that shows no lights."""
     night, astern = [0.3, -0.4, -0.87], {"turn": 0.0, "rise": -1.0, "fov": 30, "at": [-37, 0, 4.2]}
-    day, shut, lit, glow, none = look(
+    day, shut, lit, glow, none, darkened = look(
         astern,
         {**astern, "rooms": False},
         {**astern, "sun": night, "lanterns": "stern lantern"},
         {**astern, "sun": night, "lanterns": "stern lantern", "rooms": False},
         {**astern, "sun": night, "rooms": False},
+        {**astern, "sun": night},
     )
     changed = np.abs(day - shut).max(axis=2) > 12
     assert 0.02 < changed.mean() < 0.2, "her windows alone"
     assert day[changed].mean() > shut[changed].mean() + 25
     lamp = glow[changed][:, 0] - glow[changed][:, 2]
     assert np.median(lamp) > 25 and np.median(none[changed]) < 30
+    warm = darkened[changed][:, 0] - darkened[changed][:, 2]
+    assert np.percentile(warm, 99) < 15, "nor is her lamp seen from near"
     assert (lit[changed][:, 0] - lit[changed][:, 2]).max() > 60
 
 

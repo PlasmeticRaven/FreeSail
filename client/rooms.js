@@ -38,6 +38,8 @@
   // in over the deck; the rail round the walls and its height (judgement, all)
   var DOOR_M = 1.84, LOCKER_M = 0.46, RAIL_AT_M = 0.84, RAIL_M = 0.06;
   // how far one surface is carried behind another that it meets, so that no light shows between
+  // a gallery's finishing let this far into her side, in so many strakes by its height
+  var FAY_M = 0.05, FAYED = 6;
   var LAP_M = 0.03;
   // the longest piece the light is reckoned over
   var PIECE_M = 0.4;
@@ -217,10 +219,15 @@
       });
       // the lower finishing: drawn in from the gallery's foot to its own (judgement on how far)
       var f = finishing(S, sign);
-      [0, 1, 3].forEach(function (k) { // but for the side against her, where the way in is
-        var a = f.top[k], b = f.top[(k + 1) % 4], c = f.foot[(k + 1) % 4], d = f.foot[k];
-        shell.push({ pts: [a, b, c, d], n: f.n[k], cls: "finishing", what: WHAT.finishing });
-      });
+      // but for the side against her, where the way in is; its ends are fayed to her side's curve
+      var out = function (end, z) { return [f.x(z)[end], f.y(z), z]; };
+      var fay = function (end, z) { var x = f.x(z)[end]; return [x, sign * (S.side(Math.max(x, S.stern(z) + 0.03), z) - FAY_M), z]; };
+      for (var i = 0; i < FAYED; i++) {
+        var za = G.z[0] + ((G.foot - G.z[0]) * i) / FAYED, zb = G.z[0] + ((G.foot - G.z[0]) * (i + 1)) / FAYED;
+        [[out(0, za), out(1, za), out(1, zb), out(0, zb)], [out(1, za), fay(1, za), fay(1, zb), out(1, zb)], [out(0, za), fay(0, za), fay(0, zb), out(0, zb)]].forEach(function (pts, k) {
+          shell.push({ pts: pts, n: f.n[k], cls: "finishing", what: WHAT.finishing });
+        });
+      }
       shell.push({ pts: f.foot, n: [0, 0, -1], cls: "finishing", what: WHAT.finishing });
       // and the way in from the cabin, through her side
       holes.push({ sign: sign, quad: [[S.way[0], S.way[2]], [S.way[1], S.way[2]], [S.way[1], S.way[3]], [S.way[0], S.way[3]]] });
@@ -257,15 +264,19 @@
     });
   }
 
-  /** The finishing under a gallery: the corners of its top and its foot, outer two first, and how its
-   *  four sides are turned. */
+  /** The finishing under a gallery: at a height, where its after and its fore end are (`x`; the after
+   *  one never abaft her stern) and its outer side (`y`); its foot's corners; and how its outer, its
+   *  fore and its after side are turned. */
   function finishing(S, sign) {
     var G = S.gallery, z0 = G.foot, in0 = function (x, z) { return sign * (S.side(Math.max(x, S.stern(z) + 0.03), z) - 0.02); };
     var xa = Math.max(G.x[0] + 1.25, S.stern(z0) + 0.25), xb = G.x[1] - 0.25, yo = sign * (Math.abs(in0(xa, z0)) + 0.22);
+    var at = function (a, b) { return function (z) { return a + ((b - a) * (G.z[0] - z)) / (G.z[0] - z0); }; };
+    var aft = at(G.x[0], xa), fore = at(G.x[1], xb);
     return {
-      top: [[G.x[0], sign * G.out, G.z[0]], [G.x[1], sign * G.out, G.z[0]], [G.x[1], in0(G.x[1], G.z[0]), G.z[0]], [G.x[0], in0(G.x[0], G.z[0]), G.z[0]]],
+      x: function (z) { return [Math.max(aft(z), S.stern(z) + Math.min(FAY_M, (G.z[0] - z) / 2)), fore(z)]; },
+      y: at(sign * G.out, yo),
       foot: [[xa, yo, z0], [xb, yo, z0], [xb, in0(xb, z0), z0], [xa, in0(xa, z0), z0]],
-      n: [unit([0, sign * 0.88, -0.5]), unit([0.9, 0, -0.35]), [0, -sign, 0], unit([-0.6, 0, -0.8])],
+      n: [unit([0, sign * 0.88, -0.5]), unit([0.9, 0, -0.35]), unit([-0.6, 0, -0.8])],
     };
   }
 
@@ -391,19 +402,20 @@
     [1, -1].forEach(function (sign) {
       var y = sign * (G.out - 0.07), floor = deckAt(-21.4) + 0.05, f = finishing(S, sign), n = [0, -sign, 0], X = [G.x[0] + 0.06, G.x[1] - 0.06], hi = G.z[1] - 0.06;
       var inner = function (x, z) { var xx = Math.max(x, S.stern(z) + 0.02); return sign * (S.side(xx, z) + 0.03); };
-      var t = (floor - G.foot) / (G.z[0] - G.foot), yf = f.foot[0][1] + (f.top[0][1] - f.foot[0][1]) * t - sign * 0.06, xf = [f.foot[0][0] + (f.top[0][0] - f.foot[0][0]) * t + 0.06, f.foot[1][0] + (f.top[1][0] - f.foot[1][0]) * t - 0.06];
+      var yf = f.y(floor) - sign * 0.06, xf = [f.x(floor)[0] + 0.06, f.x(floor)[1] - 0.06];
+      // the finishing within, from the floor up to the gallery's foot: where its ends are at a height
+      var end = function (k, z) { return z >= G.z[0] ? X[k] : f.x(z)[k] + (k ? -0.06 : 0.06); };
       sheet(faces, X, [G.z[0], hi], S.galleryLights, function (x, z) { return [x, y, z]; }, n, "panel", WHAT.gallery);
-      sheet(faces, [0, 1], [0, 1], [], function (u, v) { return [lerp(lerp(xf[0], xf[1], u), lerp(X[0], X[1], u), v), lerp(yf, y, v), lerp(floor, G.z[0], v)]; }, unit([0, -sign, 0.5]), "dado", WHAT.gallery);
+      sheet(faces, [0, 1], [0, 1], [], function (u, v) { var z = lerp(floor, G.z[0], v); return [lerp(end(0, z), end(1, z), u), lerp(yf, y, v), z]; }, unit([0, -sign, 0.5]), "dado", WHAT.gallery);
       sheet(faces, [0, 1], [0, 1], [], function (u, v) { var x = lerp(xf[0], xf[1], u); return [x, lerp(inner(x, floor), yf, v), floor]; }, [0, 0, 1], "boards", WHAT.gallery);
       sheet(faces, X, [0, 1], [], function (x, v) { return [x, lerp(inner(x, hi), y, v), hi]; }, [0, 0, -1], "head", WHAT.gallery);
-      [[X[0], xf[0], 1], [X[1], xf[1], -1]].forEach(function (e) {
+      [[X[0], 0, 1], [X[1], 1, -1]].forEach(function (e) {
         sheet(faces, [0, 1], [G.z[0], hi], [], function (u, z) { return [e[0], lerp(inner(e[0], z), y, u), z]; }, [e[2], 0, 0], "panel", WHAT.gallery);
-        sheet(faces, [0, 1], [0, 1], [], function (u, v) { var x = lerp(e[1], e[0], v), z = lerp(floor, G.z[0], v); return [x, lerp(inner(x, z), lerp(yf, y, v), u), z]; }, unit([e[2], 0, 0.3]), "dado", WHAT.gallery);
+        sheet(faces, [0, 1], [0, 1], [], function (u, v) { var z = lerp(floor, G.z[0], v), x = end(e[1], z); return [x, lerp(inner(x, z), lerp(yf, y, v), u), z]; }, unit([e[2], 0, 0.3]), "dado", WHAT.gallery);
       });
       // her own side, seen from in the gallery, and the jambs of the way in
       sheet(faces, X, [floor, hi], [[S.way[0], S.way[1], floor - 1, S.way[3]]], function (x, z) {
-        var u = Math.max(0, (G.z[0] - z) / (G.z[0] - floor)); // within the finishing's slope at its ends
-        x = Math.min(Math.max(x, lerp(X[0], xf[0], u)), lerp(X[1], xf[1], u));
+        x = Math.min(Math.max(x, end(0, z)), end(1, z)); // within the finishing's slope at its ends
         return [x, inner(x, z), z];
       }, [0, sign, 0], "panel", WHAT.gallery);
       var jamb = function (x) { return function (u, z) { return [x, sign * lerp(S.lined(x, z) - 0.02, S.side(x, z) + 0.04, u), z]; }; };

@@ -1852,12 +1852,15 @@
   var ROOM_LAMP = [1.15, 0.78, 0.42], ROOM_DAY = 2.3, ROOM_NEAR_M = 0.06;
 
   /** The program `c[name]`, made when it is first wanted and not with the view's others, since few
-   *  views are of her rooms; drawn by the same vertex arrays as `c.fill`. False, and told once on the
+   *  views are of her rooms; drawn by the same vertex arrays as `like` (`c.fill`). False, and told once on the
    *  console, where this card will not make it: her rooms then stay undrawn, and the view goes on. */
-  function later(c, name, vs, fs) {
+  function later(c, name, vs, fs, like) {
     if (c[name] === undefined) {
-      var at = {};
-      ["aPos", "aCol", "aOut", "aNrm"].forEach(function (a) { at[a] = c.gl.getAttribLocation(c.fill, a); });
+      var at = {}, gl = c.gl, from = like || c.fill;
+      for (var i = gl.getProgramParameter(from, gl.ACTIVE_ATTRIBUTES) - 1; i >= 0; i--) {
+        var a = gl.getActiveAttrib(from, i).name;
+        if (new RegExp("\\b" + a + "\\b").test(vs)) at[a] = gl.getAttribLocation(from, a);
+      }
       try {
         c[name] = compile(c.gl, vs, fs, at);
       } catch (e) {
@@ -1866,6 +1869,14 @@
       }
     }
     return c[name];
+  }
+
+  /** The program a part of her sails is drawn by for an eye that sees into her rooms: `c[name]` as
+   *  it is, but for what of her cloth would hang within them. */
+  function roomed(c, name) {
+    var vs = { fill: FILL_VS, stroke: STROKE_VS, rod: ROD_VS, rope: ROPE_VS }[name];
+    var round = name === "rod" || name === "rope" ? "#define ROD\n" : "";
+    return later(c, name + "Roomed", vs, FS.replace("#version 300 es", "#version 300 es\n" + round + "#define ROOMS"), c[name]) || c[name];
   }
 
   var solidSerial = 0;
@@ -2195,13 +2206,18 @@
     "uniform vec4 uWet; uniform vec4 uWetAt; uniform vec3 uWetSky;",
     // her captain's rooms, where no cloth and no cordage of hers is (her spanker's foot is drawn
     // down through the quarterdeck over them): their after end and their fore, the height of that deck
-    // at x 0 and how it rises with x, and their half breadth
+    // at x 0 and how it rises with x, and their half breadth; asked of her sails alone, and by
+    // programs of their own (`roomed`), since it costs every other picture a tenth of its time
+    "#ifdef ROOMS",
     "uniform vec4 uNoCloth; uniform float uNoClothUp; uniform vec2 uHeel; uniform vec3 uAt;",
+    "#endif",
     SHADOWED,
     SKYLIT,
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
-    "  if (uNoCloth.w > 0.0 && vHow > " + (CLOTH - 0.5).toFixed(1) + ") { float z = vW.z - uAt.z; vec3 q = vec3(vW.x, vW.y * uHeel.x - z * uHeel.y, vW.y * uHeel.y + z * uHeel.x);",
+    "#ifdef ROOMS",
+    "  if (vHow > " + (CLOTH - 0.5).toFixed(1) + ") { float z = vW.z - uAt.z; vec3 q = vec3(vW.x, vW.y * uHeel.x - z * uHeel.y, vW.y * uHeel.y + z * uHeel.x);",
     "    float top = uNoCloth.z + uNoClothUp * q.x; if (q.x > uNoCloth.x && q.x < uNoCloth.y && abs(q.y) < uNoCloth.w && q.z < top && q.z > top - 1.0) discard; }",
+    "#endif",
     "  if (vDash.x > 0.0 && mod(max(vAlong, 0.0), vDash.x + vDash.y) >= vDash.x) discard;",
     "  if (uMode == 1) { float n = vNum; outColour = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0),",
     "    floor(n / 65536.0), 255.0) / 255.0; return; }",
@@ -3449,8 +3465,9 @@
         gl.uniform3fv(gl.getUniformLocation(prog, "uFlashCol"), FLASH_COLOUR);
       }
     }
-    // the day in her captain's rooms, and their lamp, lit by night
-    var roomLamp = L ? scale3(ROOM_LAMP, smooth(0.45, 0.8, L.night)) : [0, 0, 0];
+    // the day in her captain's rooms, and their lamp, lit by night; seen from without where she
+    // shows lights, a ship that shows none having her deadlights shipped (judgement)
+    var roomLamp = L && (view.inboard || view.shows) ? scale3(ROOM_LAMP, smooth(0.45, 0.8, L.night)) : [0, 0, 0];
     function roomUniforms(prog) {
       uniforms(prog);
       if (!L) {
@@ -3468,24 +3485,30 @@
     }
     // her parts, then (in the look alone: the figures' numbers and depths are hers) each ship in
     // sight's by her own uniforms (step 6)
-    function pass(which, prog) {
-      uniforms(prog);
-      if (view.afloat) gl.uniform4fv(gl.getUniformLocation(prog, "uAfloat"), view.afloat);
-      var shift = gl.getUniformLocation(prog, "uNumShift"), bare = gl.getUniformLocation(prog, "uNoCloth");
-      if (view.noCloth) gl.uniform1f(gl.getUniformLocation(prog, "uNoClothUp"), view.noCloth[4]);
+    function pass(which, name) {
+      var prog = null;
+      function by(p) {
+        if (p === prog) return;
+        prog = p;
+        uniforms(prog);
+        if (view.afloat) gl.uniform4fv(gl.getUniformLocation(prog, "uAfloat"), view.afloat);
+      }
       parts.forEach(function (p, k) {
         // the glass and the rooms have programs of their own in the look, and the glass no number
-        if (p === view.panes || (p === view.room && !view.mode)) return;
-        // her sails are in the second of her parts (`partsOf`)
-        gl.uniform4fv(bare, k === 1 && view.noCloth ? view.noCloth.slice(0, 4) : [0, 0, 0, 0]);
-        gl.uniform1f(shift, (view.shifts && view.shifts[k]) || 0);
+        if (p === view.panes || (p === view.room && !view.mode) || !p[which] || !p[which].count) return;
+        if (k === 1 && view.noCloth) { // her sails are in the second of her parts (`partsOf`)
+          by(roomed(c, name));
+          gl.uniform4fv(gl.getUniformLocation(prog, "uNoCloth"), view.noCloth.slice(0, 4));
+          gl.uniform1f(gl.getUniformLocation(prog, "uNoClothUp"), view.noCloth[4]);
+        } else by(c[name]);
+        gl.uniform1f(gl.getUniformLocation(prog, "uNumShift"), (view.shifts && view.shifts[k]) || 0);
         drawn(p[which]);
       });
+      prog = c[name];
       if (view.mode) return;
       (view.others || []).forEach(function (ship) {
         uniforms(prog, ship);
         gl.uniform1f(gl.getUniformLocation(prog, "uNumShift"), 0);
-        gl.uniform4f(bare, 0, 0, 0, 0);
         ship.parts.forEach(function (p) {
           if (p !== ship.panes) drawn(p[which]);
         });
@@ -3570,13 +3593,13 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     gl.depthMask(true);
-    pass("fill", c.fill);
+    pass("fill", "fill");
     if (view.room && !view.mode && later(c, "room", ROOM_VS, ROOM_FS)) {
       roomUniforms(c.room);
       drawn(view.room.fill);
     }
-    pass("stroke", c.stroke);
-    if (sh || view.standing) pass("rod", c.rod); // the spars as round things, each over its own stroke
+    pass("stroke", "stroke");
+    if (sh || view.standing) pass("rod", "rod"); // the spars as round things, each over its own stroke
     // her flags as cloth (step 5, the pilot's): their fills sent to the card once a frame
     // (already, where the sun's map took them), their outlines as step 1's segments
     function clothPass(i, prog) {
@@ -3638,8 +3661,8 @@
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
-      pass("rope", c.rope);
-      pass("clear", c.stroke);
+      pass("rope", "rope");
+      pass("clear", "stroke");
       if (cl) clothPass(2, c.stroke);
       otherCloth(2, c.stroke);
       if (view.smoke && view.smoke.n) {
@@ -5086,6 +5109,7 @@
     v.room = mesh.room ? uploaded(c, mesh.room) : null;
     v.lampAt = inRooms ? inRooms.lamp : null;
     v.within = !!inRooms && root.Rooms.holds(mesh.rooms, eyed);
+    v.inboard = v.within || (!!inRooms && eyed[0] > mesh.rooms.shape.fore - 0.1 && Math.abs(eyed[1]) < mesh.rooms.shape.gallery.out);
     v.shows = !!opts.lanterns;
     v.noCloth = mesh.room ? root.Rooms.under(mesh.rooms) : null;
     // the ships in sight (step 6, the pilot's: `opts.others`, each {skeleton, mesh, heel,
