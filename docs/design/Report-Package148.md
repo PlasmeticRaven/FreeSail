@@ -2562,3 +2562,17 @@ The leaving inside the second says whose second it was; the door's, between two 
 - `ruff check .` clean on the second join.
 
 **NOT RUN:** the whole suite on one tree; the known-truths file; Windows; a boat lost, taken or towed with a model in her (not built).
+
+## 114. The door that comes after the seat has ended (the door's reader's must on 08dde8dae, through the lead, 2 January 2027, 17:48 UTC)
+
+**What the door's reader found, and it was worse than the trunk.** With 687 the model at the launch's coxswain's is stood down as she is hoisted in. Within the minute its door, naming `captain`, was refused by the guard of section 112. AT THE MINUTE's LOOK THE SEAT ENDS; from then there was no gone seat for the guard to see, and the same model's door was a door with no seat: SEATED AT THE SHIP's CAPTAIN, AS CAPTAIN BOWEN, THE PLAYER's OWN, with no seat and no budget, 61 seconds on and half an hour on, by a program that spends the owner's key, by the runner and by a new chat. On the trunk under it those doors went back to the model's old place in the boat's hull. The rule it fell to is the trunk's own (a door with no seat may take command, but for a session of the harbour's: carried fault 414); my mend had opened the way to it.
+
+**The mend.** `freesail/world/crews.py`, `stood_down_as_she_was_hoisted_in(world, station, identity)`: whether this identity was stood down by the world from a station of that name in a boat as she was hoisted in, READ OFF THE LEAVINGS THE GAME ALREADY KEEPS of a ship that is gone (`World.leavings_kept`: its entry there is "captain of the Amazon's launch", "stood down by the world: the launch is hoisted in"; the harness keeps it, her hull being gone; nothing new is written to a save). `freesail/agents/remote.py`, `Desk.station`: a door with no seat, naming a station of the player's own and no ship, for such an identity at such a name, is asked as a session of the harbour's is (`_check_player_station`, called, not changed), beside the guard of section 112.
+- **What the door IS told, existing words only:** "No station is offered in this session: This station is held by the player." (the same chat going on is told, as before, "The station is released: stood down by the world: the launch is hoisted in. ...").
+- It holds for that model at that station's name for the rest of the game; another model's door, and that model's at another station, are asked as any door is. Where the ship's station of the name is NOT the player's own the door goes on as any door with no seat does: NOT RUN, I have no scene of it.
+- I first wrote the leaving onto the game myself as well; the play showed it kept twice, and mine is taken out.
+
+**Tests** (`tests/test_boat_hoisted_in_with_a_model_seated.py`, ten more cases): each of the desk's three doors (`api`, `runner`, `mcp`), with the seat still standing (5 s), 61 seconds on and half an hour on: refused 409 in those words, nobody at the ship's captain, no admission among the inputs; and the refusal is of that model at that name and of nobody else's. **RED WITHOUT THE MEND, run:** with the desk's new clause taken out in a scratch copy, the six cases at 61 seconds and half an hour fail, by all three doors (the three at 5 s pass there by the guard of section 112).
+
+**What ran.** RUN114
+
