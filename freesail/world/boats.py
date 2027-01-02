@@ -294,6 +294,13 @@ def _spared(spec: Any, boats: list[Any]) -> Any:
 # ---------------------------------------------------------------------------
 
 
+def _takes_it_off(ship: Any, otherwise: str) -> str:
+    """The order that takes her way off her: `lie on your sweeps` where they are what gives it her
+    (package 90, A7), else as said."""
+    sweeps = (getattr(ship, "extra", None) or {}).get("sweeps")
+    return "'lie on your sweeps'" if sweeps is not None and sweeps.pulling else otherwise
+
+
 def way_on_her(ship_hull: Any, boat: Any = None) -> str:
     """The words refusing a boat hoisted out while she has way on her (more than
     `HOIST_OUT_WAY_MS` through the water), or "" where she may hoist one out. Shared by
@@ -303,14 +310,16 @@ def way_on_her(ship_hull: Any, boat: Any = None) -> str:
     if getattr(boat, "towed", False):
         if way > HAUL_ALONGSIDE_WAY_MS:
             return (
-                f"She has {units.ms_to_knots(way):.1f} knots of way on her; heave to or shorten "
-                "sail before the boat is hauled alongside and manned."
+                f"She has {units.ms_to_knots(way):.1f} knots of way on her; "
+                f"{_takes_it_off(ship_hull.ship, 'heave to or shorten sail')} before the boat is "
+                "hauled alongside and manned."
             )
         return ""
     if way > HOIST_OUT_WAY_MS:
         return (
-            f"She has {units.ms_to_knots(way):.1f} knots of way on her; heave to or come to an "
-            "anchor before the boat is hoisted out."
+            f"She has {units.ms_to_knots(way):.1f} knots of way on her; "
+            f"{_takes_it_off(ship_hull.ship, 'heave to or come to an anchor')} before the boat is "
+            "hoisted out."
         )
     return ""
 
@@ -2033,8 +2042,8 @@ def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
     if way > limit and not _way_hers_to_come_to(ship):
         return (
             f"she has {units.ms_to_knots(way):.1f} knots of way on her; {name} towed at more "
-            f"than {units.ms_to_knots(limit):.1f} sheers about astern; shorten sail before she "
-            "is hoisted out"
+            f"than {units.ms_to_knots(limit):.1f} sheers about astern; "
+            f"{_takes_it_off(ship, 'shorten sail')} before she is hoisted out"
         )
     sea = _sea_swamps(world, boat)
     if sea:
@@ -2056,8 +2065,9 @@ def hoist_in_refused(world: Any, ship: Any, dealings: Any) -> str:
     way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
     if way > HAUL_ALONGSIDE_WAY_MS and not _way_hers_to_come_to(ship):
         return (
-            f"she has {units.ms_to_knots(way):.1f} knots of way on her; heave to or shorten sail "
-            f"before {name} is hauled alongside and hoisted in"
+            f"she has {units.ms_to_knots(way):.1f} knots of way on her; "
+            f"{_takes_it_off(ship, 'heave to or shorten sail')} before {name} is hauled alongside "
+            "and hoisted in"
         )
     sea = _sea_swamps(world, boat)
     if sea:
