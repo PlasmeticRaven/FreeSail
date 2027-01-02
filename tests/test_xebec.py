@@ -7,12 +7,13 @@ docs/design/ships-design/pages-liebre.md and pages-zaz4270.md; docs/design/Plan-
 Her truths (Xeb-D §15's X1 to X9) are written here under their letters where they hold on the tree
 as it stands, each a state: X1, her particulars against their sources; X2, a point nearer the wind
 than the brig, read on the polar; X4, her tack and wear with her three lateens changed, her times
-in bands; X8, her rank once made out; X9's part that is hers, her two files the only new ones; and
-X6's part the words hash brought, the gale's reduction taking in her lateens and its refusal at
-her last one naming the order that serves (truths 7-1020 and 7-1021). The others wait, in her
+in bands; X8, her rank once made out; X9's part that is hers, her two files the only new ones; X5,
+her own sweeps in a calm (truths 7-1188 to 7-1190, and `tests/test_sweeps.py`); and X6's part the
+words hash brought, the gale's reduction taking in her lateens and its refusal at her last one
+naming the order that serves (truths 7-1020 and 7-1021). The others wait, in her
 design's §15 and her report (docs/design/Report-Package90-Xebec.md): X3 (before the wind) and the
-rest of X6 (the gale's small lateens) on A8, X5 (her sweeps) on A7, X7 (her labour) in part, and
-X8's distances on the lookout's words.
+rest of X6 (the gale's small lateens) on A8, X7 (her labour) in part, and X8's distances on the
+lookout's words.
 """
 
 from __future__ import annotations
@@ -327,7 +328,7 @@ def test_the_trader_is_unarmed_her_armed_fit_two_fours_and_the_viewer_draws_ever
 def test_her_sweeps_are_filed_sixteen_with_the_kings_fits_none_with_the_traders():
     """Xeb-D §6 (the owner's X-7; Forfait p. 126): sixteen sweeps, three men to each, filed in the
     King's file's `sweeps` and carried with every one of its fits; the trader's fit carries none.
-    Read by nothing until A7 (`out sweeps`, held: her report)."""
+    Worked since A7 (`tests/test_sweeps.py`)."""
     sw = load_spec(HER).sweeps
     figures = (sw.number, sw.men_each, sw.thrust_n, sw.power_w, sw.tiring_h)
     assert figures == (16, 3, 50.0, 60.0, 3.0)

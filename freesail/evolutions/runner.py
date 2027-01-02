@@ -485,6 +485,9 @@ class Instance:
 # The evolutions that are the gun crews' own work at quarters (package 70): the bill does
 # not rob the guns for them.
 QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
+# Work that has at quarters the hands the guns leave it, and takes none from a gun: her sweeps
+# (package 90, A7; docs/design/Design-Ship-Xebec.md §6)
+LEFT_BY_THE_GUNS = frozenset({"out_sweeps"})
 
 # The quarters whose hands keep their stations through an all-hands request at quarters
 # (package 75, B7.c, as mended at its review: Bel-D §6.7, "worked first by the trimmers and,
@@ -871,11 +874,22 @@ class Runner:
             from freesail.orders.navigation import keep_course_pending
 
             keep_course_pending(ship, dt)
+        if "course_for_her_sweeps" in ship.extra:
+            # the last course she was given and could not lie, hers when her sweeps pull her in a
+            # calm (package 90, A7)
+            from freesail.orders.navigation import take_up_for_her_sweeps
+
+            take_up_for_her_sweeps(ship)
         # the wind across the stern, a lug left against its mast or the yards by the lee:
         # said once a crossing, nothing ordered (package 58b, item 3)
         from freesail.orders.navigation import watch_the_stern
 
         watch_the_stern(ship)
+        if "sweeps" in ship.extra:
+            # her own sweeps out: the men at them (package 90, A7)
+            from freesail.evolutions.sweep_scripts import keep_at_the_sweeps
+
+            keep_at_the_sweeps(ship)
         # at quarters a hand whose work is done goes back to his gun (package 70, spec M7
         # §8a; `crew/quarters.py`)
         quarters = ship.extra.get("quarters")
@@ -2382,6 +2396,9 @@ class Runner:
         the 74's and the 64's mizzens too, cut at the mast, so that their work is as it was.
         Before, the tartane's watch of four set her great sail where ten are asked."""
         line = self._crew_line(ship, inst.evo)
+        number = inst.script.hands_wanted() if inst.script is not None else None
+        if number is not None:
+            return {**line, "hands": number}  # as many as this ship's work of it wants
         if (
             inst.evo.id in WHOLE_LATEEN_TOO_FEW
             and "too_few" not in line
@@ -2809,6 +2826,8 @@ class Runner:
             return got
         if inst.evo.id in QUARTERS_OWN:
             return got  # the guns' own work (cast loose, secured): the crews do it
+        if inst.evo.id in LEFT_BY_THE_GUNS:
+            return got
         if got.outcome == hands.ENOUGH:
             return got
         aloft = self._aloft(inst)
@@ -2884,6 +2903,8 @@ class Runner:
         (`_rob_the_guns`) and any not quartered; the helm, the powder, the carpenter's crew
         and the surgeon's mates keep their stations (`KEEP_THEIR_STATIONS`). Any other
         request, or one not at quarters, draws on the pool as it is."""
+        if inst.evo.id in LEFT_BY_THE_GUNS and _at_quarters(ship):
+            return [s for s in pool if s.quarters not in KEEP_THEIR_STATIONS]
         if not want.all_hands or not _at_quarters(ship) or inst.evo.id in QUARTERS_OWN:
             return pool
         return [s for s in pool if s.quarters not in KEEP_THEIR_STATIONS]
@@ -3383,6 +3404,11 @@ class Runner:
                 groups[key].append(item)
             named += 1
         phrases = [f"{verb} {_and(items)}".strip() for verb, items in groups.items()]
+        if "sweeps" in self.ship.extra:
+            from freesail.evolutions.sweep_scripts import men_at  # package 90, A7
+
+            if men_at(self.ship):
+                phrases.append("at the sweeps")
         if more:
             phrases.append("at other work")
         return _and(phrases, comma=True)

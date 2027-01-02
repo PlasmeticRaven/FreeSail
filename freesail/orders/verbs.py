@@ -136,7 +136,7 @@ def _execute(
         return storm.set_storm_staysails(ship, order, vocab)  # package 37p
     if order.verb in sweeps.SWEEP_VERBS:
         _no_stray_modifiers(order, set())
-        return sweeps.execute(ship, order)  # nudge 180, X5: known, refused in words till A7
+        return sweeps.execute(ship, order)  # package 90, A7
     if order.verb == "trim":
         return _trim(ship, order, vocab, skip, group=group)
     if order.verb == "sheet home":
@@ -3242,10 +3242,12 @@ def manoeuvre_for_course(ship: Ship, evolution: str, params: dict[str, Any]) -> 
 
 
 def _drop_course_pending(ship: Ship) -> None:
-    """Let go the course held for want of way (`navigation.keep_course_pending`)."""
+    """Let go the course held for want of way (`navigation.keep_course_pending`), and the one kept
+    for her sweeps."""
     extra = getattr(ship, "extra", None)
     if isinstance(extra, dict):
         extra.pop("course_pending", None)
+        extra.pop("course_for_her_sweeps", None)
 
 
 def _a_routines_order(ship: Ship) -> bool:
@@ -3290,6 +3292,9 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
         # of way is given up for it (package 37m; an order reckoned in points from her
         # course leaves it)
         _drop_course_pending(ship)
+    else:
+        # one kept for her sweeps is the last she was given, and this is a later
+        ship.extra.pop("course_for_her_sweeps", None)
 
     if verb == "keep her full":
         dyn.helm_mode = HelmMode.FULL_AND_BY
@@ -3426,6 +3431,9 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     if judged is not None:
         # steered into the wind's eye as given (she will be taken aback), or round by the
         # stern for a fore-and-after, her boom coming over: said, and notable for the eye
+        from freesail.orders.navigation import hold_for_her_sweeps
+
+        hold_for_her_sweeps(ship, judged.not_laid)
         text = f"{text[:-1]}; {judged.words}."
         data["judged"] = judged.branch
         if judged.branch == "aback":
