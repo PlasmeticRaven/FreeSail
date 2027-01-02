@@ -79,3 +79,15 @@ def test_a_dutch_man_of_war_is_her_kings_from_june_1806(date, says):
     )
     assert e.data["result"] == "done", e.text
     assert hail.answer_by_table(w, w.vessels.find("X"), "what ship is that?").startswith(says)
+
+
+def test_her_answer_to_a_hail_under_false_colours_is_by_that_rule():
+    """A French trader for Brest, as she answers under British colours and under her own."""
+    w = world_at({"lat_deg": 49.5, "lon_deg": -5.5})
+    e = w.world_order('ship: a merchant brig "X" of France at 49 33 N 5 30 W, bound for Brest', "t")
+    assert e.data["result"] == "done", e.text
+    x = w.vessels.find("X")
+    lie = hail._fills(w, x, "privateer", "britain", True, None)
+    true = hail._fills(w, x, "merchant", "france", False, None)
+    assert "Brest" not in lie["voyage"] + lie["voyage_short"] and lie["voyage_short"]
+    assert true["voyage_short"] == "For Brest"
