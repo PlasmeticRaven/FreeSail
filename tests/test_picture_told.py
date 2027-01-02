@@ -70,7 +70,11 @@ process.stdout.write(JSON.stringify(told));
 
 def _told(*scenes: dict) -> list[dict]:
     got = subprocess.run(
-        [NODE, "-e", WORLD, str(CLIENT), json.dumps(scenes)], capture_output=True, text=True
+        # from the client's own folder, where a file of it finds the one it needs (`require`)
+        [NODE, "-e", WORLD, str(CLIENT), json.dumps(scenes)],
+        cwd=CLIENT,
+        capture_output=True,
+        text=True,
     )
     assert got.returncode == 0, got.stderr[-2000:]
     return json.loads(got.stdout)
