@@ -562,7 +562,8 @@ def test_583_the_trunks_save_with_him_in_her_launch_opens_by_its_checkpoint(tmp_
     line before the log was held to the checkpoint's digest; "the checkpoint beside it could not
     be read", and the save was replayed under this build's rules and parted from the game as
     played. It opens by its checkpoint; she is given up once, at the load, as an input of the
-    game; played on and saved, it replays to its own log by both roads."""
+    game; played on and saved, it opens again by its checkpoint to its own log, and by the roads
+    to the same state and the same log from the load on (`_replays_to_its_own_log`)."""
     _founders(monkeypatch, at=SUNK)
     w, report = _opened(_the_trunks_save("in-her-launch", tmp_path))
     assert report.how == "checkpoint", report.words
@@ -583,9 +584,9 @@ def test_583_the_trunks_save_with_him_hoisted_in_to_her_again_keeps_her_until_he
     """The door's reader's second must: the older build hoisted him in again to the sunk ship.
     It opens by its checkpoint and she is the hull followed, with him aboard: she is not given
     up (he is in her), but from the load she is kept no longer, and that is the input. Played on
-    and saved it replays to its own log by both roads (the replay holds her until the input,
-    where it gave her up at her first leaving); and when he leaves her again she goes, though
-    her vessel was off the sea's list, and that game replays too."""
+    and saved it opens again by its checkpoint to its own log (no road of this build can play
+    the hoisting in again: `_replays_to_its_own_log`); and when he leaves her again she goes,
+    though her vessel was off the sea's list, and that game opens by its checkpoint too."""
     _founders(monkeypatch, at=SUNK)
     w, report = _opened(_the_trunks_save("hoisted-in-again", tmp_path))
     assert report.how == "checkpoint", report.words
