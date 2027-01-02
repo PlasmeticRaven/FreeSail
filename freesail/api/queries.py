@@ -32,7 +32,13 @@ from freesail.physics.sails import SAIL_CLASSES
 from freesail.ship.form import stations as drawn_stations
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Line, Sail, SailState, Spar, booms, sail_room
-from freesail.ship.schema import PROFILE_KEYS, STERN_KEYS, HullForm, HullProfile
+from freesail.ship.schema import (
+    DRAWN_WITHIN,
+    PROFILE_KEYS,
+    STERN_KEYS,
+    HullForm,
+    HullProfile,
+)
 from freesail.world import stands
 from freesail.world.boats import boat_place, boats_in_tow_now, served_boats
 
@@ -688,7 +694,7 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
         walls = getattr(h, "bulkheads_m", None)  # package 135: only where her file says
         if walls is not None:
             hull["bulkheads_m"] = {deck: list(at) for deck, at in walls}
-        for rooms in ("cabin_m", "gunroom_m", "galley_m"):  # and her rooms (the trial's step 4)
+        for rooms in DRAWN_WITHIN[1:]:  # and her rooms (the trial's step 4), and her galleries
             given = getattr(h, rooms, None)
             if given is not None:
                 hull[rooms] = {key: list(at) for key, at in given}
