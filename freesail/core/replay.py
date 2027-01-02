@@ -1960,9 +1960,30 @@ def _walls_now(spec: Any) -> None:
         # the same side and the same ports; her stern's form comes with them, which is drawn by
         if replace(old, decks_m=(), form=None) == replace(now, decks_m=(), form=None):
             hull.profile = replace(old, decks_m=now.decks_m, form=now.form)
+    elif old is not None and now is not None:
+        hull.profile = _carried_on(old, now)
     for k in drawn:
         if getattr(hull, k, None) is None and getattr(filed, k) is not None:
             setattr(hull, k, getattr(filed, k))
+
+
+def _carried_on(old: Any, now: Any) -> Any:
+    """The profile `old` with what `now` only draws farther: each deck that is the same line carried
+    on beyond its ends, and the places of her quarter galleries, which the lights her file gives
+    them stand in (the 74's and the 64's, package 135)."""
+    decks = dict(now.decks_m or ())
+    lines = tuple(
+        (
+            word,
+            decks[word] if set(map(tuple, line)) <= set(map(tuple, decks.get(word, ()))) else line,
+        )
+        for word, line in old.decks_m or ()
+    )
+    stern, filed = (getattr(p.form, "stern", None) for p in (old, now))
+    if stern is None or filed is None or len(stern.galleries_m) != len(filed.galleries_m):
+        return replace(old, decks_m=lines)
+    form = replace(old.form, stern=replace(stern, galleries_m=filed.galleries_m))
+    return replace(old, decks_m=lines, form=form)
 
 
 def _decks(profile: Any) -> set[str]:

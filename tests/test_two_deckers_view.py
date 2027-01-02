@@ -27,6 +27,7 @@ the 74 *Bellerophon* of `seventy-four.yaml` and the 64 *Indefatigable* as built,
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import NamedTuple
 
@@ -42,7 +43,7 @@ from freesail.core import replay
 from freesail.ship.loader import load_ship, load_spec, ship_from_dict
 from freesail.ship.parts import SailState
 from freesail.ship.profile import deck_at
-from freesail.ship.schema import GALLEY_BESIDES, GALLEY_ELSEWHERE, ShipFileError
+from freesail.ship.schema import DRAWN_WITHIN, GALLEY_BESIDES, GALLEY_ELSEWHERE, ShipFileError
 
 SEVENTY_FOUR, SIXTY_FOUR = "seventy-four.yaml", "sixty-four.yaml"
 
@@ -138,13 +139,28 @@ def test_her_channels_are_her_draughts_and_stand_over_her_upper_deck_ports(her):
 
 
 @BOTH
-def test_a_ship_saved_before_her_channels_has_them_from_her_file(her):
+def test_a_ship_saved_before_all_this_has_it_from_her_file(her):
+    """Her rooms, her channels, and her decks and her galleries as far as they are carried on now:
+    with the 64's lower gallery as it was, her new lights turned it inside out."""
     spec = load_ship(SHIPS / her.file).spec
-    filed = _channels(spec)
+    filed, channels, hull = load_spec(SHIPS / her.file).hull, _channels(spec), spec.hull
     for s in spec.spars:
         s.channel = None
+    for key in DRAWN_WITHIN:
+        setattr(hull, key, None)
+    stern = hull.profile.form.stern
+    low, *high = stern.galleries_m
+    shorter = replace(stern, galleries_m=((low[0], low[1] - 0.2, *low[2:]), *high))
+    decks = {**dict(hull.profile.decks_m), **her.decks}
+    hull.profile = replace(
+        hull.profile,
+        decks_m=tuple(decks.items()),
+        form=replace(hull.profile.form, stern=shorter),
+    )
     replay._tops_now(SimpleNamespace(spec=spec))
-    assert _channels(spec) == filed and len(filed) == 3
+    assert _channels(spec) == channels and len(channels) == 3
+    assert spec.hull.profile == filed.profile
+    assert all(getattr(spec.hull, key) == getattr(filed, key) for key in DRAWN_WITHIN)
 
 
 @needs_node
