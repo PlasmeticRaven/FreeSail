@@ -97,7 +97,8 @@ def test_the_director_follows_a_ship_as_a_drivers_line_and_the_dry_run_says_so()
 
 
 def test_the_boat_lost_by_the_directors_word_and_doubted_on_a_smooth_sea():
-    w = at_anchor_in(CARRICK_ROAD, ship=CUTTER)
+    # aboard a ship of one boat (carried fault 682; old, the cutter, whose punt goes in her stead)
+    w = at_anchor_in(CARRICK_ROAD, ship="data/ships/lugger.yaml", nation="britain")
     said = D.dry_run(w, "aboard: the boat stove")
     assert "it would be" in said and not w.dealings.boat.lost  # nothing moved on the world
     said = D.direct(w, "aboard: the boat gone adrift", by="the test")

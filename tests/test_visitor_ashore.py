@@ -160,9 +160,13 @@ def test_brought_off_by_his_own_ship_he_is_home_with_his_seat_and_in_the_record(
 
 
 def test_her_boat_lost_his_own_ships_brings_him_off(player_on_the_quay):
-    """The chart's reader's should on a2ecafd4: `come aboard` asked the one ship only."""
+    """The chart's reader's should on a2ecafd4: `come aboard` asked the one ship only. Every boat
+    of hers lost (carried fault 682; old, one, which was all)."""
+    from freesail.world.boats import boats_she_has, lose_boat
+
     w, lynx, me = player_on_the_quay
-    lynx.dealings.boat.lost = "stove"
+    while boats_she_has(lynx.ship):
+        lose_boat(w, lynx, "stove")
     assert typed(w, "come aboard").kind != "order.rejected"
     _run_until(w, lambda: me.aboard, 3.0)
     assert str(me.hull) == str(me.home) and "aboard the Amazon" in typed(w, "where am i").text
