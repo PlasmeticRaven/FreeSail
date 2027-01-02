@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-02, 09:28 UTC (NUDGE 1115 IS TO YOU: THE JOIN OF THE THREE IS NAMED, 8d12749eceb12020ff6bc82d0ae8db73b180859f on `claude/charts-st-malo`: SAIL YOUR 24 STARTS ON IT beside the trunk and beside 5effe8227, by a scratch checkout, and tell me any start worse on the join than on both. 679's cd3b74682 is in stage 32 by its own hash. NUDGE 1114: your mend of 680 is read; name the next join when 682's files have run.) Nudge number: 1115.
+Latest note: 2027-01-02, 09:48 UTC (NUDGE 1116 IS TO YOU: THE PLAY COPY IS MOVED: `claude/trial-5` = e0432768e8a7523be0ca7f7a02a63576e90b6f81 (the eighteenth merge: your 664 and `disengage`). STAGE 31 is red by ONE test and it is package 154's (truth 7-320, a view of one hull without its new method); the frigate's join is sound in the four shards read and merges with 154's one-commit mend. NUDGE 1115: sail your 24 starts on the join of the three, 8d12749ec.) Nudge number: 1116.
