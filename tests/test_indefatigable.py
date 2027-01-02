@@ -603,7 +603,7 @@ def test_her_stern_is_square_with_its_galleries_and_lights_as_measured(sixty_fou
     # her gallery's ends and heights off her own side view since package 135 (was: the 64's lower
     # tier's at her line)
     ((x_aft, x_fore, z_low, z_high),) = s.galleries_m
-    assert (x_aft, x_fore) == pytest.approx((x_of(-6.9), x_of(5.3)), abs=0.01)
+    assert (x_aft, x_fore) == pytest.approx((x_of(-5.9), x_of(5.3)), abs=0.01)
     assert (z_low, z_high) == pytest.approx((12.0 * FT + RISE_M, 16.4 * FT + RISE_M), abs=0.02)
     ((low, high, n, hb),) = s.lights_m
     assert (n, hb) == s64.lights_m[0][2:]

@@ -202,7 +202,9 @@
     // door is as low as that leaves it, and one steps down to its own floor (the razee's)
     if (S.way[3] > Q.high(fore, Q.top - 0.06) + 0.2) {
       S.low = Q.ring(0, 0.96).v;
-      S.way[3] = Math.min(S.way[3], cm(Q.high(fore, Q.top + VAULT_M - 0.06) - 0.04));
+      // and it stands abaft where the roof has come round into her side, at the door's own height
+      fore = Math.min(fore, Q.x(Q.edge(Q.top), Q.top + VAULT_M) - 0.12);
+      S.way = [fore - 0.7, fore, S.deck(fore - 0.35) + 0.02, Math.min(S.way[3], cm(Q.high(fore, Q.top + VAULT_M - 0.06) - 0.04))];
     }
     return S;
   }
@@ -583,6 +585,7 @@
       sheet(faces, [Q.x(ua, hi), Q.x(uf, lo)], [floor - 0.06, hi + (S.low === undefined ? 0 : VAULT_M)], [[S.way[0], S.way[1], S.low === undefined ? floor - 1 : S.way[2], S.way[3]]], function (x, z) {
         x = Math.min(Math.max(x, ends(0, z)), ends(1, z)); // within its ends, as they lean and draw in
         z = Math.max(z, foot((x - foot(0)[0]) / (foot(1)[0] - foot(0)[0]))[2]);
+        if (S.low !== undefined) z = Math.min(z, Q.high(x, hi + VAULT_M)); // under the roof as it falls forward
         return [x, inner(x, z), z];
       }, [0, sign, 0], "panel", WHAT.gallery);
       var jamb = function (x) { return function (u, z) { return [x, sign * lerp(S.lined(x, z) - 0.02, S.side(x, z) + 0.04, u), z]; }; };

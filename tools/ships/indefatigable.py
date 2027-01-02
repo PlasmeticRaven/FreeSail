@@ -1381,10 +1381,10 @@ RAZEE_CABIN_NOTE = (
     "gun deck (ZAZ2374), not here. Read and cited, Crown copyright. Drawn only."
 )
 # Her quarter gallery's one tier as ZAZ2371 draws it (±0.3 ft), in `QUARTER_GALLERIES_FT`'s form but
-# for its fore end, which is its base rail's, where the view takes it: 5.3 ft before AP, and 4.3 at
-# its middle, half a foot before the 64's lower tier on 1407F. Its rails stand 0.7 and 1.0 ft lower
-# at their middle than that tier's at her line.
-RAZEE_GALLERY_FT = (-6.9, 5.3, 12.0, 16.4)
+# for its two ends, which are its base rail's, where the view takes them: 5.9 ft abaft AP, at her
+# stern, and 5.3 before it (at its middle 4.3, half a foot before the 64's lower tier on 1407F). Its
+# rails stand 0.7 and 1.0 ft lower at their middle than that tier's at her line.
+RAZEE_GALLERY_FT = (-5.9, 5.3, 12.0, 16.4)
 # Its three lights (`ship.schema.QUARTERS_KEYS`; the same sheet), raked with her stern, their feet
 # falling forward by one in nine as its rails do, the one height of their top the middle one's; and
 # the foot of the drop under the finishing. The sheet shows the rails along her quarter with them.
@@ -1932,8 +1932,8 @@ def the_view(p):
         "quarters_m": (RAZEE_QUARTERS, RAZEE_QUARTERS_NOTE),
     }
     notes["form.stern"] += (
-        " Her gallery's ends and heights, as written, are her own sheet's (ZAZ2371, ±0.3 ft), its "
-        "fore end its base rail's, 1 ft before what it is at the middle; they were the 64's lower "
+        " Her gallery's ends and heights, as written, are her own sheet's (ZAZ2371, ±0.3 ft), the "
+        "ends its base rail's, each 1 ft before what it is at the middle; they were the 64's lower "
         "tier's."
     )
     return replace(

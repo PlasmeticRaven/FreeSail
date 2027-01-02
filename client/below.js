@@ -484,7 +484,8 @@
         bitts(faces, S, F, lo, hi);
         stands.push([F[0], F[0] + 0.5, -F[2], F[2]], [F[0], F[1] + 0.9, -F[3] - 0.18, -F[3] + 0.18], [F[0], F[1] + 0.9, F[3] - 0.18, F[3] + 0.18]);
       }
-      if (G.bitts_aft) standards(faces, G.bitts_aft, S.aft + 0.05, V[1] + 0.6, lo);
+      // from the bitts, where they stand under her forecastle
+      if (G.bitts_aft) standards(faces, G.bitts_aft, Math.max(S.aft + 0.05, G.bitts_aft[1]), V[1] + 0.6, lo);
       if (G.sheet_bitts) ofTheLine(G.sheet_bitts);
       if (walled) bulkhead().forEach(function (b) { P.add(b.a, b.b, { gaps: b.gaps }); });
       /** What a ship of the line has there besides: the posts of her topsail-sheet bitts about the fore
@@ -699,7 +700,9 @@
       return y > (x < B[1] ? B[2] : B[3]);
     }
     var shell = [];
-    if (G.bitts_aft) bitts(shell, S, G.bitts_aft, S.deck, null);
+    // the after bitts, in the open before the forecastle or under it, as hers are; their heads no higher
+    // than the deck over them there
+    if (G.bitts_aft) bitts(shell, S, G.bitts_aft, S.deck, null, G.bitts_aft[1] > S.aft ? S.head : null);
     if (walled) bulkhead().forEach(function (b, n) {
       var w = { a: b.a, b: b.b, d: b.d, l: b.l, gaps: b.gaps };
       if (n % 4 === 0) outToHerSide(shell, S, S.aft, RECESS_HALF_M[1], n ? 1 : -1, "wall", WHAT.galley_wall);
@@ -770,10 +773,10 @@
   }
 
   /** A pair of riding bitts: two posts and the cross-piece abaft them, and with `hi` their
-   *  standards forward of them. */
-  function bitts(faces, S, B, lo, hi) {
+   *  standards forward of them; `over`, the deck over them where it is not `hi`. */
+  function bitts(faces, S, B, lo, hi, over) {
     var z = lo(B[1]), post = [B[1] - 0.37, B[1]];
-    [-1, 1].forEach(function (s) { box(faces, post, [s * B[3] - 0.18, s * B[3] + 0.18], [z, Math.min(z + BITTS_M[0], hi ? hi(B[1]) : Infinity)], "oak", WHAT.bitts, "-z"); });
+    [-1, 1].forEach(function (s) { box(faces, post, [s * B[3] - 0.18, s * B[3] + 0.18], [z, Math.min(z + BITTS_M[0], hi || over ? (hi || over)(B[1]) : Infinity)], "oak", WHAT.bitts, "-z"); });
     box(faces, [B[0], B[1] - 0.37], [-B[2], B[2]], [z + BITTS_M[1], z + BITTS_M[2]], "oak", WHAT.bitts);
     if (hi) standards(faces, B, B[1], B[1] + 1.5, lo);
   }

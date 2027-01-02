@@ -296,3 +296,40 @@ def test_her_captains_rooms_are_on_her_quarterdeck_with_her_galleries_as_her_sid
     taffrail = spec.hull.profile.stern_m[-1][0]  # as far aft as the quarter piece goes up
     assert got["galleries"] > 500 and got["longest"] < 1.5
     assert taffrail - 0.1 < got["ends"][0] and got["ends"][1] < fore + 0.2
+
+
+@needs_node
+def test_nothing_under_her_forecastle_stands_up_through_it(tmp_path):
+    """Her after bitts stand under it, where the frigate's stand before hers: their knees began
+    abaft them, and rose 0.4 m through the deck over."""
+    over = _node(
+        tmp_path,
+        _guns(_sails_set(RAZEE, True), "run_out"),
+        """
+  const I = require(d.inside), o = I.opened(d.graph, P.buildSkeleton(d.graph, d.snap));
+  const F = o.spaces.filter(s => s.id === 'forecastle')[0], S = F.shape;
+  return [...new Set(F.made().faces.filter(f => f.pts.some(p => p[2] > S.head(p[0]) + 0.06))
+    .map(f => f.what))];
+""",
+    )
+    assert over == []
+
+
+@needs_node
+def test_no_rope_of_her_guns_comes_out_through_her_side(tmp_path):
+    """The breeching's bight of her aftmost guns did, a light dash on her wale under the port, where
+    her quarter draws in below it (seen by the ships session, 2 January 2027; in every picture)."""
+    out = _node(
+        tmp_path,
+        _guns(_sails_set(RAZEE, True), "secured"),
+        """
+  const s = P.buildSkeleton(d.graph, d.snap), side = P.drawnSideAt(d.graph.hull), out = [];
+  let ropes = 0;
+  s.figures.filter(f => f.ropes).forEach(f => f.ropes().forEach(r => { ropes++;
+    // all of it but its last run, over the gun
+    const p = r.of === 'breeching' ? r.pts.slice(0, -1) : r.pts;
+    if (p.some(q => side(q[0], q[2]) - Math.abs(q[1]) < 0.015)) out.push([f.id, r.of]); }));
+  return {ropes, out};
+""",
+    )
+    assert out["ropes"] > 100 and out["out"] == []
