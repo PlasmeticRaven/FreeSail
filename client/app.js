@@ -755,7 +755,7 @@
     glView.night = night;
     glView.nightAlive = night.alive;
     glView.roundsAlive = scene.roundsAliveAt(besides.rounds.concat(besides.theirs), t);
-    glView.seaDrawn = !!sea;
+    glView.seaDrawn = !!sea || root.Oars.pulled(snap); // her oars move with the clock as the sea does
     if (deck && glView.tube) {
       // his glass is put to the pane he looks at: which way he looks, in her own axes as she heels
       var ahead = Math.cos(deck.rise), hc = Math.cos(besides.heel), hs = Math.sin(besides.heel);
